@@ -1,0 +1,6 @@
+[
+  { "id": "tomato", "name": "番茄", "season": "夏", "basePrice": 6, "shelfDays": 5 },
+  { "id": "egg", "name": "鸡蛋", "season": "四季", "basePrice": 4, "shelfDays": 7 },
+  { "id": "rice", "name": "米", "season": "秋", "basePrice": 3, "shelfDays": 30 },
+  { "id": "mushroom", "name": "松茸", "season": "秋", "basePrice": 28, "shelfDays": 3 }
+]

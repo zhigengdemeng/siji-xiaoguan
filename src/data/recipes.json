@@ -1,0 +1,22 @@
+[
+  {
+    "id": "tomato_egg",
+    "name": "番茄炒蛋",
+    "price": 18,
+    "inputs": [
+      { "id": "tomato", "qty": 2 },
+      { "id": "egg", "qty": 2 }
+    ],
+    "season": "四季"
+  },
+  {
+    "id": "mushroom_rice",
+    "name": "松茸焖饭",
+    "price": 42,
+    "inputs": [
+      { "id": "mushroom", "qty": 1 },
+      { "id": "rice", "qty": 2 }
+    ],
+    "season": "秋"
+  }
+]

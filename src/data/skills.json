@@ -1,0 +1,44 @@
+[
+  {
+    "id": "knife",
+    "line": "烹饪",
+    "name": "刀工",
+    "desc": "切菜更快，成品评分 +5",
+    "effect": "cooking.quality+5"
+  },
+  {
+    "id": "fire",
+    "line": "烹饪",
+    "name": "火候",
+    "desc": "掌握火候的容错时间更长",
+    "effect": "cooking.tolerance+0.2"
+  },
+  {
+    "id": "eye",
+    "line": "采集",
+    "name": "眼力",
+    "desc": "采集时更容易发现稀有食材",
+    "effect": "forage.rareChance+0.1"
+  },
+  {
+    "id": "hands",
+    "line": "采集",
+    "name": "手快",
+    "desc": "采集与钓鱼的单次产出 +1",
+    "effect": "forage.yield+1"
+  },
+  {
+    "id": "green",
+    "line": "种植",
+    "name": "园艺",
+    "desc": "菜园作物生长速度 +15%",
+    "effect": "farm.growth+0.15"
+  },
+  {
+    "id": "ledger",
+    "line": "经营",
+    "name": "算盘",
+    "desc": "采购时能看到真实成本，砍价更狠",
+    "effect": "trade.discount+0.1"
+  }
+]

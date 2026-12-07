@@ -1,0 +1,27 @@
+{
+  "viewport": { "width": 960, "height": 540 },
+  "world": { "tile": 40, "cols": 22, "rows": 12 },
+  "player": { "speed": 200, "accel": 20, "size": 22 },
+  "prompt": { "offsetY": -46, "fontSize": 14, "radius": 58 },
+  "hud": { "barHeight": 46 },
+  "colors": {
+    "floorA": "#e8d6b6",
+    "floorB": "#e0cba6",
+    "wall": "#7c5a41",
+    "wallTop": "#9a7250",
+    "wood": "#c1904f",
+    "woodDark": "#8d6435",
+    "stove": "#6f4f39",
+    "stoveHot": "#b4552f",
+    "table": "#a97c4d",
+    "counter": "#b98a52",
+    "door": "#5d4432",
+    "player": "#3f6d8c",
+    "playerDark": "#2f546d",
+    "accent": "#c85f2a",
+    "ink": "#3a2a1e"
+  }
+}
+
+
+
