@@ -5,9 +5,11 @@ import { distanceToRect } from '../nearby';
 import { addCharacterArt, preloadCharacterArt } from '../characterSprite';
 import { emit } from '../../bridge';
 import { getState } from '../../core/state';
-import { advance, nextDay } from '../../core/time';
+import { advance } from '../../core/time';
+import { closeShift } from '../../core/business';
 import { isLocked } from '../../core/runtime';
 import { findIngredient } from '../../core/inventory';
+import story from '../../data/story.json';
 
 const T = theme.world.tile;
 const COLS = theme.world.cols;
@@ -45,6 +47,8 @@ export class PlazaScene extends Phaser.Scene {
   private prompt!: Phaser.GameObjects.Text;
   private stations: Station[] = [];
   private nearest: Station | null = null;
+  private mapAt = 0;
+  private hudTimer = 0;
   private keys!: Record<'up' | 'down' | 'left' | 'right' | 'w' | 'a' | 's' | 'd', Phaser.Input.Keyboard.Key>;
 
   constructor() {
@@ -56,6 +60,7 @@ export class PlazaScene extends Phaser.Scene {
   }
 
   create(): void {
+    this.nearest = null;
     this.cameras.main.setBackgroundColor(color(theme.colors.ink));
     this.drawGround();
     this.createStations();
@@ -76,6 +81,7 @@ export class PlazaScene extends Phaser.Scene {
       .setVisible(false);
 
     emit('prompt', { text: null });
+    emit('scene-map', { area: 'plaza', landmarks: this.stations });
     emit('hud', { reason: 'scene-ready' });
   }
 
@@ -159,9 +165,12 @@ export class PlazaScene extends Phaser.Scene {
   }
 
   private createMiya(): void {
-    const x = cx(4);
+    const x = cx(3);
     const feetY = cy(3) + 22;
     addCharacterArt(this, miyaArt, x, feetY);
+    const rect = this.add.rectangle(x, feetY - 13, 23, 26, 0, 0);
+    this.physics.add.existing(rect, true);
+    this.stations.push({ id: 'miya', label: '米娅', hint: '按 E 和米娅说话', x, y: feetY, rect });
     this.add
       .text(x, feetY + 8, '米娅', {
         fontFamily: 'system-ui, "Microsoft YaHei", sans-serif',
@@ -206,14 +215,15 @@ export class PlazaScene extends Phaser.Scene {
       d: kb.addKey(K.D),
     };
 
-    kb.on('keydown-E', () => this.interact());
-    kb.on('keydown-ESC', () => emit('exit-to-title', { reason: 'esc' }));
+    kb.on('keydown-E', (event: KeyboardEvent) => { if (!event.repeat) this.interact(); });
   }
 
   private interact(): void {
     if (isLocked()) return;
     const station = this.nearest;
     if (!station) return;
+    this.velX = this.velY = 0;
+    this.playerBody.stop();
 
     const state = getState();
 
@@ -223,36 +233,36 @@ export class PlazaScene extends Phaser.Scene {
       return;
     }
 
+    if (station.id === 'miya') {
+      emit('dialogue', { lines: state.flags.met_miya ? story.miya_again : story.miya_first });
+      state.flags.met_miya = true;
+      return;
+    }
+
     if (station.id === 'shop') {
-      if (!state.flags.met_miya) {
-        state.flags.met_miya = true;
-        emit('dialogue', {
-          lines: [
-            { speaker: '米娅', text: '你就是新来的老板？我是米娅，杂货铺是我家的。' },
-            { speaker: '米娅', text: '第一顿总得像个样子。胡萝卜、土豆、再来点鸡蛋——这几样我算你便宜些。' },
-            { speaker: '提示', text: '按 E 打开货架；买东西会扣金币。森林里的浆果和蘑菇不要钱，但要自己去采。' },
-          ],
-          flag: 'met_miya',
-          after: { kind: 'shop', id: 'miya' },
-        });
-      } else {
-        emit('shop', { id: 'miya' });
-      }
+      emit('shop', { id: 'miya' });
       this.tweens.add({ targets: station.rect, scaleX: 1.04, duration: 90, yoyo: true });
     }
   }
 
-  update(_time: number, delta: number): void {
-    const locked = isLocked();
+  update(time: number, delta: number): void {
+    if (time >= this.mapAt) {
+      this.mapAt = time + 100;
+      emit('position', { area: 'plaza', x: this.player.x / theme.viewport.width, y: this.player.y / theme.viewport.height });
+    }
+    if (isLocked()) {
+      this.velX = this.velY = 0;
+      this.playerBody.setVelocity(0, 0);
+      this.prompt.setVisible(false);
+      return;
+    }
     const speed = theme.player.speed;
     let vx = 0;
     let vy = 0;
-    if (!locked) {
-      if (this.keys.left.isDown || this.keys.a.isDown) vx -= 1;
-      if (this.keys.right.isDown || this.keys.d.isDown) vx += 1;
-      if (this.keys.up.isDown || this.keys.w.isDown) vy -= 1;
-      if (this.keys.down.isDown || this.keys.s.isDown) vy += 1;
-    }
+    if (this.keys.left.isDown || this.keys.a.isDown) vx -= 1;
+    if (this.keys.right.isDown || this.keys.d.isDown) vx += 1;
+    if (this.keys.up.isDown || this.keys.w.isDown) vy -= 1;
+    if (this.keys.down.isDown || this.keys.s.isDown) vy += 1;
     const len = Math.hypot(vx, vy) || 1;
 
     const dt = Math.min(delta, 64) / 1000;
@@ -271,9 +281,14 @@ export class PlazaScene extends Phaser.Scene {
     this.updatePrompt();
 
     const state = getState();
-    if (advance(state, delta)) {
-      nextDay(state);
-      emit('toast', { text: '天黑了，打烊回店', tone: 'warn' });
+    this.hudTimer += delta;
+    if (this.hudTimer >= 400) {
+      this.hudTimer = 0;
+      emit('hud', { reason: 'time' });
+    }
+    if (state.business.phase !== 'closed' && advance(state, delta)) {
+      closeShift();
+      emit('toast', { text: '天黑了，回小馆结算。', tone: 'info' });
       this.scene.start('Restaurant');
     }
   }
@@ -303,7 +318,7 @@ export class PlazaScene extends Phaser.Scene {
         emit('prompt', { text: null });
       }
     }
-    if (best) this.prompt.setPosition(this.player.x, this.player.y + theme.prompt.offsetY);
+    if (best) this.prompt.setVisible(true).setPosition(this.player.x, this.player.y + theme.prompt.offsetY);
   }
 }
 

@@ -2,19 +2,30 @@
  * 极简事件总线：core / game / ui 三层只通过它说话。
  * 加新系统时，在这里登记一个事件即可，不用互相 import。
  */
+export type PlayArea = 'restaurant' | 'plaza';
+
+export interface MapRect { x: number; y: number; width: number; height: number }
+export interface MapLandmark {
+  id: string;
+  label: string;
+  rect: MapRect;
+}
+
 type Events = {
   toast: { text: string; tone?: 'info' | 'good' | 'warn' };
   prompt: { text: string | null };
   hud: { reason: string };
+  position: { area: PlayArea; x: number; y: number };
+  'scene-map': { area: PlayArea; landmarks: MapLandmark[]; bounds?: MapRect; obstacles?: MapRect[] };
   interact: { station: string };
   dialogue: {
-    lines: Array<{ speaker: string; text: string }>;
+    lines: Array<{ speaker: string; text: string; residentId?: string }>;
     flag?: string;
     after?: { kind: 'shop'; id: string };
   };
   shop: { id: string; first?: boolean };
   inventory: { reason: string };
-  'exit-to-title': { reason: string };
+  'shift-ended': undefined;
 };
 
 type Handler<K extends keyof Events> = (payload: Events[K]) => void;

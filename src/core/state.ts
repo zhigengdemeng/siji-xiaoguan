@@ -1,4 +1,5 @@
 import gameConfig from '../config/game.json';
+import type { TableId } from '../config/restaurantLayout';
 
 export type Gender = 'female' | 'male' | 'none';
 
@@ -14,6 +15,25 @@ export interface InventoryItem {
   fresh: number;
 }
 
+export interface ServiceOrder {
+  recipeId: string;
+  table: TableId;
+  step: 'ordered' | 'cooked' | 'served';
+}
+
+export interface BusinessState {
+  phase: 'ready' | 'open' | 'closed';
+  order: ServiceOrder | null;
+  served: number;
+  sales: number;
+  hireCosts: number;
+  staff: string[];
+}
+
+function newBusiness(): BusinessState {
+  return { phase: 'ready', order: null, served: 0, sales: 0, hireCosts: 0, staff: [] };
+}
+
 export interface GameState {
   version: 1;
   profile: Profile;
@@ -23,6 +43,7 @@ export interface GameState {
   inventory: InventoryItem[];
   interactions: number;
   flags: Record<string, boolean>;
+  business: BusinessState;
 }
 
 const SAVE_KEY = 'restaurant-rpg:save:v1';
@@ -39,6 +60,7 @@ export function createState(profile: Profile): GameState {
     inventory: gameConfig.startInventory.map((item) => ({ ...item })),
     interactions: 0,
     flags: {},
+    business: newBusiness(),
   };
 }
 
@@ -71,6 +93,7 @@ export function loadSave(): GameState | null {
     if (!raw) return null;
     const parsed = JSON.parse(raw) as GameState;
     if (parsed?.version !== 1) return null;
+    parsed.business ??= newBusiness();
     return parsed;
   } catch {
     return null;

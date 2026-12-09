@@ -1,76 +1,75 @@
-import { setLocked } from '../core/runtime';
+import { isLocked, setLocked } from '../core/runtime';
+import miyaPortrait from '../../assets/residents/miya.jpg';
 
 export interface DialogueLine {
   speaker: string;
   text: string;
+  residentId?: string;
 }
 
-/**
- * 底部对话框。点击、空格、回车、E 都能往下翻，
- * 最后一句之后自动关掉并把输入交还场景。
- */
-export function openDialogue(parent: HTMLElement, lines: DialogueLine[], onDone?: () => void): void {
-  if (!lines.length) {
-    onDone?.();
-    return;
-  }
+const portraits: Record<string, string> = { miya: miyaPortrait };
 
+export function openDialogue(parent: HTMLElement, lines: DialogueLine[], onDone?: () => void): void {
+  if (isLocked()) return;
+  if (!lines.length) { onDone?.(); return; }
   setLocked(true);
 
+  const opener = document.activeElement;
   const mask = document.createElement('div');
   mask.className = 'dialog-mask';
   mask.innerHTML = `
-    <div class="dialog">
-      <div class="speaker"></div>
-      <div class="dialog-text"></div>
-      <div class="dialog-hint">空格 / 点击 继续</div>
-    </div>
-  `;
+    <section class="dialog game-paper" role="dialog" aria-modal="true" aria-label="对话">
+      <div class="dialog-copy">
+        <div class="dialog-heading"><b class="speaker"></b><span class="dialog-page"></span></div>
+        <div class="dialog-text" aria-live="polite"></div>
+        <div class="dialog-footer"><span>Esc 关闭</span><button type="button" class="game-button dialog-next"></button></div>
+      </div>
+      <div class="dialog-portrait" hidden><div class="dialog-image"></div><b></b></div>
+    </section>`;
   parent.appendChild(mask);
 
-  const speakerEl = mask.querySelector<HTMLElement>('.speaker')!;
-  const textEl = mask.querySelector<HTMLElement>('.dialog-text')!;
-
+  const speaker = mask.querySelector<HTMLElement>('.speaker')!;
+  const text = mask.querySelector<HTMLElement>('.dialog-text')!;
+  const page = mask.querySelector<HTMLElement>('.dialog-page')!;
+  const portrait = mask.querySelector<HTMLElement>('.dialog-portrait')!;
+  const image = mask.querySelector<HTMLElement>('.dialog-image')!;
+  const name = portrait.querySelector('b')!;
+  const nextButton = mask.querySelector<HTMLButtonElement>('.dialog-next')!;
   let index = 0;
-  let openedAt = Date.now();
 
-  const render = (): void => {
+  function render(): void {
     const line = lines[index];
-    speakerEl.textContent = line.speaker;
-    speakerEl.hidden = !line.speaker;
-    textEl.textContent = line.text;
-  };
-
-  const close = (): void => {
-    window.removeEventListener('keydown', onKey);
-    mask.remove();
-    setLocked(false);
-    onDone?.();
-  };
-
-  const next = (): void => {
-    if (Date.now() - openedAt < 220) return; // 防止开对话的那一下 E 立刻翻页
-    index += 1;
-    if (index >= lines.length) {
-      close();
-      return;
-    }
-    render();
-    openedAt = Date.now();
-  };
-
-  function onKey(event: KeyboardEvent): void {
-    if (event.code === 'Space' || event.code === 'Enter' || event.code === 'KeyE') {
-      event.preventDefault();
-      next();
-    } else if (event.code === 'Escape') {
-      event.preventDefault();
-      close();
-    }
+    const url = line.residentId ? portraits[line.residentId] : undefined;
+    speaker.textContent = line.speaker || '小馆见闻';
+    text.textContent = line.text;
+    page.textContent = `${index + 1} / ${lines.length}`;
+    portrait.hidden = !url;
+    image.style.backgroundImage = url ? `url("${url}")` : '';
+    name.textContent = line.speaker;
+    nextButton.textContent = index + 1 === lines.length ? '结束 ↵' : '继续 ↵';
   }
 
-  mask.addEventListener('click', next);
-  window.addEventListener('keydown', onKey);
+  function close(finished: boolean): void {
+    window.removeEventListener('keydown', onKey, true);
+    mask.remove();
+    setLocked(false);
+    if (opener instanceof HTMLElement && opener.isConnected) opener.focus();
+    if (finished) onDone?.();
+  }
 
+  function next(): void { if (++index < lines.length) render(); else close(true); }
+
+  function onKey(event: KeyboardEvent): void {
+    if (!['Escape', 'Enter', 'Space', 'KeyE', 'Tab', 'KeyI'].includes(event.code)) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    if (event.repeat || event.code === 'KeyI' || event.code === 'Tab') return;
+    if (event.code === 'Escape') close(false);
+    else next();
+  }
+
+  nextButton.addEventListener('click', next);
+  window.addEventListener('keydown', onKey, true);
   render();
+  nextButton.focus({ preventScroll: true });
 }

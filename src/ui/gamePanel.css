@@ -1,0 +1,30 @@
+.work-mask { z-index: 10; }
+.work-panel {
+  display: flex;
+  flex-direction: column;
+  width: min(92%, 510px);
+  max-height: 90%;
+  color: #472e21;
+  padding: 9px 12px;
+}
+.work-panel header, .work-tabs, .work-row, .work-action { display: flex; align-items: center; gap: 8px; }
+.work-panel header { justify-content: space-between; border-bottom: 1px solid #b58455; padding-bottom: 5px; }
+.work-panel h3 { margin: 0; font-size: clamp(15px, 3vw, 21px); }
+.work-body { overflow: auto; font-size: clamp(11px, 2.1vw, 14px); }
+.work-body p { margin: 7px 0; }
+.work-tabs { padding: 7px 0 4px; }
+.work-tabs [aria-pressed="true"] { background: #553b2c; }
+.work-row { justify-content: space-between; border-bottom: 1px dashed #bb946e; padding: 5px 0; }
+.work-row small, .work-muted { color: #664830; }
+.work-action { flex-wrap: wrap; margin-top: 7px; }
+.work-note { padding: 5px 7px; background: #fff3d6; border-left: 3px solid #a96b41; }
+.work-avatar {
+  flex: 0 0 28px;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border: 2px solid #865b3a;
+  background: #d3b17e;
+  font-weight: bold;
+}
+.work-person { flex: 1; }

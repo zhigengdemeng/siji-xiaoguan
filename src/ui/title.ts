@@ -7,6 +7,7 @@ export interface TitleHandlers {
   onCredits: () => void;
   onReset: () => void;
   onResidents: () => void;
+  canContinue: boolean;
 }
 
 /** 三个按钮在画面里的纵向位置（百分比），与底图上的四个木牌一一对应。 */
@@ -21,17 +22,17 @@ export function renderTitle(root: HTMLElement, handlers: TitleHandlers): void {
       <div class="title-content">
         <div class="sign">
           <h1>四季小馆</h1>
-          <p>FOUR SEASONS · V0.2</p>
+          <p>FOUR SEASONS · 营业试玩</p>
         </div>
         <div class="menu">
-          <button data-act="start" style="top:${MENU_TOPS[0]}"><i>▶</i>开始游戏</button>
+          <button data-act="start" style="top:${MENU_TOPS[0]}"><i>▶</i>${handlers.canContinue ? '继续游戏' : '开始游戏'}</button>
           <button data-act="help" style="top:${MENU_TOPS[1]}"><i>✦</i>操作说明</button>
           <button data-act="credits" style="top:${MENU_TOPS[2]}"><i>☰</i>制作人员</button>
           <button data-act="reset" style="top:${MENU_TOPS[3]}"><i>⟲</i>清空存档</button>
         </div>
       </div>
       <button type="button" class="resident-entry resident-entry-title" data-act="residents">居民手册</button>
-      <div class="title-foot">V0.2 · 能出门、能进货、能对话</div>
+      <div class="title-foot">从第一位客人开始</div>
     </div>
   `;
 

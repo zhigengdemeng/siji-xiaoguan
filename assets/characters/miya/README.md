@@ -1,0 +1,13 @@
+# 米娅 · 部件素材
+
+`parts.png` 是内置 imagegen 生成的透明部件图。游戏按 [米娅配置](../../../src/data/characters/miya.json) 取出裤靴、脸、上衣、头发、挎包和发夹，各自绘制。
+
+- `frame` 是图集里取图的位置和尺寸；`x`、`y`、`width`、`height` 是游戏里的摆放位置和显示尺寸，原点在脚底。
+- 层按列表顺序绘制。想隐藏配件，给该层加 `"visible": false`。
+- 单独换某个部件时，把透明 PNG 放在这里，再给对应层加 `"file": "miya/新部件.png"`；该层会改用整张新图，继续沿用配置的摆放和显示尺寸。
+
+生成图集时用第 4 张居民手册作人物参考。内置 imagegen 提示词：
+
+```text
+Create a production pixel-art PAPER-DOLL PARTS ATLAS for Mia, the orange-haired woman in the center of this reference (identity, costume and colors only; the illustration is a reference, do not reproduce the UI). Actual fully transparent PNG. One SQUARE canvas, precisely 3 equal columns x 2 equal rows, every item is completely inside its own cell and centered in that cell, broad transparent gutters of at least 12% of cell dimensions. No visible grid, labels, shadow, letters, UI, or backgrounds. EXACTLY six isolated raster objects, ordered row-major, 1 per cell. TOP LEFT: MIA's layered amber/copper short bob hair wig ONLY, including swooping bangs and sides with the cheek-shaped central face opening truly transparent, no face, ears or neck, no barrette. TOP CENTER: her entire isolated friendly bare head/face, tan complexion, dark shining eyes and small warm smile, both ears, forehead and a short neck stub, no hair. TOP RIGHT: isolated waist-up torso garment, mustard-gold cardigan over pale blue pointed-collar blouse, dark brown belt with golden buckle at the hem, both relaxed short arms and hands, no head, no shoulder bag or diagonal strap, no legs. BOTTOM LEFT: isolated high-waisted chocolate-brown trousers with cuffed hems and both brown boots, the two feet on the same line, no torso or shirt. BOTTOM CENTER: isolated brown leather crossbody satchel AND its diagonal strap as one object with buckle and small key, strap goes from high on the right to the pouch at lower left. BOTTOM RIGHT: the small simple golden square hair barrette only, at a small tilt. Intended to build ONE consistent cozy farming RPG NPC, facing directly toward the viewer in a slightly elevated camera view suited to a top-down game, big cute head occupying about 45% assembled height, consistent perspective. Thick deep brown stepped contours; warm restrained colors sampled conceptually from the reference; genuine chunky hard-edged 32-48 pixel era pixel-art clusters. Imagine each component was drawn on the same low-resolution game pixel grid then enlarged with nearest-neighbor. Every edge sharply defined and each component completely isolated, no touching the crop boundary, no outlines around cell tiles. Do not include music box, hands holding objects, background ornaments, book design, sample composite, text, numbers, grid lines, dividers, ground shadows or additional objects.
+```

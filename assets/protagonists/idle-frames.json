@@ -1,0 +1,62 @@
+{
+  "male-idle.png": {
+    "width": 1254,
+    "height": 1254,
+    "frames": {
+      "down": {
+        "x": 246,
+        "y": 36,
+        "width": 236,
+        "height": 542
+      },
+      "left": {
+        "x": 769,
+        "y": 37,
+        "width": 240,
+        "height": 541
+      },
+      "right": {
+        "x": 250,
+        "y": 657,
+        "width": 233,
+        "height": 539
+      },
+      "up": {
+        "x": 766,
+        "y": 657,
+        "width": 230,
+        "height": 539
+      }
+    }
+  },
+  "female-idle.png": {
+    "width": 1254,
+    "height": 1254,
+    "frames": {
+      "down": {
+        "x": 252,
+        "y": 57,
+        "width": 242,
+        "height": 512
+      },
+      "left": {
+        "x": 778,
+        "y": 57,
+        "width": 213,
+        "height": 512
+      },
+      "right": {
+        "x": 267,
+        "y": 679,
+        "width": 214,
+        "height": 514
+      },
+      "up": {
+        "x": 763,
+        "y": 680,
+        "width": 229,
+        "height": 514
+      }
+    }
+  }
+}

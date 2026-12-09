@@ -1,11 +1,12 @@
 import Phaser from 'phaser';
 import './styles.css';
 import theme from './config/theme.json';
+import { isTable } from './config/restaurantLayout';
 import { RestaurantScene } from './game/scenes/RestaurantScene';
 import { PlazaScene } from './game/scenes/PlazaScene';
 import { on } from './bridge';
-import { createState, setState, clearSave } from './core/state';
-import type { Profile } from './core/state';
+import { createState, setState, clearSave, loadSave, persist } from './core/state';
+import type { GameState, Profile } from './core/state';
 import { renderTitle } from './ui/title';
 import { renderCharacter } from './ui/character';
 import { mountHud, type HudApi } from './ui/hud';
@@ -13,8 +14,10 @@ import { mountToast, type ToastApi } from './ui/toast';
 import { openModal } from './ui/modal';
 import { openDialogue } from './ui/dialogue';
 import { openShop } from './ui/shop';
+import { openInventory } from './ui/inventory';
 import { openResidentGuide } from './ui/residentGuide';
-import { inventoryList, seasonLabel } from './core/inventory';
+import { openBusiness } from './ui/business';
+import { openGamePanel } from './ui/gamePanel';
 import { isLocked, setLocked } from './core/runtime';
 
 function must<T extends HTMLElement>(selector: string): T {
@@ -47,24 +50,66 @@ on('dialogue', ({ lines, after }) => {
   });
 });
 on('shop', ({ id }) => openShop(uiRoot, id));
+on('interact', ({ station }) => {
+  if (isTable(station)) {
+    openBusiness(uiRoot, station);
+    return;
+  }
+  switch (station) {
+    case 'stove': openBusiness(uiRoot, 'kitchen'); break;
+    case 'board': openBusiness(uiRoot, 'menu'); break;
+    case 'counter': openBusiness(uiRoot, 'shift', true, true); break;
+    case 'prep': showInventory(); break;
+  }
+});
+on('shift-ended', () => showBusiness(true));
 
-function openInventory(): void {
-  if (document.activeElement instanceof HTMLInputElement) return;
-  const list = inventoryList();
-  const rows = list
-    .map(
-      (line) =>
-        `<li><b>${line.name}</b> × ${line.count}<span class="muted">　${seasonLabel(line.season)} · 保质 ${line.shelfDays} 天</span></li>`,
-    )
-    .join('');
-  openModal(screenRoot, {
-    title: `材料袋（${list.length} 种）`,
-    body: rows ? `<ul>${rows}</ul>` : '<p>空的。去广场找米娅买点东西吧。</p>',
+function showInventory(): void {
+  if (!phaserGame || isLocked() || screenRoot.querySelector('.modal-mask')) return;
+  openInventory(uiRoot);
+}
+
+function showBusiness(inShop = phaserGame?.scene.isActive('Restaurant') ?? false): void {
+  if (!phaserGame || isLocked()) return;
+  openBusiness(uiRoot, 'shift', inShop);
+}
+
+const CONTROLS = `
+  <p><b>WASD / 方向键</b> 走动 · <b>E</b> 操作附近设施</p>
+  <p><b>B</b> 营业手册 · <b>I</b> 材料袋 · <b>Esc</b> 关闭面板或打开设置</p>`;
+
+function showSettings(): void {
+  if (!phaserGame || isLocked()) return;
+  const panel = openGamePanel(uiRoot, '设置');
+  if (!panel) return;
+  panel.body.innerHTML = `${CONTROLS}<div class="work-action">
+    <button type="button" class="game-button" data-fullscreen>切换全屏</button>
+    <button type="button" class="game-button" data-title>保存并回标题</button>
+  </div>`;
+  panel.body.querySelector<HTMLButtonElement>('[data-fullscreen]')!.disabled = !document.fullscreenEnabled;
+  panel.body.querySelector('[data-fullscreen]')!.addEventListener('click', async () => {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await stage.requestFullscreen();
+    } catch {
+      toast.show('当前窗口无法切换全屏。', 'warn');
+    }
+  });
+  panel.body.querySelector('[data-title]')!.addEventListener('click', () => {
+    panel.close();
+    persist();
+    stopGame();
+    showTitle();
   });
 }
 
 window.addEventListener('keydown', (event) => {
-  if (event.code === 'KeyI') openInventory();
+  if (!phaserGame || event.repeat || isLocked()) return;
+  switch (event.code) {
+    case 'KeyI': showInventory(); break;
+    case 'KeyB': showBusiness(); break;
+    case 'Escape': event.preventDefault(); showSettings(); break;
+  }
 });
 
 function showResidentGuide(): void {
@@ -84,24 +129,20 @@ function stopGame(): void {
 
 function showTitle(): void {
   renderTitle(screenRoot, {
+    canContinue: loadSave() !== null,
     onResidents: showResidentGuide,
     onStart: () => {
+      const save = loadSave();
+      if (save) { startGame(save); return; }
       renderCharacter(screenRoot, {
         onBack: () => showTitle(),
-        onConfirm: (profile: Profile) => startGame(profile),
+        onConfirm: (profile: Profile) => startGame(createState(profile)),
       });
     },
     onHelp: () => {
       openModal(screenRoot, {
         title: '操作说明',
-        body: `
-          <ul>
-            <li><span class="kbd">W</span><span class="kbd">A</span><span class="kbd">S</span><span class="kbd">D</span> 或方向键：走动</li>
-            <li><span class="kbd">E</span>：和身边的东西交互</li>
-            <li><span class="kbd">Esc</span>：回标题界面</li>
-          </ul>
-          <p>V0.2：能出门、能进货、能攒下一顿的材料。做菜与营业还在路上。</p>
-        `,
+        body: `${CONTROLS}<p>回小馆开门营业，客人会自己点菜。到灶台做菜，再上菜、收款。</p>`,
       });
     },
     onCredits: () => {
@@ -119,16 +160,16 @@ function showTitle(): void {
     },
     onReset: () => {
       clearSave();
+      showTitle();
       toast.show('存档已清空，下次从头开始', 'good');
     },
   });
 }
 
-function startGame(profile: Profile): void {
+function startGame(state: GameState): void {
   screenRoot.innerHTML = '';
-  clearSave();
-  setState(createState(profile));
-  hud = mountHud(uiRoot, showResidentGuide);
+  setState(state);
+  hud = mountHud(uiRoot, { residents: showResidentGuide, inventory: showInventory, business: () => showBusiness(), settings: showSettings });
 
   phaserGame = new Phaser.Game({
     type: Phaser.AUTO,
@@ -147,12 +188,7 @@ function startGame(profile: Profile): void {
     scene: [RestaurantScene, PlazaScene],
   });
 
-  toast.show(`欢迎回来，${profile.name}`, 'good');
+  toast.show(`欢迎回来，${state.profile.name}`, 'good');
 }
-
-on('exit-to-title', () => {
-  stopGame();
-  showTitle();
-});
 
 showTitle();
