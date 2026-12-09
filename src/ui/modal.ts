@@ -19,7 +19,15 @@ export function openModal(parent: HTMLElement, options: ModalOptions): void {
   `;
   parent.appendChild(mask);
 
+  const onKey = (event: KeyboardEvent): void => {
+    if (event.key !== 'Escape' && event.key !== 'Enter') return;
+    event.preventDefault();
+    event.stopPropagation();
+    close();
+  };
+
   const close = (): void => {
+    window.removeEventListener('keydown', onKey, true);
     mask.remove();
     options.onClose?.();
   };
@@ -28,4 +36,5 @@ export function openModal(parent: HTMLElement, options: ModalOptions): void {
   mask.addEventListener('click', (event) => {
     if (event.target === mask) close();
   });
+  window.addEventListener('keydown', onKey, true);
 }

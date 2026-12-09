@@ -14,15 +14,17 @@ export interface Recipe {
   id: string;
   name: string;
   price: number;
+  kind: string;
   inputs: { id: string; qty: number }[];
-  season: string;
+  locked?: boolean;
 }
 
 export interface Ingredient {
   id: string;
   name: string;
+  price: number;
   season: string;
-  basePrice: number;
+  source: string;
   shelfDays: number;
 }
 

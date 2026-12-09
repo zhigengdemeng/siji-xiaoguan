@@ -7,27 +7,40 @@ type Events = {
   prompt: { text: string | null };
   hud: { reason: string };
   interact: { station: string };
+  dialogue: {
+    lines: Array<{ speaker: string; text: string }>;
+    flag?: string;
+    after?: { kind: 'shop'; id: string };
+  };
+  shop: { id: string; first?: boolean };
+  inventory: { reason: string };
   'exit-to-title': { reason: string };
 };
 
 type Handler<K extends keyof Events> = (payload: Events[K]) => void;
+type UntypedHandler = (payload: unknown) => void;
 
-const handlers: { [K in keyof Events]?: Set<Handler<K>> } = {};
+const handlers = new Map<keyof Events, Set<UntypedHandler>>();
 
 export function on<K extends keyof Events>(key: K, handler: Handler<K>): () => void {
-  const set = (handlers[key] ??= new Set<Handler<K>>());
-  set.add(handler);
-  return () => set.delete(handler);
+  let set = handlers.get(key);
+  if (!set) {
+    set = new Set<UntypedHandler>();
+    handlers.set(key, set);
+  }
+  const wrapped = handler as UntypedHandler;
+  set.add(wrapped);
+  return () => {
+    set.delete(wrapped);
+  };
 }
 
 export function emit<K extends keyof Events>(key: K, payload: Events[K]): void {
-  const set = handlers[key];
+  const set = handlers.get(key);
   if (!set) return;
   for (const handler of set) handler(payload);
 }
 
 export function clearAllHandlers(): void {
-  for (const key of Object.keys(handlers)) {
-    delete handlers[key as keyof Events];
-  }
+  handlers.clear();
 }

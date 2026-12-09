@@ -19,7 +19,12 @@
     "player": "#3f6d8c",
     "playerDark": "#2f546d",
     "accent": "#c85f2a",
-    "ink": "#3a2a1e"
+    "ink": "#3a2a1e",
+    "grassA": "#7fa863",
+    "grassB": "#77a05c",
+    "pathA": "#cbb894",
+    "pathB": "#c3ae88",
+    "leaf": "#4f7a44"
   }
 }
 

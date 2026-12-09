@@ -1,6 +1,10 @@
 [
-  { "id": "tomato", "name": "番茄", "season": "夏", "basePrice": 6, "shelfDays": 5 },
-  { "id": "egg", "name": "鸡蛋", "season": "四季", "basePrice": 4, "shelfDays": 7 },
-  { "id": "rice", "name": "米", "season": "秋", "basePrice": 3, "shelfDays": 30 },
-  { "id": "mushroom", "name": "松茸", "season": "秋", "basePrice": 28, "shelfDays": 3 }
+  { "id": "carrot", "name": "胡萝卜", "price": 6, "season": "春", "source": "shop", "shelfDays": 6 },
+  { "id": "potato", "name": "土豆", "price": 7, "season": "春", "source": "shop", "shelfDays": 10 },
+  { "id": "apple", "name": "苹果", "price": 8, "season": "春", "source": "shop", "shelfDays": 8 },
+  { "id": "berry", "name": "浆果", "price": 5, "season": "春", "source": "forest", "shelfDays": 3 },
+  { "id": "flour", "name": "面粉", "price": 6, "season": "四季", "source": "shop", "shelfDays": 30 },
+  { "id": "egg", "name": "鸡蛋", "price": 4, "season": "四季", "source": "shop", "shelfDays": 7 },
+  { "id": "milk", "name": "牛奶", "price": 9, "season": "四季", "source": "shop", "shelfDays": 4 },
+  { "id": "mushroom", "name": "野生蘑菇", "price": 7, "season": "春", "source": "forest", "shelfDays": 3 }
 ]

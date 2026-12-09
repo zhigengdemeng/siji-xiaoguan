@@ -1,12 +1,12 @@
 {
-  "startGold": 120,
+  "startGold": 500,
   "dayStartMinute": 480,
   "dayEndMinute": 1320,
   "minutesPerRealSecond": 2,
   "startDay": 1,
   "startInventory": [
-    { "id": "tomato", "qty": 6, "fresh": 100 },
-    { "id": "egg", "qty": 6, "fresh": 100 },
-    { "id": "rice", "qty": 4, "fresh": 100 }
+    { "id": "carrot", "qty": 2, "fresh": 100 },
+    { "id": "potato", "qty": 2, "fresh": 100 },
+    { "id": "egg", "qty": 2, "fresh": 100 }
   ]
 }

@@ -1,10 +1,13 @@
 import Phaser from 'phaser';
 import theme from '../../config/theme.json';
+import { distanceToRect } from '../nearby';
 import gameConfig from '../../config/game.json';
 import { emit } from '../../bridge';
 import { getState } from '../../core/state';
 import { advance, clockText, dayLabel, nextDay } from '../../core/time';
 import { findSkill, skillLine } from '../../core/skills';
+import { isLocked } from '../../core/runtime';
+import story from '../../data/story.json';
 
 const T = theme.world.tile;
 const COLS = theme.world.cols;
@@ -71,7 +74,17 @@ export class RestaurantScene extends Phaser.Scene {
       .setDepth(9999)
       .setVisible(false);
 
+    emit('prompt', { text: null });
     emit('hud', { reason: 'scene-ready' });
+
+    // 序章第一幕：进门就有一封信（只播一次）
+    const state = getState();
+    if (!state.flags.prologue_shown) {
+      state.flags.prologue_shown = true;
+      this.time.delayedCall(420, () => {
+        emit('dialogue', { lines: story.prologue, flag: 'prologue_shown' });
+      });
+    }
   }
 
   private drawRoom(): void {
@@ -212,19 +225,25 @@ export class RestaurantScene extends Phaser.Scene {
   }
 
   private interact(): void {
+    if (isLocked()) return;
     const station = this.nearest;
     if (!station) return;
     const state = getState();
     state.interactions += 1;
 
+    if (station.id === 'door') {
+      this.cameras.main.fadeOut(180, 20, 14, 10);
+      this.cameras.main.once('camerafadeoutcomplete', () => this.scene.start('Plaza'));
+      return;
+    }
+
     const messages: Record<string, string> = {
-      stove: '灶台：V0.2 接做菜（切菜/火候/调味）',
-      prep: '备菜台：V0.2 接食材处理',
-      board: '菜单板：今天卖番茄炒蛋（¥18）',
+      stove: '灶台：V0.3 接做菜（切菜/火候/调味）',
+      prep: '备菜台：V0.3 接食材处理',
+      board: '菜单板：先攒够材料，再定今天卖什么',
       counter: `柜台：金币 ${state.gold}，库存 ${state.inventory.length} 种`,
-      table_a: '餐桌：V0.2 接客人入座',
-      table_b: '餐桌：V0.2 接客人入座',
-      door: '门口：小镇地图还没做（V0.3）',
+      table_a: '餐桌：V0.3 接客人入座',
+      table_b: '餐桌：V0.3 接客人入座',
     };
     emit('toast', { text: messages[station.id] ?? station.label, tone: 'info' });
     emit('interact', { station: station.id });
@@ -239,13 +258,16 @@ export class RestaurantScene extends Phaser.Scene {
   }
 
   update(_time: number, delta: number): void {
+    const locked = isLocked();
     const speed = theme.player.speed;
     let vx = 0;
     let vy = 0;
-    if (this.keys.left.isDown || this.keys.a.isDown) vx -= 1;
-    if (this.keys.right.isDown || this.keys.d.isDown) vx += 1;
-    if (this.keys.up.isDown || this.keys.w.isDown) vy -= 1;
-    if (this.keys.down.isDown || this.keys.s.isDown) vy += 1;
+    if (!locked) {
+      if (this.keys.left.isDown || this.keys.a.isDown) vx -= 1;
+      if (this.keys.right.isDown || this.keys.d.isDown) vx += 1;
+      if (this.keys.up.isDown || this.keys.w.isDown) vy -= 1;
+      if (this.keys.down.isDown || this.keys.s.isDown) vy += 1;
+    }
     const len = Math.hypot(vx, vy) || 1;
 
     // 手感：起步和停步各留 ~0.1 秒缓冲，避免"按键即满速/松键即刹死"的粘滞感
@@ -265,6 +287,10 @@ export class RestaurantScene extends Phaser.Scene {
     this.updatePrompt();
 
     const state = getState();
+    if (locked) {
+      this.hudTimer += delta;
+      return;
+    }
     const closing = advance(state, delta);
     this.hudTimer += delta;
     if (this.hudTimer > 400) {
@@ -281,10 +307,14 @@ export class RestaurantScene extends Phaser.Scene {
   }
 
   private updatePrompt(): void {
+    if (isLocked()) {
+      this.prompt.setVisible(false);
+      return;
+    }
     let best: Station | null = null;
     let bestDist = theme.prompt.radius;
     for (const station of this.stations) {
-      const dist = Phaser.Math.Distance.Between(this.player.x, this.player.y, station.x, station.y);
+      const dist = distanceToRect(this.player.x, this.player.y, station.rect);
       if (dist < bestDist) {
         bestDist = dist;
         best = station;
@@ -308,4 +338,3 @@ export class RestaurantScene extends Phaser.Scene {
 /** 供 HUD 显示：本场景里各站点的名字，避免 UI 层硬编码 */
 export const STATION_LABELS = ['灶台', '备菜台', '菜单板', '柜台', '餐桌', '门口'];
 export const DAY_SAMPLE = { clock: clockText(gameConfig.dayStartMinute), label: dayLabel(1) };
-

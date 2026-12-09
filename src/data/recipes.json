@@ -1,22 +1,67 @@
 [
   {
-    "id": "tomato_egg",
-    "name": "番茄炒蛋",
-    "price": 18,
+    "id": "vegetable_soup",
+    "name": "蔬菜汤",
+    "price": 22,
+    "kind": "普通",
     "inputs": [
-      { "id": "tomato", "qty": 2 },
-      { "id": "egg", "qty": 2 }
-    ],
-    "season": "四季"
+      { "id": "carrot", "qty": 1 },
+      { "id": "potato", "qty": 2 }
+    ]
   },
   {
-    "id": "mushroom_rice",
-    "name": "松茸焖饭",
-    "price": 42,
+    "id": "apple_pie",
+    "name": "苹果派",
+    "price": 28,
+    "kind": "普通",
+    "inputs": [
+      { "id": "apple", "qty": 2 },
+      { "id": "flour", "qty": 2 }
+    ]
+  },
+  {
+    "id": "mushroom_egg",
+    "name": "蘑菇煎蛋",
+    "price": 26,
+    "kind": "普通",
     "inputs": [
       { "id": "mushroom", "qty": 1 },
-      { "id": "rice", "qty": 2 }
-    ],
-    "season": "秋"
+      { "id": "egg", "qty": 2 }
+    ]
+  },
+  {
+    "id": "berry_bread",
+    "name": "浆果面包",
+    "price": 20,
+    "kind": "普通",
+    "inputs": [
+      { "id": "berry", "qty": 2 },
+      { "id": "flour", "qty": 1 }
+    ]
+  },
+  {
+    "id": "old_taste",
+    "name": "四季旧味",
+    "price": 60,
+    "kind": "记忆",
+    "locked": true,
+    "inputs": [
+      { "id": "carrot", "qty": 1 },
+      { "id": "potato", "qty": 1 },
+      { "id": "egg", "qty": 1 },
+      { "id": "mushroom", "qty": 1 }
+    ]
+  },
+  {
+    "id": "spring_berry_pie",
+    "name": "春日野莓派",
+    "price": 45,
+    "kind": "季节",
+    "locked": true,
+    "inputs": [
+      { "id": "berry", "qty": 3 },
+      { "id": "flour", "qty": 2 },
+      { "id": "milk", "qty": 1 }
+    ]
   }
 ]
