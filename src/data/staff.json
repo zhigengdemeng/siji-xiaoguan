@@ -1,4 +1,4 @@
 [
-  { "id": "azu", "name": "阿竹", "role": "后厨", "skill": "拿手备菜", "effect": "做菜时，原本需要两份以上的第一种食材少用一份。", "fee": 60 },
-  { "id": "aman", "name": "阿满", "role": "前厅", "skill": "热情待客", "effect": "每桌结账时额外收到 3 金币小费。", "fee": 50 }
+  { "id": "azu", "name": "阿竹", "roleId": "cook", "skill": "拿手备菜", "effect": "做菜时，原本需要两份以上的第一种食材少用一份。", "fee": 60 },
+  { "id": "aman", "name": "阿满", "roleId": "server", "skill": "热情待客", "effect": "每桌结账时额外收到 3 金币小费。", "fee": 50 }
 ]

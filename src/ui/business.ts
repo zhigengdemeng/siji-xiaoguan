@@ -1,12 +1,13 @@
 import { emit } from '../bridge';
 import { isTable, tableName, type TableId } from '../config/restaurantLayout';
 import {
-  MENU, STAFF, beginNextDay, closeShift, collectPayment, cook, dish, hire, openShift, requirements, serve,
+  beginNextDay, closeShift, collectPayment, cook, dish, hire, kitchenProgress, openShift, requirements, serve,
 } from '../core/business';
 import { countOf, ingredientName } from '../core/inventory';
 import { getState } from '../core/state';
 import story from '../data/story.json';
 import { openGamePanel } from './gamePanel';
+import { renderMenuPage, renderStaffPage } from './businessCatalog';
 
 type Page = 'menu' | 'staff' | 'recruit' | 'shift' | 'kitchen' | TableId;
 const button = (id: string, text: string, disabled = false) =>
@@ -17,6 +18,7 @@ export function openBusiness(parent: HTMLElement, initial: Page = 'shift', inSho
   const panel = openGamePanel(parent, localTitle ?? '营业手册', 'KeyB');
   if (!panel) return;
   const { body, close } = panel;
+  if (!localTitle) body.parentElement?.classList.add('work-panel--handbook');
   let page = initial;
   let confirmClose = false;
   let note = '';
@@ -24,7 +26,7 @@ export function openBusiness(parent: HTMLElement, initial: Page = 'shift', inSho
   function render(): void {
     const state = getState();
     const { business } = state;
-    const { order, phase, staff, sales, served, hireCosts } = business;
+    const { order, phase, sales, served, hireCosts } = business;
     const recipe = dish();
     let content = '';
     const tabs = [
@@ -33,23 +35,16 @@ export function openBusiness(parent: HTMLElement, initial: Page = 'shift', inSho
     const nav = !localTitle ? `<nav class="work-tabs" aria-label="营业手册页签">${tabs}</nav>` : '';
 
     if (page === 'menu') {
-      content = MENU.map((item) => row(item.name, `${item.price} 金币`)).join('');
+      content = renderMenuPage();
     } else if (page === 'staff' || page === 'recruit') {
-      const candidates = page === 'recruit';
-      const people = STAFF.filter((person) => candidates !== staff.includes(person.id));
-      content = candidates ? `<p>手头金币：${state.gold}</p>` : '';
-      content += people.map((person) => `<div class="work-row">
-        <span class="work-avatar" aria-hidden="true">${person.name.slice(-1)}</span>
-        <span class="work-person"><strong>${person.name} · ${person.role}</strong><br><small>${person.skill}：${person.effect}</small></span>
-        ${candidates ? button(`hire:${person.id}`, `聘用 ${person.fee} 金币`, state.gold < person.fee || phase === 'closed') : `<small>${phase === 'open' ? '在岗' : '待班'}</small>`}
-      </div>`).join('') || `<p>${candidates ? '目前没有其他候选人。' : '还没有员工，开店时可以先自己招呼客人。'}</p>`;
-      content += `<div class="work-action">${candidates ? button('staff', '查看已聘员工') : button('recruit', '招募')}</div>`;
+      content = renderStaffPage(state, page === 'recruit');
     } else if (page === 'kitchen') {
-      content = !order || !recipe ? '<p>还没有客人点菜。</p>' : row(`${tableName(order.table)} · ${recipe.name}`, order.step === 'ordered' ? '待制作' : '已做好');
+      content = `${row('做菜步骤', '备料 → 做菜 → 上菜')}<p class="work-note">${kitchenProgress()}</p>`;
       if (order?.step === 'ordered' && recipe) {
         const inputs = requirements(recipe);
-        content += `<p>所需：${inputs.map(({ id, qty }) => `${ingredientName(id)} ×${qty}`).join('、')}</p>`;
-        content += button('cook', '做菜', inputs.some(({ id, qty }) => countOf(id) < qty));
+        content += row(`${tableName(order.table)} · 食材`, '持有 / 所需');
+        content += inputs.map(({ id, qty }) => row(ingredientName(id), `${countOf(id)} / ${qty}`)).join('');
+        content += `<div class="work-action">${button('cook', '做菜', inputs.some(({ id, qty }) => countOf(id) < qty))}</div>`;
       }
     } else if (isTable(page)) {
       if (order?.table !== page || !recipe) content = '<p>这桌现在空着。</p>';
@@ -77,7 +72,8 @@ export function openBusiness(parent: HTMLElement, initial: Page = 'shift', inSho
     body.innerHTML = `${nav}${content}${note ? `<p class="work-note" role="status">${note}</p>` : ''}`;
     if (focused) {
       const buttons = Array.from(body.querySelectorAll<HTMLButtonElement>('button:not(:disabled)'));
-      (buttons.find((item) => item.dataset.action === focused) ?? buttons[0] ?? body.parentElement?.querySelector<HTMLButtonElement>('[data-close]'))?.focus({ preventScroll: true });
+      const nextFocus = focused.startsWith('hire:') && note ? 'roster' : focused;
+      (buttons.find((item) => item.dataset.action === nextFocus) ?? buttons[0] ?? body.parentElement?.querySelector<HTMLButtonElement>('[data-close]'))?.focus({ preventScroll: true });
     }
   }
 
@@ -89,6 +85,7 @@ export function openBusiness(parent: HTMLElement, initial: Page = 'shift', inSho
       if (hire(action.slice(5))) note = '聘用成功。';
     } else {
       switch (action) {
+        case 'roster': page = 'staff'; confirmClose = false; break;
         case 'shift': case 'menu': case 'staff': case 'recruit':
           page = action;
           confirmClose = false;

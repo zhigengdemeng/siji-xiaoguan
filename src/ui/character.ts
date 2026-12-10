@@ -1,5 +1,6 @@
 import { SKILLS } from '../core/skills';
 import type { Gender, Profile } from '../core/state';
+import { protagonistArt } from '../config/protagonists';
 
 export interface CharacterHandlers {
   onConfirm: (profile: Profile) => void;
@@ -29,7 +30,7 @@ export function renderCharacter(root: HTMLElement, handlers: CharacterHandlers):
     <div class="create-screen">
       <div class="card">
         <h2>开张之前</h2>
-        <p class="sub">这些以后都能改。V0.1 只是先把人物立起来，好让地图里有个「你」。</p>
+        <p class="sub">给店主取个名字，选好外观和开店的第一项本领。</p>
 
         <div class="field">
           <label>名字</label>
@@ -38,10 +39,13 @@ export function renderCharacter(root: HTMLElement, handlers: CharacterHandlers):
 
         <div class="field">
           <label>性别</label>
-          <div class="pills" id="gender-pills">
-            ${GENDERS.map(
-              (item) => `<button class="pill${item.id === gender ? ' on' : ''}" data-gender="${item.id}">${item.label}</button>`,
-            ).join('')}
+          <div class="character-choice">
+            <div class="pills" id="gender-pills">
+              ${GENDERS.map(
+                (item) => `<button class="pill${item.id === gender ? ' on' : ''}" data-gender="${item.id}" aria-pressed="${item.id === gender}">${item.label}</button>`,
+              ).join('')}
+            </div>
+            <div class="character-preview"><img src="${protagonistArt(gender).url}" alt="女主角预览" /></div>
           </div>
         </div>
 
@@ -58,12 +62,18 @@ export function renderCharacter(root: HTMLElement, handlers: CharacterHandlers):
     </div>
   `;
 
-  root.querySelectorAll<HTMLButtonElement>('[data-gender]').forEach((button) => {
+  const preview = root.querySelector<HTMLImageElement>('.character-preview img')!;
+  const genderButtons = root.querySelectorAll<HTMLButtonElement>('[data-gender]');
+  genderButtons.forEach((button) => {
     button.addEventListener('click', () => {
       const next = button.dataset.gender as Gender;
       gender = next;
-      root.querySelectorAll<HTMLButtonElement>('[data-gender]').forEach((item) => {
-        item.classList.toggle('on', item.dataset.gender === next);
+      preview.src = protagonistArt(next).url;
+      preview.alt = next === 'male' ? '男主角预览' : next === 'female' ? '女主角预览' : '默认角色预览';
+      genderButtons.forEach((item) => {
+        const selected = item.dataset.gender === next;
+        item.classList.toggle('on', selected);
+        item.setAttribute('aria-pressed', String(selected));
       });
     });
   });

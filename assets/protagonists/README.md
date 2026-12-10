@@ -1,6 +1,14 @@
-# 四季小馆 · 男女主角四向站姿
+# 四季小馆 · 男女主角四向动作
 
 使用内置 imagegen，分别以男女主角设定图为人物参考，以《栖木镇居民手册》的米娅立绘为画风参考。
+
+`male-motion.png` 和 `female-motion.png` 是 1536×1024 的绘制源图；`motion-frames.json` 每帧记录 `[左, 上, 宽, 高, 水平锚点]`。运行 `pwsh -NoProfile -File scripts/pack-protagonist-motion.ps1` 可重新导出两张 `*-runtime.png`，游戏只加载运行版。
+
+运行版每格 64×64，脚底锚点为格内 `(32, 63)`。从上到下是**朝下、左、右、上**，每行从左到右是**站立、走 A、走 B、跑 A、跑 B、伸手**。动作源图的提示是在下方角色描述基础上，改用四行六列，每行保持朝向、服装和比例，伸手朝向交互目标。
+
+NPC 如果采用同样的排列，可以在场景加载 `preloadMotionArt(scene, art)`，创建 `ActorMotion`，并按自身移动逻辑调用 `face(dx, dy)` 和 `update(x, feetY, gait, delta)`。给出 `idle`、`walk` 或 `run` 即可切动作；要伸手就调用 `interact(dx, dy)`。输入和碰撞由使用者负责，换朝向或帧不改物理位置。
+
+## 早期站姿素材
 
 | 素材 | 方向顺序 |
 | --- | --- |

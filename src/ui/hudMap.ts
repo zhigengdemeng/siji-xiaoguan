@@ -1,18 +1,12 @@
 import type { MapLandmark, MapRect, PlayArea } from '../bridge';
+import interiorUrl from '../../assets/restaurant/interior-v2.png';
 import theme from '../config/theme.json';
-import { isTable } from '../config/restaurantLayout';
+import { isPlazaPath, PLAZA_TREES } from '../config/plazaLayout';
+import { protagonistArt } from '../config/protagonists';
 import { getState } from '../core/state';
 import { openGamePanel } from './gamePanel';
 
 export const AREA_LABELS: Record<PlayArea, string> = { restaurant: '四季小馆', plaza: '栖木镇广场' };
-const LEGEND: Record<PlayArea, Record<string, string>> = {
-  restaurant: {
-    stove: '制作客人点的菜', prep: '查看现有食材', board: '查看菜品和价格', counter: '收款和打烊结算',
-    door: '去栖木镇广场',
-  },
-  plaza: { shop: '购买食材', miya: '与米娅对话', door: '回小馆' },
-};
-const describe = (area: PlayArea, id: string) => isTable(id) ? '客人就座和上菜' : LEGEND[area][id] ?? '可交互';
 
 function svg<K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<string, string | number>) {
   const element = document.createElementNS('http://www.w3.org/2000/svg', tag);
@@ -26,51 +20,66 @@ const { width, height } = theme.viewport;
 const sx = (x: number) => x / width * MAP_WIDTH;
 const sy = (y: number) => y / height * MAP_HEIGHT;
 
-function drawFloor(map: SVGSVGElement, area: PlayArea, bounds?: MapRect, obstacles: MapRect[] = []): void {
-  function rectangle({ x, y, width: w, height: h }: MapRect, fill: string): void {
-    map.append(svg('rect', { x: sx(x - w / 2), y: sy(y - h / 2), width: sx(w), height: sy(h), fill }));
-  }
+const view = ({ x, y, width: w, height: h }: MapRect) => ({
+  x: sx(x - w / 2), y: sy(y - h / 2), width: sx(w), height: sy(h),
+});
+
+function drawFloor(map: SVGSVGElement, area: PlayArea, bounds?: MapRect): void {
   const colors = theme.colors;
-  if (bounds) {
-    rectangle(bounds, colors.floorB);
-    for (const obstacle of obstacles) rectangle(obstacle, '#ad885f');
+  if (area === 'restaurant') {
+    if (bounds) map.append(svg('image', {
+      ...view(bounds), href: interiorUrl, preserveAspectRatio: 'none', class: 'map-interior-art',
+    }));
     return;
   }
   const { tile, cols, rows } = theme.world;
   const x = (width - tile * cols) / 2;
   const y = (height - tile * rows) / 2;
-  function floor(col: number, row: number, w: number, h: number, fill: string): void {
-    map.append(svg('rect', { x: sx(x + col * tile), y: sy(y + row * tile), width: sx(w * tile), height: sy(h * tile), fill }));
+  map.append(svg('rect', { width: MAP_WIDTH, height: MAP_HEIGHT, fill: '#536f42' }));
+  const ground = svg('g', { 'shape-rendering': 'crispEdges' });
+  for (let row = 0; row < rows; row++) {
+    for (let col = 0; col < cols; col++) {
+      const path = isPlazaPath(col, row);
+      const alt = (row + col) % 2 === 0;
+      ground.append(svg('rect', {
+        x: sx(x + col * tile), y: sy(y + row * tile), width: sx(tile), height: sy(tile),
+        fill: path ? (alt ? colors.pathA : colors.pathB) : (alt ? colors.grassA : colors.grassB),
+      }));
+    }
   }
-  floor(0, 0, cols, rows, area === 'restaurant' ? colors.wall : colors.grassB);
-  if (area === 'restaurant') floor(1, 1, cols - 2, rows - 2, colors.floorB);
-  else {
-    floor(0, 8, cols, 2, colors.pathA);
-    floor(16, 0, cols - 16, rows, colors.pathA);
+  map.append(ground);
+  for (const [col, row] of PLAZA_TREES) {
+    const tree = svg('g', { transform: `translate(${sx(x + (col + 0.5) * tile)} ${sy(y + (row + 0.5) * tile)})` });
+    tree.append(
+      svg('path', { d: 'M-1 1h2v3h-2z', fill: '#715234' }),
+      svg('path', { d: 'M-1-3h2v1h1v1h1v3h-6v-3h1v-1h1z', fill: colors.leaf }),
+      svg('path', { d: 'M-1-2h2v1h1v1h-4v-1h1z', fill: '#7f9c58' }),
+    );
+    map.append(tree);
   }
 }
 
+function createPlayerPin(): SVGGElement {
+  const art = protagonistArt(getState().profile.gender);
+  const pin = svg('g', { id: 'map-player', class: 'map-player', visibility: 'hidden', 'data-avatar': art.id });
+  const face = svg('svg', { x: -5, y: -5, width: 10, height: 10, viewBox: '17 6 30 30' });
+  face.append(svg('image', { href: art.url, width: art.frameSize * 6, height: art.frameSize * 4 }));
+  pin.append(svg('path', { d: 'M-2 3.8H2L0 6.3Z' }), svg('circle', { r: 5.2 }), face);
+  return pin;
+}
+
 export function createHudMap(map: SVGSVGElement) {
-  const player = svg('circle', { id: 'map-player', cx: 0, cy: 0, r: 2.8, class: 'map-player', visibility: 'hidden' });
+  const player = createPlayerPin();
   let area: PlayArea = 'restaurant';
   let landmarks: MapLandmark[] = [];
   let bounds: MapRect | undefined;
-  let obstacles: MapRect[] = [];
 
-  function mark(landmark: MapLandmark, index: number, numbered: boolean): SVGGElement {
-    const { x, y, width: w, height: h } = landmark.rect;
-    const group = svg('g', { 'data-landmark': landmark.id, class: 'map-landmark' });
-    group.append(svg('rect', {
-      x: sx(x - w / 2), y: sy(y - h / 2), width: sx(w), height: sy(h), rx: 1,
-    }));
+  function mark(landmark: MapLandmark): SVGGElement {
+    const group = svg('g', { 'data-landmark': landmark.id, 'aria-label': landmark.label, class: 'map-landmark' });
+    group.append(svg('rect', { ...view(landmark.rect), rx: 1 }));
     const title = svg('title', {});
     title.textContent = landmark.label;
     group.append(title);
-    if (numbered) {
-      const number = svg('text', { x: sx(x), y: sy(y), 'text-anchor': 'middle', 'dominant-baseline': 'central' });
-      number.textContent = String(index + 1);
-      group.append(number);
-    }
     return group;
   }
 
@@ -87,52 +96,43 @@ export function createHudMap(map: SVGSVGElement) {
     });
   }
 
-  function draw(svgMap: SVGSVGElement, numbered: boolean): void {
+  function draw(svgMap: SVGSVGElement): void {
     svgMap.replaceChildren();
     svgMap.dataset.area = area;
-    drawFloor(svgMap, area, bounds, obstacles);
-    svgMap.append(...landmarks.map((item, index) => mark(item, index, numbered)));
+    drawFloor(svgMap, area, bounds);
+    svgMap.append(...landmarks.map(mark));
     highlight(svgMap);
   }
 
-  function setLayout(next: PlayArea, items: MapLandmark[], room?: MapRect, solids: MapRect[] = []): void {
+  function setLayout(next: PlayArea, items: MapLandmark[], room?: MapRect): void {
     area = next;
     bounds = room;
-    obstacles = solids;
     landmarks = items.map(({ id, label, rect: { x, y, width, height } }) => ({ id, label, rect: { x, y, width, height } }));
-    draw(map, false);
+    draw(map);
     player.setAttribute('visibility', 'hidden');
     map.append(player);
   }
 
   function setPosition(x: number, y: number): void {
-    player.setAttribute('cx', String(x * MAP_WIDTH));
-    player.setAttribute('cy', String(y * MAP_HEIGHT));
+    const px = x * MAP_WIDTH;
+    const py = y * MAP_HEIGHT;
+    player.setAttribute('transform', `translate(${px} ${py - 6})`);
+    player.dataset.x = String(px);
+    player.dataset.y = String(py);
     player.removeAttribute('visibility');
   }
 
   function show(parent: HTMLElement): void {
     const panel = openGamePanel(parent, `地图 · ${AREA_LABELS[area]}`);
     if (!panel) return;
-    const mapDetail = svg('svg', { class: 'mini-map map-detail', viewBox: `0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`, 'aria-hidden': 'true' });
-    draw(mapDetail, true);
-    const playerDetail = player.cloneNode() as SVGCircleElement;
+    const crop = bounds ? Object.values(view(bounds)).join(' ') : `0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`;
+    panel.body.parentElement?.classList.add('map-panel', `map-panel--${area}`);
+    const mapDetail = svg('svg', { class: 'mini-map map-detail', viewBox: crop, role: 'img', 'aria-label': `${AREA_LABELS[area]}地图，头像显示你的位置` });
+    draw(mapDetail);
+    const playerDetail = player.cloneNode(true) as SVGGElement;
     playerDetail.removeAttribute('id');
-    // 避免玩家位置盖住设施上的编号。
-    playerDetail.setAttribute('r', '2');
-    mapDetail.insertBefore(playerDetail, mapDetail.querySelector('.map-landmark'));
-    const hint = document.createElement('p');
-    hint.className = 'map-hint';
-    const next = landmarks.find((item) => item.id === target());
-    hint.textContent = next ? `白点是你。下一步：${next.label}，${describe(area, next.id)}。` : '白点是你。按地图编号找设施，靠近后按 E。';
-    const list = document.createElement('ol');
-    list.className = 'map-legend';
-    for (const item of landmarks) {
-      const li = document.createElement('li');
-      li.textContent = `${item.label} · ${describe(area, item.id)}`;
-      list.append(li);
-    }
-    panel.body.append(mapDetail, hint, list);
+    mapDetail.append(playerDetail);
+    panel.body.append(mapDetail);
   }
 
   setLayout(area, []);

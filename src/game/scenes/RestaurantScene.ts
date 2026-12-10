@@ -1,13 +1,18 @@
 import Phaser from 'phaser';
 import interiorUrl from '../../../assets/restaurant/interior-v2.png';
 import theme from '../../config/theme.json';
-import { ENTRANCE_SPAWN, INTERIOR_SIZE, SOLIDS, STATIONS, TABLES, type ArtBox } from '../../config/restaurantLayout';
+import { ENTRANCE_SPAWN, INTERIOR_FOREGROUND, INTERIOR_SIZE, SOLIDS, STATIONS, TABLES, type ArtBox } from '../../config/restaurantLayout';
 import { distanceToRect } from '../nearby';
+import { foregroundTexture } from '../interiorForeground';
+import { ForegroundOcclusion } from '../foregroundOcclusion';
+import { PlayerMotion } from '../playerMotion';
+import { preloadMotionArt } from '../actorMotion';
+import { protagonistArt } from '../../config/protagonists';
 import gameConfig from '../../config/game.json';
 import { emit, on } from '../../bridge';
 import { getState, persist } from '../../core/state';
 import { advance, clockText, dayLabel } from '../../core/time';
-import { closeShift, dish, seatGuest } from '../../core/business';
+import { closeShift, dish, kitchenProgress, seatGuest } from '../../core/business';
 import { isLocked } from '../../core/runtime';
 import story from '../../data/story.json';
 
@@ -39,18 +44,15 @@ function color(hex: string): number {
 
 export class RestaurantScene extends Phaser.Scene {
   private player!: Phaser.GameObjects.Rectangle;
-  private playerBody!: Phaser.Physics.Arcade.Body;
-  private hat!: Phaser.GameObjects.Rectangle;
-  private velX = 0;
-  private velY = 0;
+  private motion!: PlayerMotion;
   private prompt!: Phaser.GameObjects.Text;
   private stations: Station[] = [];
   private nearest: Station | null = null;
-  private keys!: Record<'up' | 'down' | 'left' | 'right' | 'w' | 'a' | 's' | 'd', Phaser.Input.Keyboard.Key>;
   private hudTimer = 0;
   private mapAt = 0;
   private guest!: Phaser.GameObjects.Rectangle;
   private guestLabel!: Phaser.GameObjects.Text;
+  private foreground!: ForegroundOcclusion;
   private leaving = false;
 
   constructor() {
@@ -59,6 +61,7 @@ export class RestaurantScene extends Phaser.Scene {
 
   preload(): void {
     this.load.image('restaurant-interior', interiorUrl);
+    preloadMotionArt(this, protagonistArt(getState().profile.gender));
   }
 
   create(): void {
@@ -66,6 +69,15 @@ export class RestaurantScene extends Phaser.Scene {
     this.leaving = false;
     this.cameras.main.setBackgroundColor(color(theme.colors.ink));
     this.add.image(ROOM.x, ROOM.y, 'restaurant-interior').setDisplaySize(ROOM.width, ROOM.height).setDepth(-1);
+    this.foreground = new ForegroundOcclusion();
+    for (const [id, { footprint, outline }] of Object.entries(INTERIOR_FOREGROUND)) {
+      const key = `${id}-foreground`;
+      const { left, top, width, height } = foregroundTexture(this, 'restaurant-interior', key, INTERIOR_SIZE, outline);
+      const art = this.add.image(sx(left), sy(top), key).setOrigin(0).setDisplaySize(width * SCALE, height * SCALE);
+      this.foreground.add(art, sy(footprint[3]), {
+        left: sx(left), top: sy(top), right: sx(left + width), bottom: sy(top + height),
+      });
+    }
     this.createStations();
     this.createPlayer();
     this.bindKeys();
@@ -101,7 +113,7 @@ export class RestaurantScene extends Phaser.Scene {
       .setVisible(false);
 
     emit('prompt', { text: null });
-    emit('scene-map', { area: 'restaurant', landmarks: this.stations, bounds: ROOM, obstacles: SOLIDS.map(toWorldRect) });
+    emit('scene-map', { area: 'restaurant', landmarks: this.stations, bounds: ROOM });
     emit('hud', { reason: 'scene-ready' });
 
     // 序章第一幕：进门就有一封信（只播一次）
@@ -123,51 +135,28 @@ export class RestaurantScene extends Phaser.Scene {
   private createPlayer(): void {
     const x = sx(ENTRANCE_SPAWN[0]);
     const y = sy(ENTRANCE_SPAWN[1]);
-    this.player = this.add.rectangle(x, y, 17, 17, color(theme.colors.player));
-    this.player.setStrokeStyle(2, color('#22405a'));
-    this.physics.add.existing(this.player);
-
-    const body = this.player.body;
-    if (body instanceof Phaser.Physics.Arcade.Body) {
-      body.setCollideWorldBounds(true);
-      body.setSize(14, 12);
-      this.playerBody = body;
-    }
-
-    this.hat = this.add.rectangle(x, y - 10, 10, 5, color(theme.colors.accent)).setDepth(1);
+    this.motion = new PlayerMotion(this, x, y, 17, 14, 12, protagonistArt(getState().profile.gender));
+    this.player = this.motion.target;
     const solids = this.physics.add.staticGroup();
     for (const box of SOLIDS) {
       const { x, y, width, height } = toWorldRect(box);
       solids.add(this.add.rectangle(x, y, width, height).setVisible(false));
     }
     for (const station of this.stations) {
-      if (station.id !== 'door') solids.add(station.rect);
+      if (station.id !== 'door' && station.id !== 'counter') solids.add(station.rect);
     }
     this.physics.add.collider(this.player, solids);
   }
 
   private bindKeys(): void {
-    const kb = this.input.keyboard;
-    if (!kb) return;
-    const K = Phaser.Input.Keyboard.KeyCodes;
-    this.keys = {
-      up: kb.addKey(K.UP),
-      down: kb.addKey(K.DOWN),
-      left: kb.addKey(K.LEFT),
-      right: kb.addKey(K.RIGHT),
-      w: kb.addKey(K.W),
-      a: kb.addKey(K.A),
-      s: kb.addKey(K.S),
-      d: kb.addKey(K.D),
-    };
-
-    kb.on('keydown-E', (event: KeyboardEvent) => { if (!event.repeat) this.interact(); });
+    this.input.keyboard?.on('keydown-E', (event: KeyboardEvent) => { if (!event.repeat) this.interact(); });
   }
 
   private interact(): void {
     if (isLocked() || this.leaving) return;
     const station = this.nearest;
     if (!station) return;
+    this.motion.interact(station.reach.x, station.reach.y);
     const state = getState();
     state.interactions += 1;
 
@@ -187,35 +176,13 @@ export class RestaurantScene extends Phaser.Scene {
       this.mapAt = time + 100;
       emit('position', { area: 'restaurant', x: this.player.x / theme.viewport.width, y: this.player.y / theme.viewport.height });
     }
-    if (isLocked() || this.leaving) {
-      this.velX = this.velY = 0;
-      this.playerBody.setVelocity(0, 0);
+    const locked = isLocked() || this.leaving;
+    this.motion.move(delta, locked);
+    this.foreground.update(this.motion, delta);
+    if (locked) {
       this.prompt.setVisible(false);
       return;
     }
-    const speed = theme.player.speed;
-    let vx = 0;
-    let vy = 0;
-    if (this.keys.left.isDown || this.keys.a.isDown) vx -= 1;
-    if (this.keys.right.isDown || this.keys.d.isDown) vx += 1;
-    if (this.keys.up.isDown || this.keys.w.isDown) vy -= 1;
-    if (this.keys.down.isDown || this.keys.s.isDown) vy += 1;
-    const len = Math.hypot(vx, vy) || 1;
-
-    // 手感：起步和停步各留 ~0.1 秒缓冲，避免"按键即满速/松键即刹死"的粘滞感
-    const dt = Math.min(delta, 64) / 1000;
-    const ease = 1 - Math.exp(-(theme.player.accel ?? 18) * dt);
-    this.velX += ((vx / len) * speed - this.velX) * ease;
-    this.velY += ((vy / len) * speed - this.velY) * ease;
-    if (vx === 0 && vy === 0 && Math.hypot(this.velX, this.velY) < 4) {
-      this.velX = 0;
-      this.velY = 0;
-    }
-    this.playerBody.setVelocity(this.velX, this.velY);
-
-    this.player.setDepth(this.player.y);
-    this.hat.setPosition(this.player.x, this.player.y - 10).setDepth(this.player.y + 1);
-
     this.updatePrompt();
 
     const state = getState();
@@ -271,8 +238,9 @@ export class RestaurantScene extends Phaser.Scene {
     }
     if (best) {
       const { order } = getState().business;
-      const hint = order?.table === best.id && order.step === 'cooked' ? `按 E 给${best.label}上菜` : best.hint;
-      this.prompt.setText(hint).setVisible(true).setPosition(this.player.x, this.player.y + theme.prompt.offsetY);
+      const hint = best.id === 'stove' ? `${kitchenProgress()} · E 查看`
+        : order?.table === best.id && order.step === 'cooked' ? `按 E 给${best.label}上菜` : best.hint;
+      this.prompt.setText(hint).setVisible(true).setPosition(this.player.x, this.motion.promptY);
     }
   }
 }

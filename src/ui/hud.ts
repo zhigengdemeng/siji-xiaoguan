@@ -93,9 +93,9 @@ export function mountHud(root: HTMLElement, actions: { residents: () => void; in
     target.textContent = text ? `附近 · ${text}` : '';
     target.hidden = !text;
   });
-  const offMap = on('scene-map', ({ area, landmarks, bounds, obstacles }) => {
+  const offMap = on('scene-map', ({ area, landmarks, bounds }) => {
     mapArea.textContent = AREA_LABELS[area];
-    map.setLayout(area, landmarks, bounds, obstacles);
+    map.setLayout(area, landmarks, bounds);
   });
   const offPosition = on('position', ({ x, y }) => map.setPosition(x, y));
 

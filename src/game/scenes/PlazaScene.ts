@@ -1,8 +1,13 @@
 import Phaser from 'phaser';
+import { isPlazaPath, PLAZA_TREES } from '../../config/plazaLayout';
 import theme from '../../config/theme.json';
 import miyaArt from '../../data/characters/miya.json';
 import { distanceToRect } from '../nearby';
 import { addCharacterArt, preloadCharacterArt } from '../characterSprite';
+import { preloadMotionArt } from '../actorMotion';
+import { PlayerMotion } from '../playerMotion';
+import { ForegroundOcclusion } from '../foregroundOcclusion';
+import { protagonistArt } from '../../config/protagonists';
 import { emit } from '../../bridge';
 import { getState } from '../../core/state';
 import { advance } from '../../core/time';
@@ -40,16 +45,15 @@ function cy(row: number): number {
 /** 栖木镇广场：只有杂货铺和回店的门，先够用就行。 */
 export class PlazaScene extends Phaser.Scene {
   private player!: Phaser.GameObjects.Rectangle;
-  private playerBody!: Phaser.Physics.Arcade.Body;
-  private hat!: Phaser.GameObjects.Rectangle;
-  private velX = 0;
-  private velY = 0;
+  private motion!: PlayerMotion;
   private prompt!: Phaser.GameObjects.Text;
   private stations: Station[] = [];
   private nearest: Station | null = null;
   private mapAt = 0;
   private hudTimer = 0;
-  private keys!: Record<'up' | 'down' | 'left' | 'right' | 'w' | 'a' | 's' | 'd', Phaser.Input.Keyboard.Key>;
+  private leaving = false;
+  private foreground!: ForegroundOcclusion;
+  private treeTrunks!: Phaser.Physics.Arcade.StaticGroup;
 
   constructor() {
     super('Plaza');
@@ -57,11 +61,15 @@ export class PlazaScene extends Phaser.Scene {
 
   preload(): void {
     preloadCharacterArt(this, miyaArt);
+    preloadMotionArt(this, protagonistArt(getState().profile.gender));
   }
 
   create(): void {
     this.nearest = null;
+    this.leaving = false;
     this.cameras.main.setBackgroundColor(color(theme.colors.ink));
+    this.foreground = new ForegroundOcclusion();
+    this.treeTrunks = this.physics.add.staticGroup();
     this.drawGround();
     this.createStations();
     this.createMiya();
@@ -88,9 +96,7 @@ export class PlazaScene extends Phaser.Scene {
   private drawGround(): void {
     for (let row = 0; row < ROWS; row += 1) {
       for (let col = 0; col < COLS; col += 1) {
-        const isPathRow = row === 8 || row === 9;
-        const isPathCol = col >= 16;
-        const path = isPathRow || isPathCol;
+        const path = isPlazaPath(col, row);
         const base = path
           ? (row + col) % 2 === 0
             ? theme.colors.pathA
@@ -104,19 +110,20 @@ export class PlazaScene extends Phaser.Scene {
           .setStrokeStyle(1, 0x000000, 0.04);
       }
     }
-    // 树：几棵占位圆，让广场不像一块空地毯
-    const trees: Array<[number, number]> = [
-      [1, 1],
-      [2, 1],
-      [19, 2],
-      [20, 3],
-      [1, 10],
-      [3, 11],
-      [20, 9],
-    ];
-    for (const [col, row] of trees) {
-      this.add.circle(cx(col), cy(row), T * 0.42, color(theme.colors.leaf)).setDepth(cy(row));
-      this.add.rectangle(cx(col), cy(row) + T * 0.34, 6, T * 0.28, color(theme.colors.wood)).setDepth(cy(row));
+    // 树冠负责遮挡，只有树根占地。
+    for (const [col, row] of PLAZA_TREES) {
+      const x = cx(col);
+      const y = cy(row);
+      const radius = T * 0.42;
+      const rootY = y + T * 0.48;
+      const tree = this.add.container(x, y, [
+        this.add.rectangle(0, T * 0.34, 6, T * 0.28, color(theme.colors.wood)),
+        this.add.circle(0, 0, radius, color(theme.colors.leaf)),
+      ]);
+      this.foreground.add(tree, rootY, {
+        left: x - radius, top: y - radius, right: x + radius, bottom: rootY,
+      });
+      this.treeTrunks.add(this.add.rectangle(x, rootY - 5, 8, 10).setVisible(false));
     }
     this.add
       .text(OX + 12, OY + 56, '栖木镇 · 广场', {
@@ -182,52 +189,29 @@ export class PlazaScene extends Phaser.Scene {
   }
 
   private createPlayer(): void {
-    this.player = this.add.rectangle(cx(17), cy(9), theme.player.size, theme.player.size, color(theme.colors.player));
-    this.player.setStrokeStyle(2, color('#22405a'));
-    this.physics.add.existing(this.player);
-
-    const body = this.player.body;
-    if (body instanceof Phaser.Physics.Arcade.Body) {
-      body.setCollideWorldBounds(true);
-      body.setSize(theme.player.size, theme.player.size * 0.7);
-      this.playerBody = body;
-    }
-
-    this.hat = this.add.rectangle(cx(17), cy(9) - 12, 12, 6, color(theme.colors.accent)).setDepth(1);
-
+    const size = theme.player.size;
+    this.motion = new PlayerMotion(this, cx(17), cy(9), size, size, size * 0.7, protagonistArt(getState().profile.gender));
+    this.player = this.motion.target;
+    this.physics.add.collider(this.player, this.treeTrunks);
     for (const station of this.stations) {
       this.physics.add.collider(this.player, station.rect);
     }
   }
 
   private bindKeys(): void {
-    const kb = this.input.keyboard;
-    if (!kb) return;
-    const K = Phaser.Input.Keyboard.KeyCodes;
-    this.keys = {
-      up: kb.addKey(K.UP),
-      down: kb.addKey(K.DOWN),
-      left: kb.addKey(K.LEFT),
-      right: kb.addKey(K.RIGHT),
-      w: kb.addKey(K.W),
-      a: kb.addKey(K.A),
-      s: kb.addKey(K.S),
-      d: kb.addKey(K.D),
-    };
-
-    kb.on('keydown-E', (event: KeyboardEvent) => { if (!event.repeat) this.interact(); });
+    this.input.keyboard?.on('keydown-E', (event: KeyboardEvent) => { if (!event.repeat) this.interact(); });
   }
 
   private interact(): void {
-    if (isLocked()) return;
+    if (isLocked() || this.leaving) return;
     const station = this.nearest;
     if (!station) return;
-    this.velX = this.velY = 0;
-    this.playerBody.stop();
+    this.motion.interact(station.x, station.y);
 
     const state = getState();
 
     if (station.id === 'door') {
+      this.leaving = true;
       this.cameras.main.fadeOut(180, 20, 14, 10);
       this.cameras.main.once('camerafadeoutcomplete', () => this.scene.start('Restaurant'));
       return;
@@ -250,34 +234,13 @@ export class PlazaScene extends Phaser.Scene {
       this.mapAt = time + 100;
       emit('position', { area: 'plaza', x: this.player.x / theme.viewport.width, y: this.player.y / theme.viewport.height });
     }
-    if (isLocked()) {
-      this.velX = this.velY = 0;
-      this.playerBody.setVelocity(0, 0);
+    const locked = isLocked() || this.leaving;
+    this.motion.move(delta, locked);
+    this.foreground.update(this.motion, delta);
+    if (locked) {
       this.prompt.setVisible(false);
       return;
     }
-    const speed = theme.player.speed;
-    let vx = 0;
-    let vy = 0;
-    if (this.keys.left.isDown || this.keys.a.isDown) vx -= 1;
-    if (this.keys.right.isDown || this.keys.d.isDown) vx += 1;
-    if (this.keys.up.isDown || this.keys.w.isDown) vy -= 1;
-    if (this.keys.down.isDown || this.keys.s.isDown) vy += 1;
-    const len = Math.hypot(vx, vy) || 1;
-
-    const dt = Math.min(delta, 64) / 1000;
-    const ease = 1 - Math.exp(-(theme.player.accel ?? 18) * dt);
-    this.velX += ((vx / len) * speed - this.velX) * ease;
-    this.velY += ((vy / len) * speed - this.velY) * ease;
-    if (vx === 0 && vy === 0 && Math.hypot(this.velX, this.velY) < 4) {
-      this.velX = 0;
-      this.velY = 0;
-    }
-    this.playerBody.setVelocity(this.velX, this.velY);
-
-    this.player.setDepth(this.player.y);
-    this.hat.setPosition(this.player.x, this.player.y - 12).setDepth(this.player.y + 1);
-
     this.updatePrompt();
 
     const state = getState();
@@ -318,7 +281,7 @@ export class PlazaScene extends Phaser.Scene {
         emit('prompt', { text: null });
       }
     }
-    if (best) this.prompt.setVisible(true).setPosition(this.player.x, this.player.y + theme.prompt.offsetY);
+    if (best) this.prompt.setVisible(true).setPosition(this.player.x, this.motion.promptY);
   }
 }
 

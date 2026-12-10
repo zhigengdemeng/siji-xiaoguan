@@ -75,7 +75,7 @@ function showBusiness(inShop = phaserGame?.scene.isActive('Restaurant') ?? false
 }
 
 const CONTROLS = `
-  <p><b>WASD / 方向键</b> 走动 · <b>E</b> 操作附近设施</p>
+  <p><b>WASD / 方向键</b> 走动 · <b>按住 Shift</b> 跑步 · <b>E</b> 与附近的人或设施互动</p>
   <p><b>B</b> 营业手册 · <b>I</b> 材料袋 · <b>Esc</b> 关闭面板或打开设置</p>`;
 
 function showSettings(): void {
