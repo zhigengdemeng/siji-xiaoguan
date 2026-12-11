@@ -1,53 +1,42 @@
-import titleBgUrl from '../../assets/title-bg.png';
-import { drawTitleArt } from './titleArt';
+import titleBgUrl from '../../assets/title-menu.png';
 
 export interface TitleHandlers {
   onStart: () => void;
-  onHelp: () => void;
+  onSettings: () => void;
   onCredits: () => void;
   onReset: () => void;
   onResidents: () => void;
+  onLeave: () => void;
   canContinue: boolean;
 }
 
-/** 三个按钮在画面里的纵向位置（百分比），与底图上的四个木牌一一对应。 */
-const MENU_TOPS = ['55.85%', '65.30%', '74.55%', '84.00%'];
-
 export function renderTitle(root: HTMLElement, handlers: TitleHandlers): void {
+  const entries = [
+    ['start', handlers.canContinue ? '继续游戏' : '开始游戏', handlers.onStart, 35],
+    ['residents', '图鉴手册', handlers.onResidents, 43.2],
+    ['settings', '游戏设置', handlers.onSettings, 50.6],
+    ['credits', '制作人员', handlers.onCredits, 58],
+    ['leave', '离开游戏', handlers.onLeave, 65.4],
+    ['reset', '清空存档', handlers.onReset, 75.3],
+  ] as const;
   root.innerHTML = `
     <div class="title-screen">
-      <canvas class="title-art" aria-hidden="true"></canvas>
       <img class="title-bg" src="${titleBgUrl}" alt="" aria-hidden="true" />
-      <div class="title-shade"></div>
-      <div class="title-content">
-        <div class="sign">
-          <h1>四季小馆</h1>
-          <p>FOUR SEASONS · 营业试玩</p>
-        </div>
-        <div class="menu">
-          <button data-act="start" style="top:${MENU_TOPS[0]}"><i>▶</i>${handlers.canContinue ? '继续游戏' : '开始游戏'}</button>
-          <button data-act="help" style="top:${MENU_TOPS[1]}"><i>✦</i>操作说明</button>
-          <button data-act="credits" style="top:${MENU_TOPS[2]}"><i>☰</i>制作人员</button>
-          <button data-act="reset" style="top:${MENU_TOPS[3]}"><i>⟲</i>清空存档</button>
-        </div>
-      </div>
-      <button type="button" class="resident-entry resident-entry-title" data-act="residents">居民手册</button>
-      <div class="title-foot">从第一位客人开始</div>
+      <h1 class="title-heading">四季小馆</h1>
+      <nav class="title-menu" aria-label="主菜单">
+        ${entries.map(([action, label, , top]) => `
+          <button type="button" data-act="${action}" style="--menu-top:${top}%">
+            <span${action === 'start' && handlers.canContinue ? ' class="title-continue"' : ''}>${label}</span>
+          </button>`).join('')}
+      </nav>
     </div>
   `;
 
-  // 底图：assets/title-bg.png 存在就用它；加载失败就退回 canvas 手绘图
   const img = root.querySelector<HTMLImageElement>('.title-bg');
-  img?.addEventListener('error', () => img.remove());
-
-  const canvas = root.querySelector<HTMLCanvasElement>('.title-art');
-  if (canvas) drawTitleArt(canvas);
-
-  root.querySelector<HTMLButtonElement>('[data-act="start"]')?.addEventListener('click', handlers.onStart);
-  root.querySelector<HTMLButtonElement>('[data-act="help"]')?.addEventListener('click', handlers.onHelp);
-  root.querySelector<HTMLButtonElement>('[data-act="credits"]')?.addEventListener('click', handlers.onCredits);
-  root.querySelector<HTMLButtonElement>('[data-act="reset"]')?.addEventListener('click', handlers.onReset);
-  root.querySelector<HTMLButtonElement>('[data-act="residents"]')?.addEventListener('click', handlers.onResidents);
+  img?.addEventListener('error', () => img.parentElement?.classList.add('title-art-missing'));
+  for (const [action, , handler] of entries) {
+    root.querySelector<HTMLButtonElement>(`[data-act="${action}"]`)?.addEventListener('click', handler);
+  }
 }
 
 export function clearTitle(root: HTMLElement): void {

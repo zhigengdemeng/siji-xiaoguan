@@ -17,8 +17,9 @@ import { openShop } from './ui/shop';
 import { openInventory } from './ui/inventory';
 import { openResidentGuide } from './ui/residentGuide';
 import { openBusiness } from './ui/business';
-import { openGamePanel } from './ui/gamePanel';
+import { openSettings, playReminderSound } from './ui/settings';
 import { isLocked, setLocked } from './core/runtime';
+import { getPreferences } from './core/preferences';
 
 function must<T extends HTMLElement>(selector: string): T {
   const element = document.querySelector<T>(selector);
@@ -42,6 +43,12 @@ let hud: HudApi | null = null;
 
 const toast: ToastApi = mountToast(toastRoot);
 on('toast', ({ text, tone }) => toast.show(text, tone));
+on('business-reminder', ({ kind, text, tone }) => {
+  const preferences = getPreferences();
+  if (!preferences[kind]) return;
+  toast.show(text, tone);
+  if (preferences.reminderSound) playReminderSound();
+});
 
 // 对话与店铺挂在 uiRoot 上：切场景时它们不跟 Phaser 一起被销毁
 on('dialogue', ({ lines, after }) => {
@@ -74,33 +81,14 @@ function showBusiness(inShop = phaserGame?.scene.isActive('Restaurant') ?? false
   openBusiness(uiRoot, 'shift', inShop);
 }
 
-const CONTROLS = `
-  <p><b>WASD / 方向键</b> 走动 · <b>按住 Shift</b> 跑步 · <b>E</b> 与附近的人或设施互动</p>
-  <p><b>B</b> 营业手册 · <b>I</b> 材料袋 · <b>Esc</b> 关闭面板或打开设置</p>`;
-
 function showSettings(): void {
-  if (!phaserGame || isLocked()) return;
-  const panel = openGamePanel(uiRoot, '设置');
-  if (!panel) return;
-  panel.body.innerHTML = `${CONTROLS}<div class="work-action">
-    <button type="button" class="game-button" data-fullscreen>切换全屏</button>
-    <button type="button" class="game-button" data-title>保存并回标题</button>
-  </div>`;
-  panel.body.querySelector<HTMLButtonElement>('[data-fullscreen]')!.disabled = !document.fullscreenEnabled;
-  panel.body.querySelector('[data-fullscreen]')!.addEventListener('click', async () => {
-    try {
-      if (document.fullscreenElement) await document.exitFullscreen();
-      else await stage.requestFullscreen();
-    } catch {
-      toast.show('当前窗口无法切换全屏。', 'warn');
-    }
-  });
-  panel.body.querySelector('[data-title]')!.addEventListener('click', () => {
-    panel.close();
+  if (isLocked() || screenRoot.querySelector('.modal-mask')) return;
+  const inGame = phaserGame !== null;
+  openSettings(inGame ? uiRoot : screenRoot, stage, inGame ? () => {
     persist();
     stopGame();
     showTitle();
-  });
+  } : undefined);
 }
 
 window.addEventListener('keydown', (event) => {
@@ -139,12 +127,12 @@ function showTitle(): void {
         onConfirm: (profile: Profile) => startGame(createState(profile)),
       });
     },
-    onHelp: () => {
-      openModal(screenRoot, {
-        title: '操作说明',
-        body: `${CONTROLS}<p>回小馆开门营业，客人会自己点菜。到灶台做菜，再上菜、收款。</p>`,
-      });
-    },
+    onSettings: showSettings,
+    onLeave: () => openModal(screenRoot, {
+      title: '离开游戏',
+      body: '<p>可以关闭这个浏览器标签页。已有存档会保留。</p>',
+      okText: '返回菜单',
+    }),
     onCredits: () => {
       openModal(screenRoot, {
         title: '制作人员',

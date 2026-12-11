@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import theme from '../config/theme.json';
+import { getPreferences } from '../core/preferences';
 import { ActorMotion, type Gait, type MotionArt } from './actorMotion';
 
 const RUN_MULTIPLIER = 1.45;
@@ -74,7 +75,7 @@ export class PlayerMotion {
 
     this.dx = Number(k.right.isDown || k.d.isDown) - Number(k.left.isDown || k.a.isDown);
     this.dy = Number(k.down.isDown || k.s.isDown) - Number(k.up.isDown || k.w.isDown);
-    this.running = k.shift.isDown && (this.dx !== 0 || this.dy !== 0);
+    this.running = getPreferences().sprint && k.shift.isDown && (this.dx !== 0 || this.dy !== 0);
     const speed = theme.player.speed * (this.running ? RUN_MULTIPLIER : 1);
     const length = Math.hypot(this.dx, this.dy) || 1;
     const ease = 1 - Math.exp(-theme.player.accel * Math.min(delta, 64) / 1000);

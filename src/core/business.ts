@@ -64,10 +64,14 @@ export function seatGuest(): boolean {
   const { business, day } = getState();
   if (business.phase !== 'open' || business.order) return false;
   const recipe = MENU.find((item) => requirements(item).every(({ id, qty }) => countOf(id) >= qty));
-  if (!recipe) return false;
+  if (!recipe) {
+    emit('business-reminder', { kind: 'lowIngredients', text: '食材不足，暂时无法接新订单。', tone: 'warn' });
+    return false;
+  }
   const table = TABLES[(day - 1 + business.served) % TABLES.length];
   business.order = { recipeId: recipe.id, table: table.id, step: 'ordered' };
   changes();
+  emit('business-reminder', { kind: 'newOrder', text: `${table.label}点了${recipe.name}。` });
   return true;
 }
 
@@ -87,6 +91,7 @@ export function cook(): boolean {
   inputs.forEach(({ id, qty }) => removeItem(id, qty));
   business.order.step = 'cooked';
   changes();
+  emit('business-reminder', { kind: 'cookingDone', text: `做好了，去${tableName(business.order.table)}上菜。`, tone: 'good' });
   return true;
 }
 
@@ -95,6 +100,7 @@ export function serve(table: string): boolean {
   if (business.phase !== 'open' || business.order?.table !== table || business.order.step !== 'cooked') return false;
   business.order.step = 'served';
   changes();
+  emit('business-reminder', { kind: 'served', text: '上菜了，去柜台收款。', tone: 'good' });
   return true;
 }
 

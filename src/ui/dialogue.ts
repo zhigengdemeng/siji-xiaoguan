@@ -1,4 +1,5 @@
 import { isLocked, setLocked } from '../core/runtime';
+import { getPreferences } from '../core/preferences';
 import miyaPortrait from '../../assets/residents/miya.jpg';
 
 export interface DialogueLine {
@@ -36,6 +37,8 @@ export function openDialogue(parent: HTMLElement, lines: DialogueLine[], onDone?
   const name = portrait.querySelector('b')!;
   const nextButton = mask.querySelector<HTMLButtonElement>('.dialog-next')!;
   let index = 0;
+  const preferences = getPreferences();
+  page.hidden = !preferences.dialoguePage;
 
   function render(): void {
     const line = lines[index];
@@ -43,8 +46,8 @@ export function openDialogue(parent: HTMLElement, lines: DialogueLine[], onDone?
     speaker.textContent = line.speaker || '小馆见闻';
     text.textContent = line.text;
     page.textContent = `${index + 1} / ${lines.length}`;
-    portrait.hidden = !url;
-    image.style.backgroundImage = url ? `url("${url}")` : '';
+    portrait.hidden = !url || !preferences.dialoguePortrait;
+    image.style.backgroundImage = !portrait.hidden ? `url("${url}")` : '';
     name.textContent = line.speaker;
     nextButton.textContent = index + 1 === lines.length ? '结束 ↵' : '继续 ↵';
   }

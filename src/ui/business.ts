@@ -1,4 +1,3 @@
-import { emit } from '../bridge';
 import { isTable, tableName, type TableId } from '../config/restaurantLayout';
 import {
   beginNextDay, closeShift, collectPayment, cook, dish, hire, kitchenProgress, openShift, requirements, serve,
@@ -92,10 +91,10 @@ export function openBusiness(parent: HTMLElement, initial: Page = 'shift', inSho
           break;
         case 'open': openShift(); close(); return;
         case 'cook':
-          if (cook()) { close(); emit('toast', { text: '做好了，去客人所在的桌上菜。', tone: 'good' }); return; }
+          if (cook()) { close(); return; }
           break;
         case 'serve':
-          if (serve(page)) { close(); emit('toast', { text: '上菜了，去柜台收款。', tone: 'good' }); return; }
+          if (serve(page)) { close(); return; }
           break;
         case 'pay':
           if (collectPayment()) note = '已收款。';

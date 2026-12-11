@@ -2,6 +2,8 @@
  * 极简事件总线：core / game / ui 三层只通过它说话。
  * 加新系统时，在这里登记一个事件即可，不用互相 import。
  */
+import type { BusinessReminder } from './core/preferences';
+
 export type PlayArea = 'restaurant' | 'plaza';
 
 export interface MapRect { x: number; y: number; width: number; height: number }
@@ -13,6 +15,7 @@ export interface MapLandmark {
 
 type Events = {
   toast: { text: string; tone?: 'info' | 'good' | 'warn' };
+  'business-reminder': { kind: BusinessReminder; text: string; tone?: 'info' | 'good' | 'warn' };
   prompt: { text: string | null };
   hud: { reason: string };
   position: { area: PlayArea; x: number; y: number };
