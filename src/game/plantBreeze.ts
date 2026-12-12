@@ -1,9 +1,11 @@
 import type Phaser from 'phaser';
 
-// These two plants are painted into interior-v2, outside the foreground cutouts.
+// Plants painted into interior-v2, outside the foreground cutouts.
 const plants = [
   { x: 1135, y: 236, width: 132, height: 66 },
   { x: 1201, y: 763, width: 113, height: 112 },
+  { x: 478, y: 374, width: 79, height: 57 },
+  { x: 896, y: 374, width: 75, height: 57 },
 ];
 const padding = 4;
 const steps = 32;
@@ -21,7 +23,7 @@ function plantFrames(scene: Phaser.Scene, key: string, plant: typeof plants[numb
   const frame = ctx.createImageData(width, height);
   // Bake subpixel samples once. Both sides taper into the static wall.
   for (let index = 0; index <= steps; index++) {
-    const bend = 3 * (index * 2 / steps - 1);
+    const bend = 4 * (index * 2 / steps - 1);
     frame.data.set(original);
     for (let y = 0; y < height; y++) {
       const amount = bend * (1 - y / (height - 1)) ** 2 * Math.min(1, y / padding);
@@ -45,7 +47,7 @@ function plantFrames(scene: Phaser.Scene, key: string, plant: typeof plants[numb
 }
 
 export function addPlantBreeze(scene: Phaser.Scene, room: Phaser.GameObjects.Image) {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const origin = room.getTopLeft();
   plants.forEach((plant, index) => {
     const key = `plant-breeze-${index}`;
@@ -55,7 +57,7 @@ export function addPlantBreeze(scene: Phaser.Scene, room: Phaser.GameObjects.Ima
       origin.y + plant.y * room.scaleY, key, 0);
     art.setOrigin(0).setScale(room.scaleX, room.scaleY).setDepth(-0.5);
     scene.tweens.addCounter({
-      from: 0, to: steps, duration: 2600, ease: 'Sine.easeInOut', yoyo: true, repeat: -1,
+      from: 0, to: steps, duration: reduced ? 3200 : 2400, ease: 'Sine.easeInOut', yoyo: true, repeat: -1,
       delay: index * 350,
       onUpdate: tween => art.setFrame(Math.round(tween.getValue() ?? 0)),
     });

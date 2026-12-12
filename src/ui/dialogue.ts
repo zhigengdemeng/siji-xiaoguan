@@ -37,6 +37,7 @@ export function openDialogue(
     </section>`;
   parent.appendChild(mask);
   const frame = mask.querySelector<HTMLElement>('.dialog')!;
+  frame.tabIndex = -1;
 
   const speaker = mask.querySelector<HTMLElement>('.speaker')!;
   const text = mask.querySelector<HTMLElement>('.dialog-text')!;
@@ -65,6 +66,8 @@ export function openDialogue(
     image.style.backgroundImage = !portrait.hidden ? `url("${url}")` : '';
     name.textContent = line.speaker;
     nextButton.textContent = index + 1 === lines.length ? '结束 ↵' : '继续 ↵';
+    const focusTarget = anchor ? frame : nextButton;
+    focusTarget.focus({ preventScroll: true });
     if (anchor) {
       const target = mask.clientWidth * anchor.x / theme.viewport.width;
       const offset = Math.max(8, Math.min(frame.clientWidth - 18, target - frame.offsetLeft - 7));
@@ -91,8 +94,7 @@ export function openDialogue(
     else next();
   }
 
-  nextButton.addEventListener('click', next);
+  mask.addEventListener('click', next);
   window.addEventListener('keydown', onKey, true);
   render();
-  nextButton.focus({ preventScroll: true });
 }
