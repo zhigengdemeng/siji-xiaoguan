@@ -1,5 +1,6 @@
 import gameConfig from '../config/game.json';
 import type { TableId } from '../config/restaurantLayout';
+import { seasonInfo, type Season } from './seasons';
 
 export type Gender = 'female' | 'male' | 'none';
 
@@ -37,6 +38,7 @@ function newBusiness(): BusinessState {
 export interface GameState {
   version: 1;
   profile: Profile;
+  season: Season;
   day: number;
   minutes: number;
   gold: number;
@@ -50,10 +52,11 @@ const SAVE_KEY = 'restaurant-rpg:save:v1';
 
 let current: GameState | null = null;
 
-export function createState(profile: Profile): GameState {
+export function createState(profile: Profile, season: Season = 'spring'): GameState {
   return {
     version: 1,
     profile,
+    season,
     day: gameConfig.startDay,
     minutes: gameConfig.dayStartMinute,
     gold: gameConfig.startGold,
@@ -94,6 +97,7 @@ export function loadSave(): GameState | null {
     const parsed = JSON.parse(raw) as GameState;
     if (parsed?.version !== 1) return null;
     parsed.business ??= newBusiness();
+    parsed.season = seasonInfo(parsed.season).id;
     return parsed;
   } catch {
     return null;

@@ -1,0 +1,64 @@
+.prep-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin: 8px 0;
+}
+.prep-grid .game-button[aria-pressed="true"] { background: #476139; color: #fff8dc; }
+.stove {
+  display: grid;
+  place-items: end center;
+  height: 78px;
+  background: linear-gradient(#f9dfaa 80%, #926140 80%);
+  border: 2px solid #805035;
+}
+.soup-pot {
+  position: relative;
+  width: 86px;
+  height: 34px;
+  margin-bottom: 11px;
+  border: 3px solid #553326;
+  border-radius: 3px 3px 19px 19px;
+  background: linear-gradient(90deg,#a35635 12%,#df8951 12% 70%,#b3643d 70%);
+  box-shadow: 0 6px #ffb52f, 0 9px #ce512c;
+}
+.soup-pot::before, .soup-pot::after {
+  content: '';
+  position: absolute;
+  left: -8px;
+  top: -6px;
+  width: 90px;
+  height: 7px;
+  border-radius: 6px;
+  background: #f7bd72;
+  border: 3px solid #553326;
+}
+.soup-pot::after {
+  left: 20px;
+  top: -16px;
+  width: 5px;
+  height: 10px;
+  background: #fff9de;
+  border: none;
+  box-shadow: 18px -6px #fff9de, 36px 1px #fff9de;
+  animation: kitchen-steam 1.4s infinite;
+}
+@keyframes kitchen-steam { to { transform: translateY(-14px); opacity: 0; } }
+.heat-track {
+  position: relative;
+  height: 15px;
+  margin: 12px 4px;
+  border: 2px solid #593c28;
+  background: #eeb764;
+}
+.heat-track span { position: absolute; inset: 0 32%; background: #648945; }
+.heat-track i {
+  position: absolute;
+  inset: -5px auto -5px 0;
+  width: 5px;
+  background: #41251a;
+  outline: 1px solid #fff2d2;
+  transform: translateX(-50%);
+  animation: kitchen-heat 2s linear infinite alternate;
+}
+@keyframes kitchen-heat { to { left: 100%; } }

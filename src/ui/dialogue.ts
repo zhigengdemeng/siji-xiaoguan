@@ -1,6 +1,10 @@
 import { isLocked, setLocked } from '../core/runtime';
 import { getPreferences } from '../core/preferences';
+import type { DialogueAnchor } from '../bridge';
+import type { Season } from '../core/seasons';
+import theme from '../config/theme.json';
 import miyaPortrait from '../../assets/residents/miya.jpg';
+import './dialogueBubble.css';
 
 export interface DialogueLine {
   speaker: string;
@@ -10,7 +14,10 @@ export interface DialogueLine {
 
 const portraits: Record<string, string> = { miya: miyaPortrait };
 
-export function openDialogue(parent: HTMLElement, lines: DialogueLine[], onDone?: () => void): void {
+export function openDialogue(
+  parent: HTMLElement, lines: DialogueLine[], onDone?: () => void,
+  style?: { season: Season; anchors?: Record<string, DialogueAnchor> },
+): void {
   if (isLocked()) return;
   if (!lines.length) { onDone?.(); return; }
   setLocked(true);
@@ -18,6 +25,7 @@ export function openDialogue(parent: HTMLElement, lines: DialogueLine[], onDone?
   const opener = document.activeElement;
   const mask = document.createElement('div');
   mask.className = 'dialog-mask';
+  if (style) mask.dataset.season = style.season;
   mask.innerHTML = `
     <section class="dialog game-paper" role="dialog" aria-modal="true" aria-label="对话">
       <div class="dialog-copy">
@@ -28,6 +36,7 @@ export function openDialogue(parent: HTMLElement, lines: DialogueLine[], onDone?
       <div class="dialog-portrait" hidden><div class="dialog-image"></div><b></b></div>
     </section>`;
   parent.appendChild(mask);
+  const frame = mask.querySelector<HTMLElement>('.dialog')!;
 
   const speaker = mask.querySelector<HTMLElement>('.speaker')!;
   const text = mask.querySelector<HTMLElement>('.dialog-text')!;
@@ -43,6 +52,12 @@ export function openDialogue(parent: HTMLElement, lines: DialogueLine[], onDone?
   function render(): void {
     const line = lines[index];
     const url = line.residentId ? portraits[line.residentId] : undefined;
+    const anchor = style?.anchors?.[line.residentId ?? (line.speaker === '你' ? 'player' : '')];
+    mask.classList.toggle('dialog-world', !!anchor);
+    if (anchor) {
+      frame.style.setProperty('--speaker-x', `${anchor.x / theme.viewport.width * 100}%`);
+      frame.style.setProperty('--speaker-y', `${anchor.y / theme.viewport.height * 100}%`);
+    }
     speaker.textContent = line.speaker || '小馆见闻';
     text.textContent = line.text;
     page.textContent = `${index + 1} / ${lines.length}`;
@@ -50,6 +65,11 @@ export function openDialogue(parent: HTMLElement, lines: DialogueLine[], onDone?
     image.style.backgroundImage = !portrait.hidden ? `url("${url}")` : '';
     name.textContent = line.speaker;
     nextButton.textContent = index + 1 === lines.length ? '结束 ↵' : '继续 ↵';
+    if (anchor) {
+      const target = mask.clientWidth * anchor.x / theme.viewport.width;
+      const offset = Math.max(8, Math.min(frame.clientWidth - 18, target - frame.offsetLeft - 7));
+      frame.style.setProperty('--tail-x', `${offset}px`);
+    }
   }
 
   function close(finished: boolean): void {

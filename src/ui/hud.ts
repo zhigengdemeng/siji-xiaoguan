@@ -1,6 +1,8 @@
 import { on } from '../bridge';
 import { getState } from '../core/state';
+import { protagonistArt } from '../config/protagonists';
 import { clockText, dayLabel } from '../core/time';
+import { seasonInfo } from '../core/seasons';
 import { findSkill, skillLine } from '../core/skills';
 import { kindsOf } from '../core/inventory';
 import { openGamePanel } from './gamePanel';
@@ -11,17 +13,21 @@ export interface HudApi {
   dispose: () => void;
 }
 
+const phaseLabels = { ready: '待开张', open: '营业中', closed: '已打烊' };
+
 export function mountHud(root: HTMLElement, actions: { residents: () => void; inventory: () => void; business: () => void; settings: () => void }): HudApi {
   const wrap = document.createElement('div');
   wrap.className = 'game-hud';
   wrap.innerHTML = `
-    <section class="keeper-card" aria-label="店主状态">
-      <button type="button" class="keeper-head hud-paper hud-trigger" data-act="keeper" aria-haspopup="dialog">
-        <span class="keeper-emblem" aria-hidden="true">♨</span><span class="keeper-identity"><strong id="hud-name"></strong><small>店主档案 ↗</small></span>
+    <section class="keeper-card" aria-label="店主与营业状态">
+      <button type="button" class="keeper-head hud-trigger" data-act="keeper" aria-label="店主档案" aria-haspopup="dialog">
+        <span class="keeper-avatar" aria-hidden="true"><img src="${protagonistArt(getState().profile.gender).url}" alt="" /></span>
+        <span class="keeper-identity"><strong id="hud-name"></strong><small aria-hidden="true">↗</small></span>
       </button>
-      <div class="keeper-readout hud-paper">
+      <span class="keeper-phase" id="hud-phase"></span>
+      <div class="keeper-readout">
         <div class="keeper-clock"><span id="hud-day"></span><strong id="hud-clock"></strong></div>
-        <div class="keeper-money"><span>金币</span><strong id="hud-gold"></strong></div>
+        <div class="keeper-money"><span class="keeper-coin" aria-hidden="true"></span><span>金币</span><strong id="hud-gold"></strong></div>
       </div>
     </section>
     <button type="button" class="map-card hud-paper hud-trigger" data-act="map" aria-haspopup="dialog">
@@ -44,6 +50,7 @@ export function mountHud(root: HTMLElement, actions: { residents: () => void; in
   const day = pick('#hud-day');
   const clock = pick('#hud-clock');
   const gold = pick('#hud-gold');
+  const phase = pick('#hud-phase');
   const target = pick('#hud-target');
   const mapArea = pick('#map-area');
   const map = createHudMap(wrap.querySelector<SVGSVGElement>('.mini-map')!);
@@ -55,7 +62,7 @@ export function mountHud(root: HTMLElement, actions: { residents: () => void; in
     const headline = document.createElement('p');
     const player = document.createElement('strong');
     player.textContent = state.profile.name || '小馆店主';
-    headline.append(player, ` · 春 · ${dayLabel(state.day)}`);
+    headline.append(player, ` · ${seasonInfo(state.season).name} · ${dayLabel(state.day)}`);
     panel.body.append(headline);
     const info = [
       ['初始技能', `${skillLine(findSkill(state.profile.skillId))}（效果待接入）`],
@@ -77,9 +84,11 @@ export function mountHud(root: HTMLElement, actions: { residents: () => void; in
 
   const refresh = (): void => {
     const state = getState();
-    day.textContent = `春 · ${dayLabel(state.day)}`;
+    day.textContent = `${seasonInfo(state.season).name} · ${dayLabel(state.day)}`;
     clock.textContent = clockText(state.minutes);
     gold.textContent = String(state.gold);
+    phase.textContent = phaseLabels[state.business.phase];
+    phase.dataset.phase = state.business.phase;
   };
   const { profile } = getState();
   name.textContent = profile.name || '小馆店主';

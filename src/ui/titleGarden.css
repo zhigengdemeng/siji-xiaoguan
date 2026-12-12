@@ -1,0 +1,45 @@
+.title-garden { position: absolute; inset: 0; pointer-events: none; }
+.title-garden i {
+  position: absolute;
+  width: max(2px, .32cqw);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #fffec2;
+  box-shadow: 0 0 .45cqw .18cqw #ffdd55, 0 0 1.3cqw .5cqw #ffd84766;
+  animation: garden-drift 9s ease-in-out infinite alternate, garden-glow 3.8s infinite alternate;
+}
+@keyframes garden-drift {
+  35% { transform: translate(2cqw, -1.6cqw); }
+  65% { transform: translate(1cqw, -3cqw); }
+  to { transform: translate(-2cqw, -2cqw); }
+}
+@keyframes garden-glow { 0%, 20% { opacity: .08; } 70% { opacity: 1; } }
+.title-garden span {
+  position: absolute;
+  left: 80%;
+  top: 85%;
+  width: 1.35cqw;
+  height: 1cqw;
+  animation: garden-flight 14s ease-in-out infinite alternate;
+}
+.title-garden span::before, .title-garden span::after {
+  content: '';
+  display: inline-block;
+  vertical-align: top;
+  width: 50%;
+  height: 100%;
+  background: #ffcf73;
+  box-shadow: inset 0 0 0 1px #9e542f;
+  border-radius: 50% 80% 35% 75%;
+  transform-origin: right;
+  animation: garden-flap .19s ease-in-out infinite alternate;
+}
+.title-garden span::after { transform-origin: left; border-radius: 80% 50% 75% 35%; }
+@keyframes garden-flap { to { transform: scaleX(.22); } }
+@keyframes garden-flight {
+  27% { transform: translate(3cqw,-4cqw) rotate(25deg); }
+  55% { transform: translate(9cqw,-3cqw) rotate(-8deg); }
+  78% { transform: translate(10cqw,-8cqw) rotate(-30deg); }
+  to { transform: translate(6cqw,-7cqw) rotate(-15deg); }
+}
+@media (prefers-reduced-motion: reduce) { .title-garden { display: none; } }

@@ -32,6 +32,36 @@
   background: #efcfa1;
 }
 .menu-art svg { width: 86%; height: 86%; }
+.menu-book { display: grid; grid-template-columns: 1.4fr 1fr; gap: 9px; }
+.menu-book .menu-card { padding: 0; }
+.menu-select {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  width: 100%;
+  padding: 7px 3px;
+  font: inherit;
+  color: inherit;
+  border: 2px solid transparent;
+  background: transparent;
+  cursor: pointer;
+}
+.menu-select[aria-pressed="true"] { background: #e4e7bc; border-color: #55603d; }
+.menu-select .menu-art { width: 42px; height: 42px; flex: none; }
+.menu-recipe { background: #fff1cd; padding: 7px; border: 1px solid #bb946e; }
+.recipe-art { width: 64px; margin: auto; }
+.recipe-art svg { width: 100%; height: auto; }
+.menu-recipe h4 { text-align: center; font-size: 1.15em; margin: 3px 0 8px; }
+.menu-recipe ul { margin: 0; padding: 0; }
+.recipe-subtitle, .menu-recipe li { display: flex; justify-content: space-between; gap: 4px; padding: 4px 0; }
+.recipe-subtitle { font-size: .9em; border-bottom: 1px dashed #bb946e; }
+.menu-recipe [data-short="true"] { color: #973d24; }
+@media (max-width: 600px) {
+  .menu-book { grid-template-columns: 1fr; }
+  .menu-book .menu-select { flex-direction: row; justify-content: center; gap: 5px; }
+  .menu-select .menu-art { width: 26px; height: 26px; }
+  .recipe-art { display: none; }
+}
 .menu-card-copy { display: grid; gap: 4px; }
 .menu-card-copy strong, .staff-card-copy strong { font-size: 1.08em; }
 .catalog-price {

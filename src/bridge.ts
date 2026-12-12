@@ -5,6 +5,7 @@
 import type { BusinessReminder } from './core/preferences';
 
 export type PlayArea = 'restaurant' | 'plaza';
+export type DialogueAnchor = { x: number; y: number };
 
 export interface MapRect { x: number; y: number; width: number; height: number }
 export interface MapLandmark {
@@ -24,6 +25,7 @@ type Events = {
   dialogue: {
     lines: Array<{ speaker: string; text: string; residentId?: string }>;
     flag?: string;
+    anchors?: Record<string, DialogueAnchor>;
     after?: { kind: 'shop'; id: string };
   };
   shop: { id: string; first?: boolean };

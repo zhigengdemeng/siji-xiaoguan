@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import theme from '../config/theme.json';
 import { getPreferences } from '../core/preferences';
-import { ActorMotion, type Gait, type MotionArt } from './actorMotion';
+import { ActorMotion, type Gait, type Gesture, type MotionArt } from './actorMotion';
 
 const RUN_MULTIPLIER = 1.45;
 const FEET_OFFSET = 5;
@@ -90,6 +90,10 @@ export class PlayerMotion {
     this.actor.interact(x - this.target.x, y - this.target.y - FEET_OFFSET);
   }
 
+  playGesture(kind: Gesture): void {
+    this.actor.playGesture(kind);
+  }
+
   private updateVisual(_time: number, delta: number): void {
     const { x, y } = this.target;
     const dx = x - this.lastX;
@@ -103,6 +107,6 @@ export class PlayerMotion {
       this.actor.face(this.dx, this.dy);
       if (this.speed > 12) gait = this.running && this.speed > theme.player.speed * 1.08 ? 'run' : 'walk';
     }
-    this.actor.update(x, y + FEET_OFFSET, gait, delta);
+    this.actor.update(x, y + FEET_OFFSET, gait, delta, !this.locked && this.dx === 0 && this.dy === 0);
   }
 }

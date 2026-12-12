@@ -3,7 +3,7 @@ import { isPlazaPath, PLAZA_TREES } from '../../config/plazaLayout';
 import theme from '../../config/theme.json';
 import miyaArt from '../../data/characters/miya.json';
 import { distanceToRect } from '../nearby';
-import { addCharacterArt, preloadCharacterArt } from '../characterSprite';
+import { addCharacterArt, LayeredIdle, preloadCharacterArt } from '../characterSprite';
 import { preloadMotionArt } from '../actorMotion';
 import { PlayerMotion } from '../playerMotion';
 import { ForegroundOcclusion } from '../foregroundOcclusion';
@@ -54,6 +54,7 @@ export class PlazaScene extends Phaser.Scene {
   private leaving = false;
   private foreground!: ForegroundOcclusion;
   private treeTrunks!: Phaser.Physics.Arcade.StaticGroup;
+  private miyaIdle!: LayeredIdle;
 
   constructor() {
     super('Plaza');
@@ -174,7 +175,7 @@ export class PlazaScene extends Phaser.Scene {
   private createMiya(): void {
     const x = cx(3);
     const feetY = cy(3) + 22;
-    addCharacterArt(this, miyaArt, x, feetY);
+    this.miyaIdle = new LayeredIdle(addCharacterArt(this, miyaArt, x, feetY));
     const rect = this.add.rectangle(x, feetY - 13, 23, 26, 0, 0);
     this.physics.add.existing(rect, true);
     this.stations.push({ id: 'miya', label: '米娅', hint: '按 E 和米娅说话', x, y: feetY, rect });
@@ -218,7 +219,13 @@ export class PlazaScene extends Phaser.Scene {
     }
 
     if (station.id === 'miya') {
-      emit('dialogue', { lines: state.flags.met_miya ? story.miya_again : story.miya_first });
+      emit('dialogue', {
+        lines: state.flags.met_miya ? story.miya_again : story.miya_first,
+        anchors: {
+          miya: { x: station.x, y: station.y - 67 },
+          player: { x: this.player.x, y: this.motion.promptY },
+        },
+      });
       state.flags.met_miya = true;
       return;
     }
@@ -230,6 +237,7 @@ export class PlazaScene extends Phaser.Scene {
   }
 
   update(time: number, delta: number): void {
+    this.miyaIdle.update(delta);
     if (time >= this.mapAt) {
       this.mapAt = time + 100;
       emit('position', { area: 'plaza', x: this.player.x / theme.viewport.width, y: this.player.y / theme.viewport.height });

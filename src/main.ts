@@ -1,12 +1,16 @@
 import Phaser from 'phaser';
 import './styles.css';
+import './ui/titlePaper.css';
+import planningPortrait from '../assets/credits-bingjuanyu.jpg';
+import programmingPortrait from '../assets/credits-zhigeng.jpg';
+import artPortrait from '../assets/credits-shujuxian.jpg';
 import theme from './config/theme.json';
 import { isTable } from './config/restaurantLayout';
 import { RestaurantScene } from './game/scenes/RestaurantScene';
 import { PlazaScene } from './game/scenes/PlazaScene';
 import { on } from './bridge';
-import { createState, setState, clearSave, loadSave, persist } from './core/state';
-import type { GameState, Profile } from './core/state';
+import { createState, setState, clearSave, loadSave, persist, getState } from './core/state';
+import type { GameState } from './core/state';
 import { renderTitle } from './ui/title';
 import { renderCharacter } from './ui/character';
 import { mountHud, type HudApi } from './ui/hud';
@@ -51,10 +55,10 @@ on('business-reminder', ({ kind, text, tone }) => {
 });
 
 // 对话与店铺挂在 uiRoot 上：切场景时它们不跟 Phaser 一起被销毁
-on('dialogue', ({ lines, after }) => {
+on('dialogue', ({ lines, after, anchors }) => {
   openDialogue(uiRoot, lines, () => {
     if (after?.kind === 'shop') openShop(uiRoot, after.id);
-  });
+  }, { season: getState().season, anchors });
 });
 on('shop', ({ id }) => openShop(uiRoot, id));
 on('interact', ({ station }) => {
@@ -124,7 +128,7 @@ function showTitle(): void {
       if (save) { startGame(save); return; }
       renderCharacter(screenRoot, {
         onBack: () => showTitle(),
-        onConfirm: (profile: Profile) => startGame(createState(profile)),
+        onConfirm: (profile, season) => startGame(createState(profile, season)),
       });
     },
     onSettings: showSettings,
@@ -137,12 +141,16 @@ function showTitle(): void {
       openModal(screenRoot, {
         title: '制作人员',
         body: `
-          <p><strong>策划：</strong>饼卷鱼</p>
-          <p><strong>美术：</strong>数据线</p>
-          <p><strong>程序：</strong>zhigeng</p>
-          <p>以上为主要分工，三位成员均有跨岗位参与。</p>
-          <p><strong>AI 协助：</strong>Codex、DeepSeek Harness</p>
-          <p><strong>技术：</strong>Phaser 3.90 · Vite · TypeScript</p>
+          <dl class="credits-team">
+            <div><dt>策划</dt><dd><img src="${planningPortrait}" alt="" />饼卷鱼</dd></div>
+            <div><dt>程序</dt><dd><img src="${programmingPortrait}" alt="" />zhigeng</dd></div>
+            <div><dt>美术</dt><dd><img src="${artPortrait}" alt="" />数据线</dd></div>
+          </dl>
+          <p class="credits-note">以上为主要分工，三位成员均有跨岗位参与。</p>
+          <dl class="credits-details">
+            <div><dt>AI 协助</dt><dd>Codex、DeepSeek Harness</dd></div>
+            <div><dt>开发工具</dt><dd>Phaser 3.90 · Vite · TypeScript</dd></div>
+          </dl>
         `,
       });
     },

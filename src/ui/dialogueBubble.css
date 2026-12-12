@@ -1,0 +1,46 @@
+.dialog-mask.dialog-world {
+  display: block;
+  background: transparent;
+  animation: none;
+  padding: 0;
+}
+
+#ui-root:has(.dialog-world) .keeper-card { visibility: hidden; }
+
+.dialog-world .dialog {
+  animation: none;
+  max-height: min(90%, max(85px, var(--speaker-y) - 6px));
+  --bubble-width: clamp(210px, 38%, 280px);
+  position: absolute;
+  left: clamp(8px, calc(var(--speaker-x) - var(--bubble-width) / 2), calc(100% - var(--bubble-width) - 8px));
+  top: clamp(88px, var(--speaker-y), calc(100% - 8px));
+  width: var(--bubble-width);
+  transform: translateY(-100%);
+  padding: 4px 7px;
+  border: 2px solid #765139;
+  background: #fff0cf;
+  box-shadow: 0 2px #39291f80;
+}
+
+.dialog-world .dialog::after {
+  content: '';
+  position: absolute;
+  left: var(--tail-x, 50%);
+  bottom: -6px;
+  width: 8px;
+  height: 8px;
+  background: #fff0cf;
+  border-right: 2px solid #765139;
+  border-bottom: 2px solid #765139;
+  transform: rotate(45deg);
+}
+
+.dialog-world .dialog-copy { display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto minmax(0, 1fr); padding: 0; }
+.dialog-world .dialog .dialog-text { grid-area: 2 / 1 / 3 / 3; min-height: 0; padding: 3px 0; font-size: 13px; overflow: auto; }
+.dialog-world .dialog .dialog-portrait { display: none; }
+.dialog-world .dialog-footer { grid-area: 1 / 2; border: none; padding: 0 0 0 6px; }
+.dialog-world .dialog-next { font-size: 11px; padding: 3px 6px; }
+.dialog-world .dialog-footer > span { display: none; }
+@media (max-width: 600px) {
+  .dialog-world .dialog .dialog-text { font-size: 11px; }
+}

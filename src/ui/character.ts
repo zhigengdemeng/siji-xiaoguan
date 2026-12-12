@@ -1,9 +1,11 @@
 import { SKILLS } from '../core/skills';
+import { seasons, type Season } from '../core/seasons';
 import type { Gender, Profile } from '../core/state';
 import { protagonistArt } from '../config/protagonists';
+import titleBgUrl from '../../assets/title-menu.png';
 
 export interface CharacterHandlers {
-  onConfirm: (profile: Profile) => void;
+  onConfirm: (profile: Profile, season: Season) => void;
   onBack: () => void;
 }
 
@@ -16,49 +18,50 @@ const GENDERS: { id: Gender; label: string }[] = [
 export function renderCharacter(root: HTMLElement, handlers: CharacterHandlers): void {
   let gender: Gender = 'female';
   let skillId = 'knife';
+  let season: Season = 'spring';
+  let choosingSeason = false;
 
   const skillCards = SKILLS.map(
     (skill) => `
-      <button class="skill${skill.id === skillId ? ' on' : ''}" data-skill="${skill.id}">
-        <b>${skill.line} · ${skill.name}</b>
-        <span>${skill.desc}</span>
+      <button type="button" class="skill" data-skill="${skill.id}" aria-pressed="${skill.id === skillId}">
+        <small>${skill.line}</small><b>${skill.name}</b>
       </button>
     `,
   ).join('');
 
   root.innerHTML = `
     <div class="create-screen">
-      <div class="card">
-        <h2>开张之前</h2>
-        <p class="sub">给店主取个名字，选好外观和开店的第一项本领。</p>
-
-        <div class="field">
-          <label>名字</label>
-          <input class="text-input" id="name-input" maxlength="12" value="阿柚" />
-        </div>
-
-        <div class="field">
-          <label>性别</label>
-          <div class="character-choice">
-            <div class="pills" id="gender-pills">
+      <img class="create-backdrop" src="${titleBgUrl}" alt="" />
+      <form class="title-paper create-paper" aria-labelledby="create-title">
+        <header class="title-paper-head"><h2 id="create-title">开张之前</h2></header>
+        <div class="create-body">
+          <section class="create-keeper" aria-label="店主资料">
+            <div class="character-preview"><img src="${protagonistArt(gender).url}" alt="女主角预览" /></div>
+            <div class="pills" role="group" aria-label="店主外观">
               ${GENDERS.map(
-                (item) => `<button class="pill${item.id === gender ? ' on' : ''}" data-gender="${item.id}" aria-pressed="${item.id === gender}">${item.label}</button>`,
+                (item) => `<button type="button" class="pill" data-gender="${item.id}" aria-pressed="${item.id === gender}">${item.label}</button>`,
               ).join('')}
             </div>
-            <div class="character-preview"><img src="${protagonistArt(gender).url}" alt="女主角预览" /></div>
-          </div>
+            <label for="name-input">店主名字</label>
+            <input class="text-input" id="name-input" maxlength="12" value="阿柚" />
+          </section>
+          <section class="create-skills" aria-labelledby="skills-title">
+            <h3 id="skills-title">初始本领 <small>选一项</small></h3>
+            <div class="skill-grid" role="group" aria-labelledby="skills-title">${skillCards}</div>
+            <p class="skill-description" aria-live="polite">${SKILLS.find((skill) => skill.id === skillId)?.desc ?? ''}</p>
+            <small class="skill-pending">本领效果将在后续版本启用。</small>
+          </section>
         </div>
-
-        <div class="field">
-          <label>初始技能（一项）</label>
-          <div class="skill-grid" id="skill-grid">${skillCards}</div>
+        <div class="season-picker" role="group" aria-label="开局季节" hidden>
+          ${seasons.map(({ id, name, caption }) => `<button type="button" class="season-option" data-season="${id}" aria-pressed="${id === season}">
+             <span class="season-picture" aria-hidden="true"></span><strong>${name}季</strong><span>${caption}</span>
+          </button>`).join('')}
         </div>
-
-        <div class="actions">
-          <button class="btn ghost" data-act="back">返回</button>
-          <button class="btn" data-act="start">开始经营</button>
+        <div class="title-paper-actions">
+          <button type="button" class="title-paper-button" data-act="back">返回</button>
+          <button type="submit" class="title-paper-button primary" data-act="start">选择季节</button>
         </div>
-      </div>
+      </form>
     </div>
   `;
 
@@ -72,7 +75,6 @@ export function renderCharacter(root: HTMLElement, handlers: CharacterHandlers):
       preview.alt = next === 'male' ? '男主角预览' : next === 'female' ? '女主角预览' : '默认角色预览';
       genderButtons.forEach((item) => {
         const selected = item.dataset.gender === next;
-        item.classList.toggle('on', selected);
         item.setAttribute('aria-pressed', String(selected));
       });
     });
@@ -83,16 +85,38 @@ export function renderCharacter(root: HTMLElement, handlers: CharacterHandlers):
       const next = button.dataset.skill ?? 'knife';
       skillId = next;
       root.querySelectorAll<HTMLButtonElement>('[data-skill]').forEach((item) => {
-        item.classList.toggle('on', item.dataset.skill === next);
+        item.setAttribute('aria-pressed', String(item.dataset.skill === next));
       });
+      root.querySelector('.skill-description')!.textContent = SKILLS.find((skill) => skill.id === next)?.desc ?? '';
     });
   });
 
-  root.querySelector<HTMLButtonElement>('[data-act="back"]')?.addEventListener('click', handlers.onBack);
+  const seasonButtons = root.querySelectorAll<HTMLButtonElement>('[data-season]');
+  seasonButtons.forEach((button) => button.addEventListener('click', () => {
+    season = button.dataset.season as Season;
+    seasonButtons.forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
+  }));
 
-  root.querySelector<HTMLButtonElement>('[data-act="start"]')?.addEventListener('click', () => {
+  const submit = root.querySelector<HTMLButtonElement>('[data-act="start"]')!;
+  function showSeasonStep(visible: boolean): void {
+    choosingSeason = visible;
+    root.querySelector<HTMLElement>('.create-body')!.hidden = visible;
+    root.querySelector<HTMLElement>('.season-picker')!.hidden = !visible;
+    root.querySelector('#create-title')!.textContent = visible ? '选择开局季节' : '开张之前';
+    submit.textContent = visible ? '开始经营' : '选择季节';
+    if (visible) root.querySelector<HTMLButtonElement>('[data-season][aria-pressed="true"]')?.focus();
+    else submit.focus();
+  }
+  root.querySelector<HTMLButtonElement>('[data-act="back"]')?.addEventListener('click', () => {
+    if (choosingSeason) showSeasonStep(false);
+    else handlers.onBack();
+  });
+
+  root.querySelector('form')?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    if (!choosingSeason) { showSeasonStep(true); return; }
     const nameInput = root.querySelector<HTMLInputElement>('#name-input');
     const name = (nameInput?.value ?? '').trim() || '阿柚';
-    handlers.onConfirm({ name, gender, skillId });
+    handlers.onConfirm({ name, gender, skillId }, season);
   });
 }

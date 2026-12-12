@@ -4,6 +4,7 @@ import theme from '../../config/theme.json';
 import { ENTRANCE_SPAWN, INTERIOR_FOREGROUND, INTERIOR_SIZE, SOLIDS, STATIONS, TABLES, type ArtBox } from '../../config/restaurantLayout';
 import { distanceToRect } from '../nearby';
 import { foregroundTexture } from '../interiorForeground';
+import { addPlantBreeze } from '../plantBreeze';
 import { ForegroundOcclusion } from '../foregroundOcclusion';
 import { PlayerMotion } from '../playerMotion';
 import { preloadMotionArt } from '../actorMotion';
@@ -68,7 +69,8 @@ export class RestaurantScene extends Phaser.Scene {
     this.nearest = null;
     this.leaving = false;
     this.cameras.main.setBackgroundColor(color(theme.colors.ink));
-    this.add.image(ROOM.x, ROOM.y, 'restaurant-interior').setDisplaySize(ROOM.width, ROOM.height).setDepth(-1);
+    const room = this.add.image(ROOM.x, ROOM.y, 'restaurant-interior').setDisplaySize(ROOM.width, ROOM.height).setDepth(-1);
+    addPlantBreeze(this, room);
     this.foreground = new ForegroundOcclusion();
     for (const [id, { footprint, outline }] of Object.entries(INTERIOR_FOREGROUND)) {
       const key = `${id}-foreground`;
@@ -92,9 +94,14 @@ export class RestaurantScene extends Phaser.Scene {
     const offHud = on('hud', ({ reason }) => {
       if (reason === 'business') this.refreshGuest();
     });
+    const offGesture = on('business-reminder', ({ kind }) => {
+      if (kind === 'cookingDone') this.motion.playGesture('cook');
+      if (kind === 'served') this.motion.playGesture('serve');
+    });
     this.events.once('destroy', offHud);
     this.events.once('shutdown', () => {
       offHud();
+      offGesture();
       this.events.off('destroy', offHud);
     });
     seatGuest();

@@ -54,3 +54,16 @@ export function addCharacterArt(scene: Phaser.Scene, art: CharacterArt, x: numbe
   }
   return actor;
 }
+
+export class LayeredIdle {
+  private elapsed = 900;
+
+  constructor(private readonly actor: Phaser.GameObjects.Container) {}
+
+  update(delta: number): void {
+    this.elapsed = (this.elapsed + delta) % 3800;
+    const breath = (1 - Math.cos(this.elapsed / 3800 * Math.PI * 2)) / 2;
+    // The feet anchor the whole sprite so clothing and accessories stay together.
+    this.actor.setScale(1, 1 - breath * 0.008);
+  }
+}

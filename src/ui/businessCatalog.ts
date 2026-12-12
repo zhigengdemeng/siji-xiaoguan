@@ -1,5 +1,7 @@
-import { MENU, STAFF, STAFF_ROLES, type Staffer } from '../core/business';
+import { MENU, requirements, STAFF, STAFF_ROLES, type Staffer } from '../core/business';
 import type { GameState } from '../core/state';
+import { countOf, ingredientName } from '../core/inventory';
+import { ingredientIcon } from './ingredientIcon';
 import { dishIcon, staffPortrait } from './businessCatalogArt';
 import './businessCatalog.css';
 
@@ -8,18 +10,27 @@ const lock = `<svg viewBox="0 0 16 16" width="13" height="13" fill="currentColor
   <path d="M4 7V5a4 4 0 1 1 8 0v2h2v8H2V7zm2 0h4V5a2 2 0 1 0-4 0z"/>
 </svg>`;
 
-export function renderMenuPage(): string {
+export function renderMenuPage(selected: string): string {
+  const recipe = MENU.find(({ id }) => id === selected) ?? MENU[0];
+  const inputs = requirements(recipe).map(({ id, qty }) => ({ id, qty, held: countOf(id) }));
   return `<section class="catalog-section" aria-label="小馆菜单">
     <p class="catalog-kicker">店内供应 <span>${MENU.length} 道菜</span></p>
-    <ul class="menu-cards">
-      ${MENU.map(({ id, name, price }) => `<li class="menu-card" data-dish="${id}">
-        <div class="menu-art" aria-hidden="true">${dishIcon(id)}</div>
-        <div class="menu-card-copy">
-          <strong>${name}</strong>
-          <span class="catalog-price">${coin}${price} 金币</span>
-        </div>
-      </li>`).join('')}
-    </ul>
+    <div class="menu-book">
+      <ul class="menu-cards">
+        ${MENU.map(({ id, name, price }) => `<li data-dish="${id}" class="menu-card">
+          <button type="button" class="menu-select" data-action="dish:${id}" aria-pressed="${id === recipe.id}">
+            <span class="menu-art" aria-hidden="true">${dishIcon(id)}</span>
+            <span class="menu-card-copy"><strong>${name}</strong><span class="catalog-price">${coin}${price} 金币</span></span>
+          </button>
+        </li>`).join('')}
+      </ul>
+      <section class="menu-recipe" aria-label="菜谱">
+        <div class="recipe-art" aria-hidden="true">${dishIcon(recipe.id)}</div>
+        <h4>${recipe.name}</h4>
+        <div class="recipe-subtitle"><span>${inputs.every(({ held, qty }) => held >= qty) ? '备料齐全' : '缺食材'}</span><span>持有 / 所需</span></div>
+        <ul>${inputs.map(({ id, held, qty }) => `<li data-short="${held < qty}"><span>${ingredientIcon(id)} ${ingredientName(id)}</span><strong>${held} / ${qty}</strong></li>`).join('')}</ul>
+      </section>
+    </div>
   </section>`;
 }
 
