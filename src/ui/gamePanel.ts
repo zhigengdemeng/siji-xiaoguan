@@ -16,7 +16,13 @@ export function openGamePanel(parent: HTMLElement, title: string, shortcut?: str
 
   function close(): void {
     window.removeEventListener('keydown', handleKey, true);
-    mask.remove();
+    if (body.parentElement?.classList.contains('work-panel--handbook')) {
+      mask.inert = true;
+      mask.animate([{ opacity: 1 }, { opacity: 0, transform: 'scale(.98)' }],
+        { duration: 140, easing: 'ease-out', fill: 'forwards' }).onfinish = () => mask.remove();
+    } else {
+      mask.remove();
+    }
     setLocked(false);
     if (opener instanceof HTMLElement && opener.isConnected) opener.focus({ preventScroll: true });
   }

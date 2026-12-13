@@ -1,9 +1,9 @@
 import { emit } from '../bridge';
-import { TABLES, tableName } from '../config/restaurantLayout';
+import { TABLES, tableName, type PassId } from '../config/restaurantLayout';
 import recipes from '../data/recipes.json';
 import staff from '../data/staff.json';
 import { countOf, removeItem } from './inventory';
-import { getState, persist, type GameState } from './state';
+import { getState, persist, type GameState, type ServiceOrder } from './state';
 import { nextDay } from './time';
 
 export const MENU = recipes.filter((recipe) => !recipe.locked);
@@ -48,14 +48,27 @@ export function dish(): Recipe | undefined {
   return MENU.find((recipe) => recipe.id === getState().business.order?.recipeId);
 }
 
+// The restaurant clock pauses with menus. Older saves without a timestamp can settle immediately.
+export function mealProgress(order: ServiceOrder): number {
+  if (order.servedAt === undefined) return 1;
+  return Math.min(1, Math.max(0, (getState().minutes - order.servedAt) / 30));
+}
+
+export function isDining(): boolean {
+  const { order } = getState().business;
+  return order?.step === 'served' && mealProgress(order) < 1;
+}
+
 export function kitchenProgress(): string {
   const { phase, order } = getState().business;
   if (phase === 'ready') return '开门营业后开始接单';
   if (phase === 'closed') return '今天已打烊';
   const recipe = dish();
   if (!order || !recipe) return '暂无订单';
+  if (order.pass && getState().business.staff.includes('aman')) return '阿满正在送餐';
+  if (order.pass) return order.pass === 'pass_left' ? '去左出餐台取菜' : '去右出餐台取菜';
   if (order.step === 'cooked') return `已出锅 · 去${tableName(order.table)}上菜`;
-  if (order.step === 'served') return '已上菜 · 去柜台收款';
+  if (order.step === 'served') return isDining() ? '客人用餐中' : '已上菜 · 去柜台收款';
   return requirements(recipe).some(({ id, qty }) => countOf(id) < qty)
     ? `缺食材 · ${recipe.name}` : `备料齐全 · ${recipe.name}`;
 }
@@ -63,15 +76,22 @@ export function kitchenProgress(): string {
 export function seatGuest(): boolean {
   const { business, day } = getState();
   if (business.phase !== 'open' || business.order) return false;
-  const recipe = MENU.find((item) => requirements(item).every(({ id, qty }) => countOf(id) >= qty));
+  const recipe = MENU.find(item => item.id === business.waiting?.recipeId)
+    ?? MENU.find((item) => requirements(item).every(({ id, qty }) => countOf(id) >= qty));
   if (!recipe) {
     emit('business-reminder', { kind: 'lowIngredients', text: '食材不足，暂时无法接新订单。', tone: 'warn' });
     return false;
   }
   const table = TABLES[(day - 1 + business.served) % TABLES.length];
-  business.order = { recipeId: recipe.id, table: table.id, step: 'ordered' };
+  business.order = business.waiting ?? { recipeId: recipe.id, table: table.id, step: 'ordered' };
+  delete business.waiting;
+  const next = TABLES[(TABLES.findIndex(t => t.id === business.order!.table) + 1) % TABLES.length];
+  const reserved = requirements(recipe);
+  const second = MENU.find(item => requirements(item).every(({ id, qty }) =>
+    countOf(id) >= qty + (reserved.find(input => input.id === id)?.qty ?? 0)));
+  if (second) business.waiting = { recipeId: second.id, table: next.id, step: 'ordered' };
   changes();
-  emit('business-reminder', { kind: 'newOrder', text: `${table.label}点了${recipe.name}。` });
+  emit('business-reminder', { kind: 'newOrder', text: `${tableName(business.order.table)}点了${recipe.name}。` });
   return true;
 }
 
@@ -95,12 +115,24 @@ export function cook(): boolean {
   return true;
 }
 
-export function serve(table: string): boolean {
-  const { business } = getState();
-  if (business.phase !== 'open' || business.order?.table !== table || business.order.step !== 'cooked') return false;
-  business.order.step = 'served';
+export function usePass(id: PassId): void {
+  const { phase, order } = getState().business;
+  if (phase !== 'open' || order?.step !== 'cooked' || (order.pass && order.pass !== id)) return;
+  if (order.pass && getState().business.staff.includes('aman')) return;
+  if (order.pass) delete order.pass;
+  else order.pass = id;
   changes();
-  emit('business-reminder', { kind: 'served', text: '上菜了，去柜台收款。', tone: 'good' });
+}
+
+export function serve(table: string, byStaff = false): boolean {
+  const { business } = getState();
+  if (business.phase !== 'open' || business.order?.table !== table || business.order.step !== 'cooked' || !!business.order.pass !== byStaff) return false;
+  if (byStaff && !business.staff.includes('aman')) return false;
+  delete business.order.pass;
+  business.order.step = 'served';
+  business.order.servedAt = getState().minutes;
+  changes();
+  if (!byStaff) emit('business-reminder', { kind: 'served', text: '菜已上桌，客人正在用餐。', tone: 'good' });
   return true;
 }
 
@@ -108,6 +140,7 @@ export function collectPayment(seatNext = true): boolean {
   const state = getState();
   const recipe = dish();
   if (state.business.phase !== 'open' || state.business.order?.step !== 'served' || !recipe) return false;
+  if (seatNext && isDining()) return false;
   const payment = recipe.price + (state.business.staff.includes('aman') ? 3 : 0);
   state.gold += payment;
   state.business.sales += payment;
@@ -135,6 +168,7 @@ export function closeShift(): void {
   if (business.phase === 'closed') return;
   collectPayment(false);
   business.phase = 'closed';
+  delete business.waiting;
   business.order = null;
   changes();
 }

@@ -1,3 +1,4 @@
+import { getPreferences } from '../core/preferences';
 import { on } from '../bridge';
 import { getState } from '../core/state';
 import { protagonistArt } from '../config/protagonists';
@@ -30,7 +31,7 @@ export function mountHud(root: HTMLElement, actions: { residents: () => void; in
         <div class="keeper-money"><span class="keeper-coin" aria-hidden="true"></span><span>金币</span><strong id="hud-gold"></strong></div>
       </div>
     </section>
-    <button type="button" class="map-card hud-paper hud-trigger" data-act="map" aria-haspopup="dialog">
+    <button type="button" class="map-card hud-paper hud-trigger" data-act="map" title="点击放大，M 显示或隐藏小地图" aria-haspopup="dialog">
       <span class="map-head"><strong id="map-area">四季小馆</strong><small>地图 ↗</small></span>
       <svg class="mini-map" viewBox="0 0 160 90" aria-hidden="true"></svg>
     </button>
@@ -54,7 +55,9 @@ export function mountHud(root: HTMLElement, actions: { residents: () => void; in
   const target = pick('#hud-target');
   const mapArea = pick('#map-area');
   const map = createHudMap(wrap.querySelector<SVGSVGElement>('.mini-map')!);
-  pick('[data-act="map"]').addEventListener('click', () => map.show(root));
+  const mapCard = pick('[data-act="map"]');
+  mapCard.hidden = !getPreferences().miniMap;
+  mapCard.addEventListener('click', () => map.show(root));
   pick('[data-act="keeper"]').addEventListener('click', () => {
     const panel = openGamePanel(root, '店主档案');
     if (!panel) return;
@@ -96,15 +99,16 @@ export function mountHud(root: HTMLElement, actions: { residents: () => void; in
 
   const offHud = on('hud', ({ reason }) => {
     refresh();
+    if (reason === 'preferences') mapCard.hidden = !getPreferences().miniMap;
     if (reason === 'business') map.highlight();
   });
   const offPrompt = on('prompt', ({ text }) => {
     target.textContent = text ? `附近 · ${text}` : '';
     target.hidden = !text;
   });
-  const offMap = on('scene-map', ({ area, landmarks, bounds }) => {
+  const offMap = on('scene-map', ({ area, landmarks, bounds, preview }) => {
     mapArea.textContent = AREA_LABELS[area];
-    map.setLayout(area, landmarks, bounds);
+    map.setLayout(area, landmarks, bounds, preview);
   });
   const offPosition = on('position', ({ x, y }) => map.setPosition(x, y));
 

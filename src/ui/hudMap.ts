@@ -1,3 +1,4 @@
+import { isDining } from '../core/business';
 import type { MapLandmark, MapRect, PlayArea } from '../bridge';
 import interiorUrl from '../../assets/restaurant/interior-v2.png';
 import theme from '../config/theme.json';
@@ -24,11 +25,11 @@ const view = ({ x, y, width: w, height: h }: MapRect) => ({
   x: sx(x - w / 2), y: sy(y - h / 2), width: sx(w), height: sy(h),
 });
 
-function drawFloor(map: SVGSVGElement, area: PlayArea, bounds?: MapRect): void {
+function drawFloor(map: SVGSVGElement, area: PlayArea, bounds?: MapRect, preview?: string): void {
   const colors = theme.colors;
   if (area === 'restaurant') {
     if (bounds) map.append(svg('image', {
-      ...view(bounds), href: interiorUrl, preserveAspectRatio: 'none', class: 'map-interior-art',
+      ...view(bounds), href: preview ?? interiorUrl, preserveAspectRatio: 'none', class: 'map-interior-art',
     }));
     return;
   }
@@ -72,6 +73,7 @@ export function createHudMap(map: SVGSVGElement) {
   const player = createPlayerPin();
   let area: PlayArea = 'restaurant';
   let landmarks: MapLandmark[] = [];
+  let preview: string | undefined;
   let bounds: MapRect | undefined;
 
   function mark(landmark: MapLandmark): SVGGElement {
@@ -85,8 +87,9 @@ export function createHudMap(map: SVGSVGElement) {
 
   function target(): string | undefined {
     const { order } = getState().business;
-    if (!order || area !== 'restaurant') return;
-    return order.step === 'ordered' ? 'stove' : order.step === 'cooked' ? order.table : 'counter';
+    if (!order || area !== 'restaurant' || isDining()) return;
+    if (order.pass && getState().business.staff.includes('aman')) return order.table;
+    return order.step === 'ordered' ? 'stove' : order.step === 'cooked' ? order.pass ?? order.table : 'counter';
   }
 
   function highlight(svgMap = map): void {
@@ -99,14 +102,15 @@ export function createHudMap(map: SVGSVGElement) {
   function draw(svgMap: SVGSVGElement): void {
     svgMap.replaceChildren();
     svgMap.dataset.area = area;
-    drawFloor(svgMap, area, bounds);
+    drawFloor(svgMap, area, bounds, preview);
     svgMap.append(...landmarks.map(mark));
     highlight(svgMap);
   }
 
-  function setLayout(next: PlayArea, items: MapLandmark[], room?: MapRect): void {
+  function setLayout(next: PlayArea, items: MapLandmark[], room?: MapRect, image?: string): void {
     area = next;
     bounds = room;
+    preview = image;
     landmarks = items.map(({ id, label, rect: { x, y, width, height } }) => ({ id, label, rect: { x, y, width, height } }));
     draw(map);
     player.setAttribute('visibility', 'hidden');

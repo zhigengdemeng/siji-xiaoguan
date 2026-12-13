@@ -1,8 +1,8 @@
 // 以原版 interior.png 作为坐标基准，顺序为左、上、右、下。
 export type ArtBox = readonly [number, number, number, number];
 
-export const INTERIOR_SIZE = { width: 1447, height: 1087 };
-export const ENTRANCE_SPAWN = [835, 877] as const;
+export const INTERIOR_SIZE = { width: 1882, height: 1087 };
+export const ENTRANCE_SPAWN = [940, 856] as const;
 
 type ForegroundProp = {
   footprint: ArtBox;
@@ -10,7 +10,7 @@ type ForegroundProp = {
 };
 
 // 轮廓盖住角色；脚底只撞到物件底部。占地下缘同时作为深度线。
-export const INTERIOR_FOREGROUND = {
+const originalProps = {
   buffet: {
     footprint: [58, 918, 581, 998],
     outline: [
@@ -29,16 +29,6 @@ export const INTERIOR_FOREGROUND = {
       [1118, 879], [1140, 879], [1141, 872], [1132, 872], [1120, 851], [1129, 837],
       [1147, 823], [1168, 826], [1186, 845], [1183, 861], [1169, 872], [1170, 882],
       [1180, 884], [1180, 995],
-    ],
-  },
-  rail: {
-    footprint: [306, 323, 1097, 363],
-    outline: [
-      [306, 364], [306, 262],
-      ...[306, 389, 475, 562, 649, 735, 822, 908, 995, 1079].flatMap((x, i) => [
-        [x, 271], [x, 263], [x + 4, 259], [x + 14, 259], [x + 17, 263], [x + 17, i === 9 ? 364 : 271],
-      ] as const),
-      [1097, 364],
     ],
   },
   planterLeft: {
@@ -62,42 +52,130 @@ export const INTERIOR_FOREGROUND = {
   },
 } as const satisfies Record<string, ForegroundProp>;
 
-export const TABLES = [
-  { id: 'table_a', label: '一号桌', box: [459, 382, 578, 548], reach: [384, 382, 650, 548], seat: [410, 432] },
-  { id: 'table_b', label: '二号桌', box: [875, 382, 994, 548], reach: [801, 382, 1068, 548], seat: [828, 432] },
-  { id: 'table_c', label: '三号桌', box: [673, 593, 789, 751], reach: [591, 575, 869, 751], seat: [617, 630] },
-  { id: 'table_d', label: '四号桌', box: [50, 306, 282, 545], reach: [58, 405, 282, 545], seat: [90, 484] },
-  { id: 'table_e', label: '五号桌', box: [50, 568, 282, 784], reach: [58, 648, 282, 784], seat: [90, 727] },
-] as const satisfies ReadonlyArray<{ id: string; label: string; box: ArtBox; reach: ArtBox; seat: readonly [number, number] }>;
+// 所有位置都使用原图的像素单位，贴图、阻挡和前景同源。
+export function moveBox([x, y, right, bottom]: ArtBox, dx: number, dy: number): ArtBox {
+  return [x + dx, y + dy, right + dx, bottom + dy];
+}
 
+function prop(id: keyof typeof originalProps, source: ArtBox, dx: number, dy: number) {
+  const { footprint, outline } = originalProps[id];
+  return {
+    source, dx, dy, footprint: moveBox(footprint, dx, dy),
+    outline: outline.map(([x, y]) => [x + dx, y + dy] as const),
+  };
+}
+
+const diningArt = {
+  spring: [451, 373, 586, 565],
+  autumn: [866, 373, 1002, 565],
+  winter: [664, 566, 798, 767],
+} as const;
+
+function diningTable<Id extends string>(id: Id, label: string, style: keyof typeof diningArt, x: number, y: number) {
+  const chairs = [-110, 110].flatMap(offset => [-42, 46].map(row => ({
+    right: offset > 0,
+    box: moveBox([-26, -36, 26, 34], x + offset, y + row),
+    seat: [x + offset, y + row + 7] as const,
+  })));
+  return {
+    id, label, style, source: diningArt[style], x, y, chairs,
+    box: moveBox([-59, -84, 59, 85], x, y),
+    reach: moveBox([-136, -84, 136, 85], x, y),
+    seat: chairs[0].seat,
+    plate: [x - 21, y + 14] as const,
+  };
+}
+
+function booth<Id extends string>(id: Id, label: string, x: number, y: number) {
+  return {
+    id, label, x, y, box: moveBox([50, -74, 282, 79], x, y),
+    reach: moveBox([44, -74, 290, 90], x, y),
+    seat: [x + 90, y + 8] as const, plate: [x + 167, y + 32] as const,
+  };
+}
+
+function solo<Id extends string>(id: Id, label: string, y: number, x: number) {
+  const seat = [x - 84, y + 6] as const;
+  return {
+    id, label, x, y, solo: true, seat,
+    chairs: [{ right: false, seat, box: moveBox([-26, -36, 26, 34], ...seat) }],
+    box: moveBox([-41, -46, 41, 46], x, y),
+    reach: moveBox([-110, -46, 41, 46], x, y),
+    plate: [x, y + 14] as const,
+  };
+}
+
+
+export type Decor = Record<string, { x: number; y: number; style?: number }>;
+export function layout(decor: Decor = {}) {
+  const dx = (id: string) => decor[id]?.x ?? 0;
+  const dy = (id: string) => decor[id]?.y ?? 0;
+  const FURNITURE = {
+    buffet: prop('buffet', [45, 811, 590, 997], 0 + dx('buffet'), 0 + dy('buffet')),
+    counter: prop('counter', [972, 814, 1195, 997], 350 + dx('counter'), dy('counter')),
+    planterLeft: prop('planterLeft', [332, 597, 544, 776], 77 + dx('planterLeft'), 45 + dy('planterLeft')),
+    planterRight: prop('planterRight', [906, 596, 1124, 776], 428 + dx('planterRight'), 43 + dy('planterRight')),
+  };
+
+  const PASSES = [
+    { id: 'pass_left', label: '左出餐台', box: moveBox([520, 337, 808, 398], dx('pass_left'), dy('pass_left')) },
+    { id: 'pass_right', label: '右出餐台', box: moveBox([1070, 337, 1358, 398], dx('pass_right'), dy('pass_right')) },
+  ] as const;
+
+
+  const INTERIOR_FOREGROUND: Record<string, ForegroundProp> = { ...FURNITURE };
+  for (const { id, box } of PASSES) {
+    const [x, y, right, bottom] = box;
+    INTERIOR_FOREGROUND[id] = {
+      footprint: box,
+      outline: [[x, bottom], [x, y - 34], [right, y - 34], [right, bottom]],
+    };
+  }
+
+  const TABLES = [
+    diningTable('table_a', '一号桌', 'spring', 520 + dx('table_a'), 547 + dy('table_a')),
+    solo('table_f', '六号单人桌', 528 + dy('table_f'), 815 + dx('table_f')),
+    diningTable('table_b', '二号桌', 'autumn', 1420 + dx('table_b'), 547 + dy('table_b')),
+    solo('table_g', '七号单人桌', 710 + dy('table_g'), 815 + dx('table_g')),
+    diningTable('table_c', '三号桌', 'winter', 1110 + dx('table_c'), 692 + dy('table_c')),
+    booth('table_d', '四号桌', dx('table_d'), 470 + dy('table_d')),
+    booth('table_e', '五号桌', dx('table_e'), 714 + dy('table_e')),
+  ] as const;
+
+  const STATIONS: ReadonlyArray<{ id: string; label: string; hint: string; box: ArtBox; reach?: ArtBox }> = [
+    { id: 'stove', label: '灶台', hint: '按 E 做菜', box: [850, 153, 985, 230], reach: [850, 153, 985, 261] },
+    { id: 'prep', label: '备菜台', hint: '按 E 查看食材', box: [1050, 157, 1162, 230] },
+    { id: 'board', label: '菜单板', hint: '按 E 查看菜单', box: [1733, 824, 1829, 983] },
+    { id: 'counter', label: '柜台', hint: '按 E 收款或结算', box: moveBox([1334, 871, 1530, 998], dx('counter'), dy('counter')) },
+    ...PASSES.map(pass => ({ ...pass, hint: '出餐台 · 可暂放料理' })),
+    ...TABLES.map((table) => ({ ...table, hint: `按 E 查看${table.label}` })),
+    { id: 'door', label: '门口', hint: '按 E 出门去小镇', box: [842, 930, 1030, 1040] },
+  ];
+
+  const partitions = [
+    { id: 'shelf', label: '壁灯花架', source: [44, 300, 290, 396] },
+    { id: 'divider', label: '挂画隔断', source: [44, 564, 290, 640] },
+  ] as const;
+  const DIVIDERS = partitions.map(p => ({ ...p, box: moveBox(p.source, dx(p.id), dy(p.id)) }));
+  const SOLIDS: readonly ArtBox[] = [
+    [0, 0, 50, 1087], [1831, 0, 1882, 1087], [50, 0, 1831, 228],
+    [46, 997, 841, 1087], [1035, 997, 1835, 1087],
+    [812, 917, 841, 1035], [1031, 917, 1063, 1035], [841, 1074, 1035, 1087],
+    [50, 204, 280, 267],
+    [1710, 218, 1832, 838], [1600, 288, 1704, 337], [1677, 855, 1745, 935],
+    ...DIVIDERS.map(p => p.box),
+    ...TABLES.flatMap(table => 'chairs' in table ? table.chairs.map(chair => chair.box) : []),
+    ...Object.values(FURNITURE).map(({ footprint }) => footprint),
+  ];
+  return { FURNITURE, DIVIDERS, TABLES, PASSES, INTERIOR_FOREGROUND, STATIONS, SOLIDS, decor };
+}
+
+export type RoomLayout = ReturnType<typeof layout>;
+export let { TABLES, PASSES, INTERIOR_FOREGROUND, STATIONS, SOLIDS } = layout();
+export function useLayout(room: RoomLayout) {
+  ({ TABLES, PASSES, INTERIOR_FOREGROUND, STATIONS, SOLIDS } = room);
+}
+export type PassId = typeof PASSES[number]['id'];
 export type TableId = (typeof TABLES)[number]['id'];
 export const isTable = (id: string): id is TableId => TABLES.some((table) => table.id === id);
 export const tableName = (id: TableId): string => TABLES.find((table) => table.id === id)!.label;
-
-export const STATIONS: ReadonlyArray<{ id: string; label: string; hint: string; box: ArtBox; reach?: ArtBox }> = [
-  { id: 'stove', label: '灶台', hint: '按 E 做菜', box: [600, 153, 735, 230], reach: [600, 153, 735, 261] },
-  { id: 'prep', label: '备菜台', hint: '按 E 查看食材', box: [800, 157, 912, 230] },
-  { id: 'board', label: '菜单板', hint: '按 E 查看菜单', box: [1297, 824, 1393, 983], reach: [1300, 820, 1393, 972] },
-  { id: 'counter', label: '柜台', hint: '按 E 收款或结算', box: [984, 871, 1180, 998] },
-  ...TABLES.map((table) => ({ ...table, hint: `按 E 查看${table.label}` })),
-  { id: 'door', label: '门口', hint: '按 E 出门去小镇', box: [737, 930, 925, 1040] },
-];
-
-export const SOLIDS: readonly ArtBox[] = [
-  // 四周墙体与门框，门中间保留通道。
-  [0, 0, 50, 1087], [1395, 0, 1447, 1087],
-  [50, 0, 1395, 228],
-  [46, 997, 736, 1087], [930, 997, 1399, 1087],
-  [707, 917, 736, 1035], [926, 917, 958, 1035],
-  [736, 1074, 930, 1087],
-  // 厨房隔栏、甜点柜及两侧固定家具。
-  [50, 204, 280, 267],
-  // 右侧长柜的绿色柜身延伸到菜单牌后方，柜面下沿不是地板。
-  [1274, 218, 1396, 838], [1164, 288, 1268, 337],
-  // 散座、花箱和备餐长台。椅子单独留碰撞区，桌与桌之间可通行。
-  [384, 390, 433, 455], [384, 478, 433, 547], [600, 390, 650, 455], [600, 478, 650, 547],
-  [801, 390, 850, 455], [801, 478, 850, 547], [1018, 390, 1068, 455], [1018, 478, 1068, 547],
-  [591, 590, 643, 659], [591, 677, 643, 751], [817, 590, 869, 659], [817, 677, 869, 751],
-  ...Object.values(INTERIOR_FOREGROUND).map(({ footprint }) => footprint),
-  [1241, 855, 1309, 935],
-];

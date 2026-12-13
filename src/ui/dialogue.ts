@@ -68,11 +68,6 @@ export function openDialogue(
     nextButton.textContent = index + 1 === lines.length ? '结束 ↵' : '继续 ↵';
     const focusTarget = anchor ? frame : nextButton;
     focusTarget.focus({ preventScroll: true });
-    if (anchor) {
-      const target = mask.clientWidth * anchor.x / theme.viewport.width;
-      const offset = Math.max(8, Math.min(frame.clientWidth - 18, target - frame.offsetLeft - 7));
-      frame.style.setProperty('--tail-x', `${offset}px`);
-    }
   }
 
   function close(finished: boolean): void {

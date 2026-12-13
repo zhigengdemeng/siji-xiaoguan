@@ -20,7 +20,7 @@ type Events = {
   prompt: { text: string | null };
   hud: { reason: string };
   position: { area: PlayArea; x: number; y: number };
-  'scene-map': { area: PlayArea; landmarks: MapLandmark[]; bounds?: MapRect };
+  'scene-map': { area: PlayArea; landmarks: MapLandmark[]; bounds?: MapRect; preview?: string };
   interact: { station: string };
   dialogue: {
     lines: Array<{ speaker: string; text: string; residentId?: string }>;

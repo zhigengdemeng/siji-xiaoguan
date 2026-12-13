@@ -1,0 +1,14 @@
+.decor{position:absolute;inset:0;z-index:80;pointer-events:auto;background:#402518;display:grid;grid-template-rows:9% 82% 9%;font-size:clamp(8px,1.4vw,14px);color:#ffebbe}
+.decor canvas{display:block;height:100%;width:auto;max-width:100%;justify-self:center;cursor:grab;touch-action:none}
+.decor canvas:active{cursor:grabbing}
+.decor header,.decor footer,.decor footer div{display:flex;align-items:center;gap:.55em}
+.decor header,.decor footer{padding:0 1.2em;background:#603721;box-shadow:inset 0 0 0 2px #9f6539}
+.decor header strong{font-size:1.25em}
+.decor header span{flex:1;color:#def0ab}
+.decor header .bad{color:#ffc59a}
+.decor button{background:#f8deab;border:1px solid #361e15;box-shadow:inset 0 -2px #c98a4a;border-radius:4px;padding:.3em .7em;font:inherit;font-weight:bold;color:#542e19;cursor:pointer}
+.decor button:disabled{opacity:.5}
+.decor button[data-action=save],.decor button[aria-pressed=true]{background:#647432;color:#fff8db;box-shadow:inset 0 -2px #3c491f}
+.decor button:hover{filter:brightness(1.14)}
+.decor footer span{margin-left:auto;font-size:.9em}
+@media(max-width:600px){.decor footer span{display:none}.decor header,.decor footer{padding:0 .5em}.decor button{padding:.1em .4em}}

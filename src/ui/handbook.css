@@ -1,0 +1,160 @@
+.work-panel.work-panel--handbook {
+  --accent-leaf: #536939;
+  --scene-position: left top;
+  width: min(95%, 790px);
+  height: min(92%, 444px);
+  max-height: 92%;
+  padding: 12px 16px 16px;
+  background: linear-gradient(110deg, #fff2cf, #f6dfaf 65%, #f4d6a0);
+  border: 5px solid #70432b;
+  box-shadow: inset 0 0 0 2px #e9ae62, 0 5px #44251c, 0 15px 42px #23100677;
+  animation: book-open .18s ease-out;
+}
+@keyframes book-open { from { opacity: 0; transform: scale(.97); } }
+.work-panel--handbook[data-season="summer"] { --scene-position: right top; --accent-leaf: #36685c; }
+.work-panel--handbook[data-season="autumn"] { --scene-position: left bottom; --accent-leaf: #98522b; }
+.work-panel--handbook[data-season="winter"] { --scene-position: right bottom; --accent-leaf: #42607a; }
+.work-panel--handbook header { border: none; gap: 16px; }
+.work-panel--handbook h3 { letter-spacing: .08em; font-family: 'KaiTi', serif; font-size: 25px; }
+.book-date { flex: 1; color: #805538; font-size: 13px; }
+.work-panel--handbook .work-body { display: flex; flex-direction: column; flex: 1; overflow: hidden; }
+.work-panel--handbook .work-tabs { padding: 5px 0 0; gap: 5px; border-bottom: 3px solid var(--accent-leaf); }
+.work-panel--handbook .work-tabs button {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 0;
+  background: #e7bd81;
+  color: #603a24;
+  box-shadow: inset 0 2px #ffe1a3;
+  border: 1px solid #b58146;
+  border-bottom: none;
+  border-radius: 6px 6px 0 0;
+  font-size: 14px;
+  transition: background .12s, transform .12s;
+}
+.work-tabs svg, .work-tabs .food-art { width: 22px; height: 22px; }
+.work-tabs .account-book {
+  width: 16px;
+  height: 19px;
+  border: 2px solid #633924;
+  background: linear-gradient(90deg, #9f4837 23%, transparent 23%),
+    linear-gradient(#d78245 20%, #fff2b4 20% 48%, #d78245 48% 85%, #ffedbd 85%);
+}
+.work-tabs .shop-sign {
+  width: 18px;
+  height: 15px;
+  margin-top: 4px;
+  position: relative;
+  border: 2px solid #643421;
+  background: linear-gradient(90deg, #ffdf96 45%, #754633 45% 80%, #ffdf96 80%);
+}
+.work-tabs .shop-sign::before {
+  content: '';
+  position: absolute;
+  inset: -7px -4px auto;
+  height: 6px;
+  border: 1px solid #623724;
+  background: repeating-linear-gradient(90deg, #b34c36 0 4px, #ffe6ae 4px 8px);
+}
+.work-panel--handbook .work-tabs button:hover { background: #f4ce91; transform: translateY(-1px); }
+.work-panel--handbook .work-tabs button[aria-pressed=true] {
+  color: #fff9d8;
+  background: var(--accent-leaf);
+  border-color: var(--accent-leaf);
+  box-shadow: inset 0 2px #ffffff44;
+}
+.work-panel--handbook .book-sheet { flex: 1; overflow: auto; padding-top: 10px; scrollbar-width: thin; scrollbar-color: #b98b56 #f5deab; }
+.work-panel--handbook .catalog-section { padding: 0; }
+.book-overview {
+  display: grid;
+  grid-template-columns: 44% 1fr;
+  gap: 14px;
+  min-height: 100%;
+}
+.book-scene, .book-day, .book-ledger, .stock-book > div {
+  border: 1px solid #bb8a52;
+  border-radius: 5px;
+  box-shadow: inset 0 0 0 3px #f1d09b;
+  background: #fff3d0;
+  padding: 14px 18px;
+}
+.book-scene, .book-day { display: flex; flex-direction: column; }
+.book-scene { padding: 8px; }
+.book-landscape {
+  position: relative;
+  flex: 1;
+  min-height: 140px;
+  background: url('../../assets/season-scenes.png') var(--scene-position) / 201% 201% no-repeat;
+  border: 2px solid #805232;
+  border-radius: 3px;
+}
+.book-landscape strong {
+  position: absolute;
+  top: 10px;
+  left: -6px;
+  color: #fff5c7;
+  background: var(--accent-leaf);
+  padding: 5px 14px;
+  border: 2px solid #ffe5a4;
+  box-shadow: 1px 2px #583623;
+  letter-spacing: .12em;
+}
+.book-purse { padding: 10px 6px 4px; display: flex; justify-content: space-between; }
+.book-day h4, .book-ledger h4 { margin: 0 0 6px; color: var(--accent-leaf); font-size: 18px; }
+.book-day .work-row, .book-ledger .work-row { padding-block: 8px; }
+.book-ticket { display: flex; gap: 12px; align-items: center; padding: 6px; background: #f6dfaa; line-height: 1.7; }
+.book-ticket .food-art { width: 55px; }
+.book-specials { display: flex; gap: 7px; flex-wrap: wrap; margin-block: 10px; }
+.book-specials button {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  font: inherit;
+  color: #59351f;
+  background: #ffe3a9;
+  border: 1px solid #cc9453;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.book-specials .food-art { width: 32px; }
+.book-day .work-action { margin-top: auto; padding-top: 6px; justify-content: flex-end; }
+.book-day .game-button { padding: 7px 16px; font-size: 14px; }
+.book-day :is([data-action=open],[data-action=pay],[data-action=next]) {
+  background: #486332;
+  border-color: #354821;
+  box-shadow: inset 0 2px #87a35f, 0 2px #354821;
+}
+.book-sheet button:hover:enabled { filter: brightness(1.08); }
+.book-sheet .recipe-art { animation: book-open .12s ease-out; }
+.stock-book { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+.stock-book > div { display: flex; align-items: center; gap: 12px; padding: 8px 12px; }
+.stock-book small { display: block; color: #855734; }
+.stock-book b { margin-left: auto; }
+.stock-book .food-art { width: 42px; }
+@media (max-width: 760px) {
+  .work-tabs svg, .work-panel--handbook .work-tabs i { display: none; }
+  .work-panel.work-panel--handbook { padding: 5px 8px 8px; }
+  .work-panel--handbook header { gap: 6px; padding-bottom: 0; }
+  .work-panel--handbook h3 { font-size: 16px; }
+  .work-panel--handbook .work-tabs button { font-size: 11px; padding: 4px 0; }
+  .book-date { font-size: 10px; }
+  .book-overview { gap: 5px; grid-template-columns: 36% 1fr; }
+  .book-day, .book-scene { padding: 6px; }
+  .book-day .work-row { padding-block: 3px; }
+  .book-day .game-button { padding: 4px 8px; font-size: 12px; }
+  .book-purse { display: grid; }
+  .stock-book > div { padding: 5px; gap: 4px; }
+  .stock-book .food-art { width: 25px; }
+  .book-specials { gap: 3px; margin-block: 4px; }
+  .book-specials button { padding: 1px 4px; }
+  .book-specials .food-art { width: 20px; }
+}
+@media (max-width: 600px) and (orientation: portrait) {
+  .stage:has(.work-panel--handbook) { min-height: min(500px, 95dvh); }
+  .book-overview { grid-template-columns: 1fr; }
+  .book-scene { display: none; }
+}

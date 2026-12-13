@@ -19,12 +19,15 @@ export interface InventoryItem {
 export interface ServiceOrder {
   recipeId: string;
   table: TableId;
+  pass?: import('../config/restaurantLayout').PassId;
   step: 'ordered' | 'cooked' | 'served';
+  servedAt?: number;
 }
 
 export interface BusinessState {
   phase: 'ready' | 'open' | 'closed';
   order: ServiceOrder | null;
+  waiting?: ServiceOrder;
   served: number;
   sales: number;
   hireCosts: number;
@@ -39,6 +42,7 @@ export interface GameState {
   version: 1;
   profile: Profile;
   season: Season;
+  dinerSeed: number;
   day: number;
   minutes: number;
   gold: number;
@@ -46,6 +50,7 @@ export interface GameState {
   interactions: number;
   flags: Record<string, boolean>;
   business: BusinessState;
+  decor?: import('../config/restaurantLayout').Decor;
 }
 
 const SAVE_KEY = 'restaurant-rpg:save:v1';
@@ -57,6 +62,7 @@ export function createState(profile: Profile, season: Season = 'spring'): GameSt
     version: 1,
     profile,
     season,
+    dinerSeed: Math.floor(Math.random() * 1_000_000),
     day: gameConfig.startDay,
     minutes: gameConfig.dayStartMinute,
     gold: gameConfig.startGold,
@@ -81,12 +87,13 @@ export function setState(next: GameState): void {
   persist();
 }
 
-export function persist(): void {
-  if (!current) return;
+export function persist(): boolean {
+  if (!current) return false;
   try {
     localStorage.setItem(SAVE_KEY, JSON.stringify(current));
+    return true;
   } catch {
-    /* 隐私模式下写不进去，忽略即可 */
+    return false;
   }
 }
 
@@ -97,6 +104,7 @@ export function loadSave(): GameState | null {
     const parsed = JSON.parse(raw) as GameState;
     if (parsed?.version !== 1) return null;
     parsed.business ??= newBusiness();
+    parsed.dinerSeed ??= 0;
     parsed.season = seasonInfo(parsed.season).id;
     return parsed;
   } catch {

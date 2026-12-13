@@ -28,7 +28,7 @@ export function preloadMotionArt(scene: Phaser.Scene, art: MotionArt): void {
 /** 角色仅依赖朝向、步态和脚底位置；玩家和 NPC 都能使用。 */
 export class ActorMotion {
   private readonly image: Phaser.GameObjects.Image;
-  private facing: Facing = 'down';
+  facing: Facing = 'down';
   private gait: Gait = 'idle';
   private elapsed = 0;
   private idleElapsed = 0;

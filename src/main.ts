@@ -23,7 +23,7 @@ import { openResidentGuide } from './ui/residentGuide';
 import { openBusiness } from './ui/business';
 import { openSettings, playReminderSound } from './ui/settings';
 import { isLocked, setLocked } from './core/runtime';
-import { getPreferences } from './core/preferences';
+import { getPreferences, savePreferences } from './core/preferences';
 
 function must<T extends HTMLElement>(selector: string): T {
   const element = document.querySelector<T>(selector);
@@ -99,6 +99,10 @@ window.addEventListener('keydown', (event) => {
   if (!phaserGame || event.repeat || isLocked()) return;
   switch (event.code) {
     case 'KeyI': showInventory(); break;
+    case 'KeyM':
+      if (event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return;
+      savePreferences({ ...getPreferences(), miniMap: !getPreferences().miniMap });
+      break;
     case 'KeyB': showBusiness(); break;
     case 'Escape': event.preventDefault(); showSettings(); break;
   }

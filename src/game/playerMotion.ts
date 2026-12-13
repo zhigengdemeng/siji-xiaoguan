@@ -59,6 +59,10 @@ export class PlayerMotion {
     return this.target.y + FEET_OFFSET;
   }
 
+  get facing() {
+    return this.actor.facing;
+  }
+
   get headY(): number {
     return this.promptY + theme.prompt.headGap;
   }

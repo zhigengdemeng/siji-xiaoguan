@@ -1,16 +1,16 @@
+import { TABLES } from '../config/restaurantLayout';
 import type Phaser from 'phaser';
 
 // Plants painted into interior-v2, outside the foreground cutouts.
-const plants = [
-  { x: 1135, y: 236, width: 132, height: 66 },
-  { x: 1201, y: 763, width: 113, height: 112 },
-  { x: 478, y: 374, width: 79, height: 57 },
-  { x: 896, y: 374, width: 75, height: 57 },
+const plants = () => [
+  { x: 1571, y: 236, width: 132, height: 66 },
+  { x: 1637, y: 763, width: 113, height: 112 },
+  ...TABLES.flatMap(t => 'style' in t && t.style !== 'winter' ? [{ x: t.x - 39, y: t.y - 95, width: 78, height: 57 }] : []),
 ];
 const padding = 4;
 const steps = 32;
 
-function plantFrames(scene: Phaser.Scene, key: string, plant: typeof plants[number]) {
+function plantFrames(scene: Phaser.Scene, key: string, plant: ReturnType<typeof plants>[number]) {
   if (scene.textures.exists(key)) return;
   const width = plant.width + 2 * padding;
   const height = plant.height;
@@ -49,7 +49,7 @@ function plantFrames(scene: Phaser.Scene, key: string, plant: typeof plants[numb
 export function addPlantBreeze(scene: Phaser.Scene, room: Phaser.GameObjects.Image) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const origin = room.getTopLeft();
-  plants.forEach((plant, index) => {
+  plants().forEach((plant, index) => {
     const key = `plant-breeze-${index}`;
     plantFrames(scene, key, plant);
     if (!scene.textures.exists(key)) return;

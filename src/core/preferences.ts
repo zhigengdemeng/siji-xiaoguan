@@ -1,3 +1,5 @@
+import { emit } from '../bridge';
+
 const KEY = 'restaurant-rpg:preferences:v1';
 
 export const defaultPreferences = {
@@ -9,6 +11,7 @@ export const defaultPreferences = {
   dialoguePortrait: true,
   dialoguePage: true,
   sprint: true,
+  miniMap: true,
 };
 
 export type Preferences = typeof defaultPreferences;
@@ -31,9 +34,10 @@ export const getPreferences = (): Readonly<Preferences> => preferences;
 export function savePreferences(next: Preferences): boolean {
   try {
     localStorage.setItem(KEY, JSON.stringify(next));
-    preferences = { ...next };
-    return true;
   } catch {
     return false;
   }
+  preferences = { ...next };
+  emit('hud', { reason: 'preferences' });
+  return true;
 }

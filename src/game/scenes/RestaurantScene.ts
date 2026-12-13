@@ -1,9 +1,17 @@
 import Phaser from 'phaser';
+import { buildRestaurant, floorPreview } from '../restaurantRoom';
+import chairs from '../../../assets/restaurant/chairs.png';
+import planters from '../../../assets/restaurant/planters.png';
+import { openDecor } from '../../ui/decor';
+import { layout, useLayout } from '../../config/restaurantLayout';
+import { routes } from '../roomRoutes';
 import interiorUrl from '../../../assets/restaurant/interior-v2.png';
 import theme from '../../config/theme.json';
-import { ENTRANCE_SPAWN, INTERIOR_FOREGROUND, INTERIOR_SIZE, SOLIDS, STATIONS, TABLES, type ArtBox } from '../../config/restaurantLayout';
+import { ENTRANCE_SPAWN, INTERIOR_FOREGROUND, INTERIOR_SIZE, SOLIDS, STATIONS, PASSES, type ArtBox } from '../../config/restaurantLayout';
 import { distanceToRect } from '../nearby';
 import { foregroundTexture } from '../interiorForeground';
+import { createDiners } from '../diners';
+import { createMeal, preloadMeal } from '../meal';
 import { addPlantBreeze } from '../plantBreeze';
 import { ForegroundOcclusion } from '../foregroundOcclusion';
 import { PlayerMotion } from '../playerMotion';
@@ -13,7 +21,7 @@ import gameConfig from '../../config/game.json';
 import { emit, on } from '../../bridge';
 import { getState, persist } from '../../core/state';
 import { advance, clockText, dayLabel } from '../../core/time';
-import { closeShift, dish, kitchenProgress, seatGuest } from '../../core/business';
+import { closeShift, kitchenProgress, seatGuest, serve, isDining, usePass } from '../../core/business';
 import { isLocked } from '../../core/runtime';
 import story from '../../data/story.json';
 
@@ -51,8 +59,6 @@ export class RestaurantScene extends Phaser.Scene {
   private nearest: Station | null = null;
   private hudTimer = 0;
   private mapAt = 0;
-  private guest!: Phaser.GameObjects.Rectangle;
-  private guestLabel!: Phaser.GameObjects.Text;
   private foreground!: ForegroundOcclusion;
   private leaving = false;
 
@@ -61,7 +67,10 @@ export class RestaurantScene extends Phaser.Scene {
   }
 
   preload(): void {
-    this.load.image('restaurant-interior', interiorUrl);
+    if (!this.textures.exists('restaurant-atlas')) this.load.image('restaurant-atlas', interiorUrl);
+    if (!this.textures.exists('seat-styles')) this.load.image('seat-styles', chairs);
+    if (!this.textures.exists('season-planters')) this.load.image('season-planters', planters);
+    preloadMeal(this);
     preloadMotionArt(this, protagonistArt(getState().profile.gender));
   }
 
@@ -69,6 +78,10 @@ export class RestaurantScene extends Phaser.Scene {
     this.nearest = null;
     this.leaving = false;
     this.cameras.main.setBackgroundColor(color(theme.colors.ink));
+    const current = layout(getState().decor);
+    useLayout(current);
+    const graph = routes(current);
+    buildRestaurant(this, current);
     const room = this.add.image(ROOM.x, ROOM.y, 'restaurant-interior').setDisplaySize(ROOM.width, ROOM.height).setDepth(-1);
     addPlantBreeze(this, room);
     this.foreground = new ForegroundOcclusion();
@@ -83,16 +96,10 @@ export class RestaurantScene extends Phaser.Scene {
     this.createStations();
     this.createPlayer();
     this.bindKeys();
-    this.guest = this.add.rectangle(0, 0, 16, 18, 0x6a8351).setStrokeStyle(2, 0x354e32);
-    this.guestLabel = this.add.text(0, 0, '', {
-      fontFamily: 'system-ui, "Microsoft YaHei", sans-serif',
-      fontSize: '12px',
-      color: '#fff3d6',
-      backgroundColor: '#473124',
-      padding: { x: 4, y: 2 },
-    }).setOrigin(0.5, 1).setDepth(100);
+    const refreshGuest = createDiners(this, sx, sy, this.player, graph);
+    createMeal(this, this.motion, sx, sy, graph);
     const offHud = on('hud', ({ reason }) => {
-      if (reason === 'business') this.refreshGuest();
+      if (reason === 'business') refreshGuest();
     });
     const offGesture = on('business-reminder', ({ kind }) => {
       if (kind === 'cookingDone') this.motion.playGesture('cook');
@@ -105,7 +112,7 @@ export class RestaurantScene extends Phaser.Scene {
       this.events.off('destroy', offHud);
     });
     seatGuest();
-    this.refreshGuest();
+    refreshGuest();
 
     this.prompt = this.add
       .text(0, 0, '', {
@@ -120,7 +127,7 @@ export class RestaurantScene extends Phaser.Scene {
       .setVisible(false);
 
     emit('prompt', { text: null });
-    emit('scene-map', { area: 'restaurant', landmarks: this.stations, bounds: ROOM });
+    emit('scene-map', { area: 'restaurant', landmarks: this.stations, bounds: ROOM, preview: floorPreview(this) });
     emit('hud', { reason: 'scene-ready' });
 
     // 序章第一幕：进门就有一封信（只播一次）
@@ -156,6 +163,14 @@ export class RestaurantScene extends Phaser.Scene {
   }
 
   private bindKeys(): void {
+    this.input.keyboard?.on('keydown-R', (event: KeyboardEvent) => {
+      if (isLocked() || this.leaving || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (getState().business.phase === 'open') {
+        emit('toast', { text: '营业中，请打烊后再装修。', tone: 'warn' });
+        return;
+      }
+      openDecor(this);
+    });
     this.input.keyboard?.on('keydown-E', (event: KeyboardEvent) => { if (!event.repeat) this.interact(); });
   }
 
@@ -166,6 +181,21 @@ export class RestaurantScene extends Phaser.Scene {
     this.motion.interact(station.reach.x, station.reach.y);
     const state = getState();
     state.interactions += 1;
+
+    if (station.id === 'counter' && isDining()) {
+      emit('toast', { text: '客人还在用餐，吃完再收款。', tone: 'info' });
+      return;
+    }
+    const pass = PASSES.find(item => item.id === station.id);
+    if (pass) {
+      usePass(pass.id);
+      return;
+    }
+    if (serve(station.id)) return;
+    if (state.business.order?.pass && state.business.order.table === station.id) {
+      emit('toast', { text: kitchenProgress(), tone: 'info' });
+      return;
+    }
 
     if (station.id === 'door') {
       this.leaving = true;
@@ -193,7 +223,12 @@ export class RestaurantScene extends Phaser.Scene {
     this.updatePrompt();
 
     const state = getState();
+    const eating = isDining();
     const closing = state.business.phase !== 'closed' && advance(state, delta);
+    if (eating && !isDining() && !closing) {
+      emit('hud', { reason: 'business' });
+      emit('toast', { text: '客人用餐完毕，去柜台收款。', tone: 'good' });
+    }
     this.hudTimer += delta;
     if (this.hudTimer > 400) {
       this.hudTimer = 0;
@@ -205,20 +240,6 @@ export class RestaurantScene extends Phaser.Scene {
     }
   }
 
-  private refreshGuest(): void {
-    const { order } = getState().business;
-    const table = TABLES.find((station) => station.id === order?.table);
-    this.guest.setVisible(!!table);
-    this.guestLabel.setVisible(!!table);
-    if (!table || !order) return;
-    const [seatX, seatY] = table.seat;
-    const x = sx(seatX);
-    const y = sy(seatY);
-    const status = order.step === 'ordered' ? dish()?.name : order.step === 'cooked' ? '等上菜' : '等结账';
-    this.guest.setPosition(x, y).setDepth(y + 1);
-    this.guestLabel.setPosition(x, y - 10).setText(`客人 · ${status ?? ''}`);
-  }
-
   private updatePrompt(): void {
     if (isLocked()) {
       this.prompt.setVisible(false);
@@ -226,8 +247,10 @@ export class RestaurantScene extends Phaser.Scene {
     }
     let best: Station | null = null;
     let bestDist = 29;
+    const { order } = getState().business;
     for (const station of this.stations) {
-      const dist = distanceToRect(this.player.x, this.player.y, station.reach);
+      const serving = order?.table === station.id && order.step === 'cooked';
+      const dist = distanceToRect(this.player.x, this.player.y, serving ? station.rect : station.reach);
       if (dist < bestDist) {
         bestDist = dist;
         best = station;
@@ -244,9 +267,17 @@ export class RestaurantScene extends Phaser.Scene {
       }
     }
     if (best) {
-      const { order } = getState().business;
-      const hint = best.id === 'stove' ? `${kitchenProgress()} · E 查看`
-        : order?.table === best.id && order.step === 'cooked' ? `按 E 给${best.label}上菜` : best.hint;
+      if (order?.table === best.id && order.step === 'served') {
+        this.prompt.setVisible(false);
+        return;
+      }
+      const stateHasServer = getState().business.staff.includes('aman');
+      const atPass = PASSES.some(item => item.id === best.id);
+      const hint = atPass && order?.step === 'cooked'
+        ? stateHasServer && order.pass ? kitchenProgress() : order.pass === best.id ? '按 E 取菜' : order.pass ? kitchenProgress() : stateHasServer ? '按 E 交给阿满' : '按 E 暂放料理'
+        : best.id === 'counter' && isDining() ? '客人用餐中'
+        : best.id === 'stove' ? `${kitchenProgress()} · E 查看`
+        : order?.table === best.id && order.step === 'cooked' ? order.pass ? kitchenProgress() : `按 E 给${best.label}上菜` : best.hint;
       this.prompt.setText(hint).setVisible(true).setPosition(this.player.x, this.motion.promptY);
     }
   }
