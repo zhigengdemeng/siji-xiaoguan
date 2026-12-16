@@ -44,7 +44,6 @@ export function openSettings(parent: HTMLElement, stage: HTMLElement, backToTitl
   const frame = body.parentElement!;
   frame.classList.add('settings-panel');
   if (!backToTitle) frame.parentElement?.classList.add('settings-title-mask');
-  frame.querySelector('[data-close]')!.textContent = '×';
   frame.querySelector('[data-close]')!.setAttribute('aria-label', '关闭设置');
   frame.querySelector('h3')!.insertAdjacentHTML('afterbegin', dishIcon('vegetable_soup'));
   let tab = 0;

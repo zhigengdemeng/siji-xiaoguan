@@ -1,3 +1,6 @@
+import { tickets } from './orderRail';
+import { selectOrder } from '../core/business';
+import { isLocked } from '../core/runtime';
 import { getPreferences } from '../core/preferences';
 import { on } from '../bridge';
 import { getState } from '../core/state';
@@ -20,6 +23,7 @@ export function mountHud(root: HTMLElement, actions: { residents: () => void; in
   const wrap = document.createElement('div');
   wrap.className = 'game-hud';
   wrap.innerHTML = `
+    <nav class="ticket-rail" aria-label="点单夹"></nav>
     <section class="keeper-card" aria-label="店主与营业状态">
       <button type="button" class="keeper-head hud-trigger" data-act="keeper" aria-label="店主档案" aria-haspopup="dialog">
         <span class="keeper-avatar" aria-hidden="true"><img src="${protagonistArt(getState().profile.gender).url}" alt="" /></span>
@@ -85,8 +89,19 @@ export function mountHud(root: HTMLElement, actions: { residents: () => void; in
     }
   });
 
+  const rail=pick('.ticket-rail');
+  let markup='';
+  rail.onclick=e=>{
+    const id=(e.target as HTMLElement).closest('button')?.dataset.action?.split(':')[1];
+    if(id && !isLocked()) {
+      selectOrder(id);
+      rail.querySelector<HTMLButtonElement>('[aria-pressed=true]')?.focus({preventScroll:true});
+    }
+  };
   const refresh = (): void => {
     const state = getState();
+    const next=tickets();
+    if (markup!==next) { markup=next; rail.innerHTML=next; }
     day.textContent = `${seasonInfo(state.season).name} · ${dayLabel(state.day)}`;
     clock.textContent = clockText(state.minutes);
     gold.textContent = String(state.gold);
@@ -107,6 +122,7 @@ export function mountHud(root: HTMLElement, actions: { residents: () => void; in
     target.hidden = !text;
   });
   const offMap = on('scene-map', ({ area, landmarks, bounds, preview }) => {
+    rail.hidden=area!=='restaurant';
     mapArea.textContent = AREA_LABELS[area];
     map.setLayout(area, landmarks, bounds, preview);
   });

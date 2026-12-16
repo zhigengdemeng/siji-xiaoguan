@@ -36,3 +36,28 @@ export const staffPortrait = `<svg viewBox="0 0 24 24" shape-rendering="crispEdg
   <path fill="currentColor" d="M9 11h1v1H9zm5 0h1v1h-1z"/>
   <path fill="#fae8c1" d="M9 18h2v2h2v-2h2v2h-2v2h-2v-2H9z"/>
 </svg>`;
+
+// Shared 24 px bust with role-specific headwear, hair and collar.
+const staffLooks: Record<string, [string, string, string, string]> = {
+  aman: ['#88432d','#c26338','#456f70','<path fill="#e8a639" d="M4 7h16v2H4zM2 6h3v3H2z"/>'],
+  tang: ['#572c39','#92464c','#be4750','<path fill="#4b2830" d="M1 4h6v6H1zm16 0h6v6h-6z"/><path fill="#ff8e8a" d="M17 5h5v3h-5zm1-1h3v5h-3z"/>'],
+  azu: ['#3d4936','#61744a','#659142','<path fill="#fff5da" d="M4 3h4V1h8v2h4v4H4z"/><path fill="#e8c18e" d="M5 6h14v2H5z"/>'],
+  he: ['#74615c','#c6b7a0','#465375','<path fill="#f9e3c6" d="M6 13h2v2h8v-2h2v5h-3v2H9v-2H6z"/><path fill="#77442d" d="M11 16h3v1h-3z"/>'],
+  lin: ['#884426','#dd7d38','#8a7637','<path fill="#985126" d="M2 9h4v11H2zm16 0h4v11h-4z"/><path fill="#72942a" d="M16 5V2h2v2h2V3h3v2h-3v2h-4z"/>'],
+  mai: ['#413540','#725872','#92572e','<path fill="#c68b48" d="M5 4h3V2h8v2h3v3H5z"/><path fill="#ffcd69" d="M2 6h20v2H2z"/><path fill="#614336" d="M7 10h10v1H7zm0 1h1v3H7zm5 0h1v3h-1zm5 0h1v3h-1zM8 14h4v1H8zm5 0h4v1h-4z"/>'],
+};
+
+export function employeeArt(id: string) {
+  if (!staffLooks[id]) return staffPortrait;
+  const [hair, light, coat, detail] = staffLooks[id];
+  return `<svg viewBox="0 0 24 24" shape-rendering="crispEdges" aria-hidden="true">
+    <path fill="#422b24" d="M7 3h10v2h2v3h1v8h-3v2h3v2h2v4H2v-4h2v-2h3v-2H4V7h1V5h2z"/>
+    <path fill="${coat}" d="M4 21h2v-2h12v2h2v3H4z"/>
+    <path fill="#fff1bc" d="M7 19h3v1h4v-1h3v2h-3v2h-4v-2H7z"/>
+    <path fill="${hair}" d="M5 8h1V6h2V4h8v2h2v2h1v7H5z"/>
+    <path fill="${light}" d="M7 7h2V5h6v1h2v2h-3V7h-3v1h-1v1H7z"/>
+    <path fill="#ffce96" d="M7 11h3V9h2v2h2V9h2v1h1v5h-2v2H9v-2H7z"/>
+    <path fill="#44251e" d="M9 11h1v2H9zm6 0h1v2h-1zm-4 4h3v1h-3z"/>
+    <path fill="#ed9167" d="M7 13h2v1H7zm8 0h2v1h-2z"/>${detail}
+  </svg>`;
+}

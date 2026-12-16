@@ -16,13 +16,7 @@ export function openGamePanel(parent: HTMLElement, title: string, shortcut?: str
 
   function close(): void {
     window.removeEventListener('keydown', handleKey, true);
-    if (body.parentElement?.classList.contains('work-panel--handbook')) {
-      mask.inert = true;
-      mask.animate([{ opacity: 1 }, { opacity: 0, transform: 'scale(.98)' }],
-        { duration: 140, easing: 'ease-out', fill: 'forwards' }).onfinish = () => mask.remove();
-    } else {
-      mask.remove();
-    }
+    dismissPanel(mask);
     setLocked(false);
     if (opener instanceof HTMLElement && opener.isConnected) opener.focus({ preventScroll: true });
   }
@@ -49,4 +43,15 @@ export function openGamePanel(parent: HTMLElement, title: string, shortcut?: str
   parent.append(mask);
   closeButton.focus({ preventScroll: true });
   return { body, close };
+}
+
+export function dismissPanel(mask: HTMLElement) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    mask.remove();
+    return;
+  }
+  mask.inert = true;
+  mask.style.pointerEvents = 'none';
+  mask.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 110, fill: 'forwards' })
+    .onfinish = () => mask.remove();
 }

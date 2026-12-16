@@ -21,7 +21,7 @@ import gameConfig from '../../config/game.json';
 import { emit, on } from '../../bridge';
 import { getState, persist } from '../../core/state';
 import { advance, clockText, dayLabel } from '../../core/time';
-import { closeShift, kitchenProgress, seatGuest, serve, isDining, usePass } from '../../core/business';
+import { closeShift, kitchenProgress, seatGuest, serve, isDining, usePass, orders, readyToPay } from '../../core/business';
 import { isLocked } from '../../core/runtime';
 import story from '../../data/story.json';
 
@@ -103,7 +103,6 @@ export class RestaurantScene extends Phaser.Scene {
     });
     const offGesture = on('business-reminder', ({ kind }) => {
       if (kind === 'cookingDone') this.motion.playGesture('cook');
-      if (kind === 'served') this.motion.playGesture('serve');
     });
     this.events.once('destroy', offHud);
     this.events.once('shutdown', () => {
@@ -182,18 +181,23 @@ export class RestaurantScene extends Phaser.Scene {
     const state = getState();
     state.interactions += 1;
 
-    if (station.id === 'counter' && isDining()) {
-      emit('toast', { text: '客人还在用餐，吃完再收款。', tone: 'info' });
-      return;
-    }
     const pass = PASSES.find(item => item.id === station.id);
     if (pass) {
-      usePass(pass.id);
+      const ok = usePass(pass.id);
+      const placed = orders().find(o => o.pass === pass.id);
+      const text = ok ? kitchenProgress() : placed
+        ? state.business.staff.includes('aman') ? '阿满正在送餐' : '手上还有菜，请先上菜'
+        : '在灶台选择出餐台，做好后可来这里取菜。';
+      emit('toast', { text, tone: 'info' });
       return;
     }
-    if (serve(station.id)) return;
-    if (state.business.order?.pass && state.business.order.table === station.id) {
-      emit('toast', { text: kitchenProgress(), tone: 'info' });
+    if (serve(station.id)) {
+      this.motion.playGesture('serve');
+      return;
+    }
+    const target = orders().find(o=>o.table===station.id);
+    if (target?.pass) {
+      emit('toast', { text: kitchenProgress(target), tone: 'info' });
       return;
     }
 
@@ -223,9 +227,9 @@ export class RestaurantScene extends Phaser.Scene {
     this.updatePrompt();
 
     const state = getState();
-    const eating = isDining();
+    const eating = orders().filter(isDining);
     const closing = state.business.phase !== 'closed' && advance(state, delta);
-    if (eating && !isDining() && !closing) {
+    if (eating.some(readyToPay) && !closing) {
       emit('hud', { reason: 'business' });
       emit('toast', { text: '客人用餐完毕，去柜台收款。', tone: 'good' });
     }
@@ -247,9 +251,10 @@ export class RestaurantScene extends Phaser.Scene {
     }
     let best: Station | null = null;
     let bestDist = 29;
-    const { order } = getState().business;
+    const all = orders();
+    const carried = all.find(o=>o.step==='cooked' && !o.pass);
     for (const station of this.stations) {
-      const serving = order?.table === station.id && order.step === 'cooked';
+      const serving = carried?.table === station.id;
       const dist = distanceToRect(this.player.x, this.player.y, serving ? station.rect : station.reach);
       if (dist < bestDist) {
         bestDist = dist;
@@ -267,18 +272,22 @@ export class RestaurantScene extends Phaser.Scene {
       }
     }
     if (best) {
-      if (order?.table === best.id && order.step === 'served') {
+      const id = best.id;
+      const order = all.find(o=>o.table===id);
+      const placed = all.find(o=>o.pass===id);
+      if (placed && Math.abs(this.motion.promptY - best.reach.y + best.reach.height / 2 - 50) < 24) {
         this.prompt.setVisible(false);
         return;
       }
-      const stateHasServer = getState().business.staff.includes('aman');
-      const atPass = PASSES.some(item => item.id === best.id);
-      const hint = atPass && order?.step === 'cooked'
-        ? stateHasServer && order.pass ? kitchenProgress() : order.pass === best.id ? '按 E 取菜' : order.pass ? kitchenProgress() : stateHasServer ? '按 E 交给阿满' : '按 E 暂放料理'
-        : best.id === 'counter' && isDining() ? '客人用餐中'
-        : best.id === 'stove' ? `${kitchenProgress()} · E 查看`
-        : order?.table === best.id && order.step === 'cooked' ? order.pass ? kitchenProgress() : `按 E 给${best.label}上菜` : best.hint;
-      this.prompt.setText(hint).setVisible(true).setPosition(this.player.x, this.motion.promptY);
+      const server = getState().business.staff.includes('aman');
+      let hint = best.hint;
+      if (placed) hint = server ? '阿满正在送餐' : carried ? '手上还有菜，请先上菜' : '按 E 取菜';
+      else if (PASSES.some(p=>p.id===id) && carried) hint = server ? '按 E 交给阿满' : '按 E 暂放料理';
+      else if (id==='counter' && all.some(readyToPay)) hint = '按 E 收款清桌';
+      else if (id==='stove') hint = all.some(o=>o.step==='ordered') ? '按 E 选择订单做菜' : kitchenProgress()+' · E 查看';
+      else if (order?.step==='cooked') hint = order.pass ? kitchenProgress(order) : `按 E 给${best.label}上菜`;
+      else if (order?.step==='served') hint = readyToPay(order) ? '去柜台收款' : '按 E 聊聊';
+      this.prompt.setText(hint).setVisible(true).setPosition(this.player.x, Math.max(all.length ? 82 : 0,this.motion.promptY));
     }
   }
 }

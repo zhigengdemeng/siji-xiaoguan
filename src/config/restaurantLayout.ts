@@ -82,7 +82,8 @@ function diningTable<Id extends string>(id: Id, label: string, style: keyof type
     box: moveBox([-59, -84, 59, 85], x, y),
     reach: moveBox([-136, -84, 136, 85], x, y),
     seat: chairs[0].seat,
-    plate: [x - 21, y + 14] as const,
+    plate: [x - 33, chairs[0].seat[1] + 14] as const,
+    secondPlate: [x + 33, chairs[2].seat[1] + 14] as const,
   };
 }
 
@@ -106,7 +107,7 @@ function solo<Id extends string>(id: Id, label: string, y: number, x: number) {
 }
 
 
-export type Decor = Record<string, { x: number; y: number; style?: number }>;
+export type Decor = Record<string, { x: number; y: number; style?: number; top?: number; runner?: number; ornament?: number }>;
 export function layout(decor: Decor = {}) {
   const dx = (id: string) => decor[id]?.x ?? 0;
   const dy = (id: string) => decor[id]?.y ?? 0;

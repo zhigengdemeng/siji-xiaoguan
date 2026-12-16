@@ -1,0 +1,50 @@
+.stage .shop-mask {
+  grid-template: minmax(0,1fr) / minmax(0,1fr);
+  background: #2814098a;
+}
+.stage .shop-mask > .game-paper {
+  min-height: 0;
+  max-height: 92%;
+  border: 5px solid #70432b;
+  border-radius: 7px;
+  background: linear-gradient(110deg,#fff2cf,#f6dfaf 65%,#f4d6a0);
+  box-shadow: inset 0 0 0 2px #e9ae62,0 4px #44251c,0 13px 35px #23100677;
+  color: #472e21;
+  animation: panel-enter .16s ease-out;
+}
+@keyframes panel-enter { from { opacity:0;transform:translateY(5px) scale(.985) } }
+.stage .shop-mask .settings-panel::before { display:none }
+.stage .shop-mask .game-paper > :is(header,.shop-head) {
+  display:flex;align-items:center;gap:10px;
+  padding:0 0 6px;margin:0 0 6px;
+  border-bottom:1px solid #bd8c55;
+}
+.stage .shop-mask .game-paper h3 {
+  font: bold clamp(16px,2.4vw,22px) 'KaiTi','STKaiti',serif;
+  color:#502d1b;letter-spacing:.06em;margin:0;
+}
+.stage .shop-mask .shop-gold { margin-left:auto }
+.stage .shop-mask .game-paper [data-close] {
+  margin-left:auto;font:bold 12px system-ui;
+  padding:4px 8px;background:#84462e;color:#fff4d3;
+}
+.stage .shop-mask .shop-head [data-close] { margin-left:0 }
+.stage .shop-mask .game-paper [data-close]:hover { background:#a25533 }
+.stage .shop-mask .work-body { min-height:0 }
+.stage .shop-mask :is(.work-body,.shop-list,.bag-body) { scrollbar-width:thin;scrollbar-color:#a86d40 #f1d2a0 }
+.stage .shop-mask .bag-slot[aria-pressed=true] {background:#e9ebbf;box-shadow:inset 0 0 0 2px #677b3b}
+.stage .shop-mask .bag-detail {background:#fff4d9;border:1px solid #d5ac73;border-radius:5px}
+.stage .shop-mask .bag-slot .food-art {width:clamp(22px,4vw,36px)}
+.stage .shop-mask .bag-detail strong {font-size:15px}
+.stage .shop-mask :is(.chef-act,[data-action=heat],[data-action=open],[data-action=pay]):enabled {background:#50682f}
+.stage .shop-mask .prep-grid button:not([aria-pressed=true]){background:#fff4d9;color:#60371e;border-color:#b8864d}
+@media(max-width:600px) and (orientation:portrait){
+  .stage:has(.shop-mask:not(.settings-title-mask)) {min-height:min(95dvh,470px)}
+}
+@media(max-width:600px),(max-height:440px){
+  .stage .shop-mask .game-paper > :is(header,.shop-head){padding-bottom:3px;margin-bottom:4px;gap:5px}
+  .stage .shop-mask .game-paper [data-close]{font-size:10px;padding:3px 6px}
+}
+@media(prefers-reduced-motion:reduce){
+  .stage .shop-mask,.stage .shop-mask > .game-paper{animation:none}
+}

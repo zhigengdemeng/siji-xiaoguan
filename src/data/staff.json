@@ -1,4 +1,8 @@
 [
-  { "id": "azu", "name": "阿竹", "roleId": "cook", "skill": "拿手备菜", "effect": "做菜时，原本需要两份以上的第一种食材少用一份。", "fee": 60 },
-  { "id": "aman", "name": "阿满", "roleId": "server", "skill": "热情待客", "effect": "自动送出餐台上的菜，每桌结账时额外收到 3 金币小费。", "fee": 50 }
+  { "id": "aman", "name": "阿满", "roleId": "server", "skill": "热情待客", "effect": "自动送出餐台上的菜，每桌小费 +3 金币。", "fee": 50 },
+  { "id": "tang", "name": "小棠", "roleId": "server", "skill": "茶香迎客", "effect": "迎宾奉茶。亲手做菜合客人口味，每桌多收 5 金币。", "fee": 40 },
+  { "id": "azu", "name": "阿竹", "roleId": "cook", "skill": "拿手备菜", "effect": "菜谱中首种需要两份以上的食材少用一份。", "fee": 60 },
+  { "id": "he", "name": "鹤叔", "roleId": "cook", "skill": "点睛摆盘", "effect": "亲手做出招牌菜，每桌多收 8 金币。", "fee": 70 },
+  { "id": "lin", "name": "林芽", "roleId": "helper", "skill": "四季山货", "effect": "春采菇，夏摘莓，秋拾苹果，冬窖藏土豆。", "fee": 55 },
+  { "id": "mai", "name": "麦冬", "roleId": "helper", "skill": "石磨新粉", "effect": "每天清晨从村口磨坊带回新磨的面粉。", "fee": 45 }
 ]

@@ -17,17 +17,20 @@ export interface InventoryItem {
 }
 
 export interface ServiceOrder {
+  guestIndex?: number;
   recipeId: string;
   table: TableId;
   pass?: import('../config/restaurantLayout').PassId;
   step: 'ordered' | 'cooked' | 'served';
   servedAt?: number;
+  result?: { cuts: number; heat: number; matched: boolean; perfect: boolean; tip: number };
 }
 
 export interface BusinessState {
   phase: 'ready' | 'open' | 'closed';
   order: ServiceOrder | null;
   waiting?: ServiceOrder;
+  third?: ServiceOrder;
   served: number;
   sales: number;
   hireCosts: number;
@@ -47,6 +50,7 @@ export interface GameState {
   minutes: number;
   gold: number;
   inventory: InventoryItem[];
+  shoppingRecipe?: string;
   interactions: number;
   flags: Record<string, boolean>;
   business: BusinessState;
@@ -104,6 +108,10 @@ export function loadSave(): GameState | null {
     const parsed = JSON.parse(raw) as GameState;
     if (parsed?.version !== 1) return null;
     parsed.business ??= newBusiness();
+    const { order, waiting, third, served } = parsed.business;
+    [order, waiting, third].forEach((ticket, i) => {
+      if (ticket) ticket.guestIndex ??= parsed.day - 1 + served + i;
+    });
     parsed.dinerSeed ??= 0;
     parsed.season = seasonInfo(parsed.season).id;
     return parsed;

@@ -1,3 +1,5 @@
+import { drawDiningTop } from './diningTop';
+import { drawSeat, valance } from './seasonFurniture';
 import type Phaser from 'phaser';
 import { INTERIOR_SIZE, type RoomLayout, type ArtBox } from '../config/restaurantLayout';
 
@@ -40,7 +42,10 @@ export function drawRoom(scene: Phaser.Scene, room: RoomLayout, ctx: CanvasRende
 
   place([0, 237, 44, 997], 0, 237);
   place([44, 237, 290, 300], 44, 237);
-  for (const { source, box } of room.DIVIDERS) place(source, box[0], box[1]);
+  for (const { id, source, box } of room.DIVIDERS) {
+    place(source, box[0], box[1]);
+    valance(ctx,decor[id]?.style ?? 0,box[0]+123,box[3]-48);
+  }
   place([1270, 237, 1446, 997], 1706, 237);
   place([1128, 237, 1270, 426], 1564, 237);
   place([1198, 756, 1270, 997], 1634, 756);
@@ -62,20 +67,42 @@ export function drawRoom(scene: Phaser.Scene, room: RoomLayout, ctx: CanvasRende
       continue;
     }
     place(source, source[0] + dx, source[1] + dy);
+    if (id === 'counter' || id === 'buffet') {
+      valance(ctx,decor[id]?.style ?? 0,(source[0]+source[2])/2+dx,source[3]+dy-58);
+    }
   }
   for (const table of TABLES) {
+    const settings = decor[table.id];
+    const custom = settings && (settings.top || settings.runner || settings.ornament);
+    const small = !('chairs' in table) || 'solo' in table;
+    const cx = table.x + ('chairs' in table ? 0 : 167);
+    const cy = table.y + ('chairs' in table ? 0 : 18);
+    if (custom) {
+      if (!('chairs' in table)) {
+        const top = table.id === 'table_d' ? 396 : 640;
+        const [left,y] = table.reach;
+        const source = boothStyle(atlas,top,settings.style ?? 0);
+        ctx.drawImage(source,80,0,86,28,left+80,y,86,28);
+        for (const offset of [0,166]) ctx.drawImage(source,offset,0,80,164,left+offset,y,80,164);
+      }
+      drawDiningTop(ctx,cx,cy,small,settings);
+    }
     if ('chairs' in table) {
-      if ('solo' in table) {
+      if (!custom && 'solo' in table) {
         // Keep the booth's little floral centrepiece and wooden feet.
         const top = table.id === 'table_f' ? 425 : 669;
         place([127, top, 211, top + 122], table.x - 42, table.y - 51, 84, 104);
-      } else {
+      } else if (!custom && !('solo' in table)) {
         const [l, t, r, b] = table.source;
         place(table.source, table.x - Math.floor((r - l) / 2), table.y - Math.floor((b - t) / 2));
       }
       for (const chair of table.chairs) {
         const [x, y] = chair.seat;
         const style = decor[table.id]?.style ?? 0;
+        if (style >= 5 && style <= 10) {
+          drawSeat(ctx,x,y,chair.right,style);
+          continue;
+        }
         if (style && scene.textures.exists('seat-styles')) {
           const sheet = scene.textures.get('seat-styles').getSourceImage() as HTMLImageElement;
           const col = (style - 1) % 2, row = Math.floor((style - 1) / 2);
@@ -88,7 +115,7 @@ export function drawRoom(scene: Phaser.Scene, room: RoomLayout, ctx: CanvasRende
         }
         place(chair.right ? [595, 383, 657, 467] : [377, 383, 439, 467], x - 31, y - 47);
       }
-    } else {
+    } else if (!custom) {
       const top = table.id === 'table_d' ? 396 : 640;
       const [left, y] = table.reach;
       const style = decor[table.id]?.style ?? 0;
@@ -100,7 +127,7 @@ export function drawRoom(scene: Phaser.Scene, room: RoomLayout, ctx: CanvasRende
     }
   }
 
-  for (const { box: [x, y, right, bottom] } of PASSES) {
+  for (const { id, box: [x, y, right, bottom] } of PASSES) {
     const w = right - x;
     // Wooden worktop edged with the existing olive cabinetry and stacked plates.
     place([60, 946, 345, 997], x, bottom - 51, w);
@@ -114,6 +141,7 @@ export function drawRoom(scene: Phaser.Scene, room: RoomLayout, ctx: CanvasRende
     ctx.fillRect(x + 5, y + 4, w - 10, 3);
     place([114, 876, 187, 937], x + 10, y - 44, 61, 50);
     place([372, 854, 431, 933], right - 61, y - 45, 46, 52);
+    valance(ctx,decor[id]?.style ?? 0,x+w/2,bottom-51);
   }
 }
 

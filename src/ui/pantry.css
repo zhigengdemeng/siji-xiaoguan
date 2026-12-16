@@ -1,0 +1,60 @@
+
+.stage .work-panel.pantry-panel { width:min(95%,760px); }
+.pantry { display:grid; grid-template-columns:1fr 1.08fr; gap:12px; }
+.pantry h4, .pan-banner, .pan-order, .pan-shelf>:is(div,button), .pan-dish {
+  display:flex; align-items:center; gap:8px;
+}
+.pantry h4 {
+  margin:0 0 6px; padding:6px 10px; color:#fff6d3; font-size:15px;
+  background:#596638; border:1px solid #464726; border-radius:5px;
+  box-shadow:inset 0 2px #859055,inset 0 -2px #434a29;
+}
+.pantry section+section h4 { background:#83492b; box-shadow:inset 0 2px #b97a44,inset 0 -2px #632f21; }
+.pantry h4 small { margin-left:auto; font-weight:400; }
+.pan-shelf { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
+.pan-shelf p { grid-column:1/-1; }
+.pan-shelf>:is(div,button),.pan-dish,.pan-order {
+  background:linear-gradient(#fff7de,#ffeabf); border:1px solid #c69054;
+  box-shadow:inset 0 0 0 2px #fff5d6,0 1px #bf885a;
+  border-radius:5px; padding:5px 8px; min-height:54px;
+}
+.pantry .pan-shelf>:is(div,button) { min-height:72px; }
+.pan-shelf small,.pan-dish small,.pan-order small {
+  display:block; font-size:12px; margin-top:3px; color:#794327;
+}
+.pan-shelf .food-art,.pan-dish .food-art { width:38px; flex:none; }
+.pan-dish+.pan-dish { margin-top:6px; }
+.pan-dish.ready { background:#eef0bf; border-color:#899151; }
+.pan-dish.ready small,.pan-dish em { color:#485722; }
+.pan-dish button,.pan-dish em,.pan-order b,.pan-banner>:first-child { white-space:nowrap; }
+.pan-dish button,.pan-dish em,.pan-order b { margin-left:auto; }
+.pan-dish em { font-size:12px; font-style:normal; }
+.pan-dish button {
+  font:inherit; font-weight:bold; font-size:13px; cursor:pointer; padding:6px 9px;
+  color:#60331e; background:#ffdc90; border:1px solid #ae692d;
+  border-radius:5px; box-shadow:inset 0 2px #fff2c2,0 2px #994d2c;
+}
+.pan-dish button:hover { background:#ffecae; }
+.pan-dish button[aria-pressed=true], .pan-order {
+  color:#fff7db; background:#596638; border-color:#484923; box-shadow:inset 0 2px #858e50,0 2px #404422;
+}
+.pan-order .food-art { width:64px; }
+.pan-order strong { font-size:19px; }
+.pan-order small { color:#fff0bb; font-size:14px; }
+.pan-banner { padding:6px 0 9px; flex-wrap:wrap; }
+.pan-banner>:first-child { margin-right:auto; }
+.pan-hint { margin-top:10px; padding:7px 10px; font-size:13px; border-top:1px dashed #b78556; color:#693c22; }
+@media(max-width:680px) {
+  .pantry { grid-template-columns:1fr; gap:8px; }
+  .pantry .pan-shelf>:is(div,button),.pan-dish { min-height:44px; padding:4px; gap:4px; }
+  .pan-shelf .food-art,.pan-dish .food-art { width:29px; }
+  .pan-shelf small,.pan-dish small { font-size:11px; }
+}
+
+.pan-shelf button { color:inherit; text-align:left; font:inherit; cursor:pointer; }
+.pan-shelf button:hover, .pan-shelf button[aria-pressed=true] { background:#edf0be; border-color:#667635; box-shadow:inset 0 0 0 2px #87964b; }
+.pan-recipes h4 button { margin-left:auto; background:#ffe5ac; color:#532d1c; border:0; border-radius:3px; font-size:12px; font-weight:bold; cursor:pointer; }
+.pan-detail { display:flex; gap:12px; align-items:center; padding:6px; background:#fff4d4; border:1px solid #c69054; border-radius:5px; }
+.pan-detail .food-art { width:56px; flex:none; }
+.pan-detail small { display:block; margin-top:3px; font-size:12px; }
+.pan-season { color:#4a582c; font-size:13px; }

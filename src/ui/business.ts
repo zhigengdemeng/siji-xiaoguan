@@ -1,13 +1,18 @@
+import { cookingSteps } from './cookStations';
+import { tickets } from './orderRail';
+import { orders, selectOrder, readyToPay, canPlace } from '../core/business';
+import { pantry, bindPantry, supplies } from './pantry';
+import { guest } from '../core/guestTaste';
+import { startKitchen } from './cookGame';
 import { seasonInfo } from '../core/seasons';
 import { clockText } from '../core/time';
 import './handbook.css';
-import { isTable, tableName, type TableId } from '../config/restaurantLayout';
+import { PASSES, isTable, tableName, type TableId } from '../config/restaurantLayout';
 import {
-  beginNextDay, closeShift, collectPayment, cook, dish, hire, kitchenProgress, openShift, requirements, MENU, isDining,
+  beginNextDay, closeShift, collectPayment, cook, dish, hire, kitchenProgress, openShift, seatGuest, requirements, MENU, isDining,
 } from '../core/business';
-import { countOf, ingredientName, INGREDIENTS } from '../core/inventory';
+import { countOf, INGREDIENTS } from '../core/inventory';
 import './kitchen.css';
-import { ingredientIcon } from './ingredientIcon';
 import { getState } from '../core/state';
 import story from '../data/story.json';
 import { openGamePanel } from './gamePanel';
@@ -43,18 +48,23 @@ export function openBusiness(parent: HTMLElement, initial: Page = 'shift', inSho
       `<button type="button" class="game-button" data-action="${id}">${icon}${label}</button>`).join('')}</nav>`;
   }
   body.append(sheet);
+  const destination = () => PASSES.find(p => p.id === sheet.querySelector<HTMLInputElement>('input[name="delivery"]:checked')?.value)?.id;
+  const priority=orders().find(o=>initial==='kitchen' ? o.step==='ordered' : atCounter && readyToPay(o));
+  const current=getState().business.order;
+  if(priority && current && !(atCounter ? readyToPay(current) : current.step==='ordered')) selectOrder(priority.table);
   let lastTab = -1;
   let page = initial;
   let confirmClose = false;
   let note = '';
-  const selected = new Set<string>();
-  let heating = false;
+  if (initial === 'kitchen') bindPantry(body);
+  let chatting = false;
+  let storyOpen = false;
   let selectedDish = dish()?.id ?? '';
 
   function render(): void {
     const state = getState();
     const { business } = state;
-    const { waiting, order, phase, sales, served, hireCosts } = business;
+    const { order, phase, sales, served, hireCosts } = business;
     const recipe = dish();
     let content = '';
     if (page === 'menu') {
@@ -69,31 +79,46 @@ export function openBusiness(parent: HTMLElement, initial: Page = 'shift', inSho
         ${row('已结账', served + ' 桌')}${row('营业收入', sales + ' 金币')}${row('招募支出', hireCosts + ' 金币')}
         ${row('手头资金', state.gold + ' 金币')}</section>`;
     } else if (page === 'kitchen') {
-      content = `${row('做菜步骤', '备料 → 做菜 → 上菜')}<p class="work-note">${kitchenProgress()}</p>`;
-      if (order?.step === 'ordered' && recipe) {
-        const inputs = requirements(recipe);
-        const missing = inputs.some(({ id, qty }) => countOf(id) < qty);
-        if (!heating) {
-          content += row(`${tableName(order.table)} · 选择食材`, '持有 / 所需');
-          content += `<div class="prep-grid">${inputs.map(({ id, qty }) =>
-            `<button class="game-button" data-action="pick:${id}" aria-pressed="${selected.has(id)}" ${countOf(id) < qty ? 'disabled' : ''}>
-              ${selected.has(id) ? '✓ ' : ingredientIcon(id)}${ingredientName(id)}　${countOf(id)} / ${qty}
-            </button>`).join('')}</div>
-            <div class="work-action">${button('heat', '开火', missing || selected.size !== inputs.length)}
-            ${button('cook', '快速做菜', missing)}</div>`;
-        } else {
-          content += `<div class="stove" aria-hidden="true"><div class="soup-pot"></div></div>
-            <div class="heat-track"><span></span><i></i></div>
-            <div class="work-action">${button('finish', '出锅')}<span role="status">指针进入绿色区时出锅</span></div>`;
-        }
+      body.parentElement!.classList.toggle('pantry-panel', !order);
+      if (!order || !recipe) {
+        const ready = MENU.some(r=>supplies(r).every(i=>!i.missing));
+        const message = phase === 'closed' ? '今日已打烊' : !ready ? '缺少食材，补货后再接单'
+          : phase === 'ready' ? '食材齐了，可以开店' : '有食材可接单';
+        content = `<div class="pan-banner"><strong>${message}</strong>
+          ${phase === 'ready' ? button('open-here','开店接单',!ready) : phase === 'closed'
+            ? button('book','查看结算') : button('resume','接下一桌',!ready)}</div>${pantry()}`;
+      } else {
+        const person = guest(order);
+        const inputs = supplies(recipe);
+        const slots = [undefined,...PASSES.map(p=>p.id)].filter(p=>canPlace(p));
+        const missing = inputs.some(i=>i.missing) || !slots.length;
+        content = `<div class="ticket-rail">${tickets()}</div><div class="pan-order">${foodIcon(recipe.id)}<div><strong>${recipe.name}</strong>
+          <small>${tableName(order.table)} · ${person.name}</small></div><b>${recipe.price} 金币</b></div>`;
+        if (order.step === 'ordered') {
+          content += `<p class="taste-line">${person.clue}</p>
+            <div class="pan-shelf">${inputs.map(i=>`<div>${foodIcon(i.id)}<div><b>${i.name} ×${i.qty}</b>
+              <small>库存 ${i.held} · ${i.missing ? '缺 '+i.missing : '已备齐'}</small></div></div>`).join('')}</div>
+            <div class="dish-route" role="radiogroup" aria-label="出餐方式">
+              <strong>出餐</strong><label><input type="radio" name="delivery" value="self" ${canPlace()?"checked":"disabled"}>自己端</label>
+              ${PASSES.map(p => `<label><input type="radio" name="delivery" value="${p.id}" ${!canPlace(p.id)?"disabled":slots[0]===p.id?"checked":""}>${p.label}</label>`).join('')}
+            </div>
+            <small class="route-note">${business.staff.includes('aman') ? '选任一出餐台，阿满会自动送到桌边。' : '选出餐台可暂放菜品，到台前按 E 取菜。'}</small>
+            <div class="pan-banner"><small>${cookingSteps(recipe.id).join(' · ')}</small>${button('cook','快速做菜',missing)}${button('heat','亲手做菜',missing)}</div>`;
+        } else content += `<p class="taste-line">${kitchenProgress()}</p>`;
       }
     } else if (isTable(page)) {
-      if (waiting?.table === page) content = row('下一桌', MENU.find(r => r.id === waiting.recipeId)!.name);
-      else if (order?.table !== page || !recipe) content = '<p>这桌暂时没有订单。</p>';
-      else {
-        content = row(`客人点了${recipe.name}`, order.step === 'ordered' ? '等菜' : order.step === 'cooked' ? kitchenProgress() : isDining() ? '客人用餐中' : '请到柜台收款');
-
-      }
+      const ticket = orders().find(o=>o.table===page);
+      if (ticket) {
+        const person = guest(ticket);
+        const after = ticket.step === 'served';
+        const line = storyOpen ? person.story : after ? person.reply : chatting ? person.hint : person.clue;
+        const companion = ['table_f','table_g'].includes(page) ? '' : '<p>同桌　' +
+          (after ? '下回咱们还坐这桌吧。' : '我跟着吃，按这位的口味来。') + '</p>';
+        content = row(person.name, MENU.find(r=>r.id === ticket.recipeId)!.name)
+          + `<p class="taste-line">${line}</p>` + companion + button('talk', storyOpen ? '说回这道菜' : '聊聊近况')
+          + (after ? row('手作小费', '+' + (ticket.result?.tip ?? 0) + ' 金币') :
+            ticket.step === 'ordered' ? button('chat', chatting ? '再听一遍' : '细问口味') : '等上菜');
+      } else content = '<p>这桌暂时没有订单。</p>';
     } else if (phase === 'closed') {
       content = `<p><strong>第 ${state.day} 天 · 打烊结算</strong></p>${row('招待客人', `${served} 桌`)}
         ${row('营业收入', `${sales} 金币`)}${row('招募支出', `${hireCosts} 金币`)}
@@ -110,13 +135,12 @@ export function openBusiness(parent: HTMLElement, initial: Page = 'shift', inSho
         <div class="work-action">${inShop ? '' : '回小馆后开店'}${button('open', '开始营业', !inShop)}</div>`;
     } else {
       const progress = order?.step === 'ordered' ? '去灶台做菜' : order?.step === 'cooked' ? kitchenProgress() : isDining() ? '客人用餐中' : '请到柜台收款';
-      content = `<h4>当前订单</h4>${order && recipe ? `<div class="book-ticket">${foodIcon(recipe.id)}
-        <span><strong>${tableName(order.table)} · ${recipe.name}</strong><br>${progress}</span></div>`
+      content = `<div class="ticket-rail">${tickets()}</div>${order && recipe ? `<div class="book-ticket">${foodIcon(recipe.id)}
+        <span><strong>${tableName(order.table)} · ${recipe.name} · ${guest(order).name}</strong><br>${progress}${order.result ? "　小费 +" + order.result.tip : ""}</span></div>`
         : '<p>食材不足，去杂货铺进货或收工结算。</p>'}
-        ${waiting ? row('下一桌 · ' + tableName(waiting.table), MENU.find(r => r.id === waiting.recipeId)!.name) : ''}
         ${row('已招待', served + ' 桌')}${row('营业收入', sales + ' 金币')}
         ${confirmClose ? `<p>现在打烊，没上菜的客人会离店。</p><div class="work-action">${button('close-shift', '确认打烊')}${button('cancel', '继续营业')}</div>`
-          : `<div class="work-action">${atCounter && order?.step === 'served' && !isDining() ? button('pay', '收款') : ''}${button('ask-close', '打烊', !inShop)}</div>`}`;
+          : `<div class="work-action">${atCounter && order?.step === 'served' && !isDining() ? button('pay',tableName(order.table)+'收款清桌') : ''}${button('ask-close', '打烊', !inShop)}</div>`}`;
     }
 
     if (page === 'shift') {
@@ -150,13 +174,11 @@ export function openBusiness(parent: HTMLElement, initial: Page = 'shift', inSho
     const action = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-action]')?.dataset.action;
     if (!action) return;
     note = '';
-    if (action.startsWith('dish:')) {
+    if (action.startsWith('order:')) {
+      selectOrder(action.slice(6));
+    } else if (action.startsWith('dish:')) {
       selectedDish = action.slice(5);
       page = 'menu';
-    } else if (action.startsWith('pick:')) {
-      const id = action.slice(5);
-      if (selected.has(id)) selected.delete(id);
-      else selected.add(id);
     } else if (action.startsWith('hire:')) {
       if (hire(action.slice(5))) note = '聘用成功。';
     } else {
@@ -166,22 +188,19 @@ export function openBusiness(parent: HTMLElement, initial: Page = 'shift', inSho
           page = action;
           confirmClose = false;
           break;
+        case 'book': close(); openBusiness(parent); return;
+        case 'open-here': openShift(); break;
+        case 'resume': seatGuest(); break;
         case 'open': openShift(); close(); return;
-        case 'heat': heating = true; break;
-        case 'finish': {
-          const zone = body.querySelector('.heat-track span')!.getBoundingClientRect();
-          const marker = body.querySelector('.heat-track i')!.getBoundingClientRect();
-          const center = marker.left + marker.width / 2;
-          if (center < zone.left || center > zone.right) {
-            body.querySelector('[role="status"]')!.textContent = '再试一次，等指针进入绿色区';
-            return;
-          }
-          if (cook()) { close(); return; }
-          heating = false;
-          break;
+        case 'talk': storyOpen = !storyOpen; break;
+        case 'chat': storyOpen = false; chatting = !chatting; break;
+        case 'heat': {
+          const ticket = getState().business.order;
+          if (ticket && ticket.step === 'ordered') startKitchen(sheet, ticket, close, destination());
+          return;
         }
         case 'cook':
-          if (cook()) { close(); return; }
+          if (cook(undefined, destination())) { close(); return; }
           break;
         case 'pay':
           if (collectPayment()) note = '已收款。';

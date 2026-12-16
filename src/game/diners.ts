@@ -1,8 +1,9 @@
+import { guest as dinerProfile } from '../core/guestTaste';
 import { isLocked } from '../core/runtime';
 import Phaser from 'phaser';
 import { TABLES } from '../config/restaurantLayout';
-import { dish, mealProgress } from '../core/business';
-import { getState } from '../core/state';
+import { orders, mealProgress, readyToPay } from '../core/business';
+import { getState, type ServiceOrder } from '../core/state';
 
 // All parts use the same right-facing seated pose. The opposite seat mirrors it.
 const seated = [
@@ -93,7 +94,13 @@ function paintGuest(scene: Phaser.Scene, key: string, seed: number, bite: number
   layer(fringe, 4, 3);
   if (style === 0 || style === 3) layer(['.w.', 'wlw', '.w.'], 4, 7);
   if (rng.frac() < 0.32) layer(['########', '....#..#', '....####'], 10, 11);
-  if (bite) {
+  if (bite === 3 || bite === 4) {
+    // Folded paper menu, with a raised page and fingers over the lower edge.
+    const page = bite === 3 ? 'bwwwwb' : 'bwwwb.';
+    layer(['..bb..', '.bwwb.', page, 'bwwwwb', 'brbrwb', 'bwwwwb', 'bbwwbb', '.bssb.', '..bb..'], 17, 14);
+  } else if (bite === 5) {
+    layer(['...#..', '..#s#.', '.#sss#', '..#s#.', '..#s#.', '.#ww#.', '.#lc#.', '#llc#.', '###...'], 17, 14);
+  } else if (bite) {
     ctx.clearRect(17, 20, 7, 4);
     layer(['ccc#', 'ccw#', 'cww#', 'ddd#'], 13, 20);
     const handY = bite === 1 ? 17 : 14;
@@ -148,80 +155,112 @@ export function createDiners(scene: Phaser.Scene, sx: (v: number) => number, sy:
       targets: guest, scaleY: 1.73, duration: 1450 + 90 * index,
       delay: right ? 730 : 0, ease: 'Sine.easeInOut', repeat: -1, yoyo: true,
     });
-    return { table, x, key, guest, index, right, seed: 0, bite: 0, arrival: undefined as ReturnType<typeof walk> | undefined };
+
+    guest.setVisible(false);
+    const seatBox = 'chairs' in table ? table.chairs[right ? 2 : 0].box : table.box;
+    const path = graph.arrive(graph.near(seatBox) < 0 ? table.box : seatBox);
+    const route: Point[] = [[940,985], ...path, [x,y+32]];
+    const label = right ? undefined : scene.add.text(sx((table.box[0]+table.box[2])/2),sy(y)-43,'',{
+      fontFamily:'system-ui, "Microsoft YaHei", sans-serif',fontSize:'12px',
+      color:'#fff3d6',backgroundColor:'#473124',padding:{x:5,y:2},
+    }).setOrigin(.5,1).setDepth(1000).setVisible(false);
+    return { table, x, key, guest, index, right, route, label, seed:0, pose:0, age:0, delay:0,
+      name:'', ticket: undefined as ServiceOrder | undefined, leaving:false,
+      travel:undefined as ReturnType<typeof walk> | undefined };
   }));
-  const label = scene.add.text(0, 0, '', {
-    fontFamily: 'system-ui, "Microsoft YaHei", sans-serif', fontSize: '12px',
-    color: '#fff3d6', backgroundColor: '#473124', padding: { x: 5, y: 2 },
-  }).setOrigin(0.5, 1).setDepth(1000);
-  let lastGroup = '';
-  function eat(_time: number, delta: number) {
+
+  function sit(s: typeof seats[number]) {
+    const y = sy(s.table.seat[1])+16;
+    s.guest.setPosition(sx(s.x),y).setVisible(true).setFlipX(s.right).setDepth(y+1);
+    s.age = s.pose = 0;
+    paintGuest(scene,s.key,s.seed,0);
+  }
+
+  function update(_time:number, delta:number) {
+    if (isLocked()) return;
     for (const s of seats) {
-      if (s.arrival?.(delta)) {
-        s.arrival = undefined;
-        s.guest.setFlipX(s.right).setY(sy(s.table.seat[1]) + 16).setDepth(sy(s.table.seat[1]) + 17);
-        paintGuest(scene, s.key, s.seed, 0);
+      if (!s.ticket && !s.leaving) continue;
+      if (s.delay > 0) {
+        s.delay -= delta;
+        if (s.delay > 0) continue;
+        s.travel = walk(scene,s.guest,s.seed,s.leaving ? [...s.route].reverse() : s.route,sx,sy);
       }
-    }
-    const overlaps = Math.abs(player.x - label.x) < label.width / 2 + 16
-      && player.y > label.y - label.height && player.y < label.y + 58;
-    label.setAlpha(overlaps ? 0 : 1);
-    const { order } = getState().business;
-    if (order?.step !== 'served') return;
-    const progress = mealProgress(order);
-    for (const seat of seats) {
-      if (seat.arrival || seat.table.id !== order.table) continue;
-      const cycle = (progress * (seat.right ? 5 : 6) + (seat.right ? .38 : 0)) % 1;
-      let bite = 0;
-      if (progress > .04 && progress < .97 && cycle > .2 && cycle < .68) {
-        bite = cycle > .33 && cycle < .54 ? 2 : 1;
+      if (s.travel) {
+        if (!s.travel(delta)) continue;
+        s.travel = undefined;
+        if (s.leaving) {
+          s.leaving=false;
+          s.guest.setVisible(false);
+          continue;
+        }
+        sit(s);
       }
-      if (seat.bite !== bite) {
-        seat.bite = bite;
-        paintGuest(scene, seat.key, seat.seed, bite);
+      const order = s.ticket;
+      if (!order) continue;
+      s.age += delta;
+      const progress = order.step === 'served' ? mealProgress(order) : 0;
+      const menu = order.step === 'ordered' && s.age < 2000;
+      let pose = 0;
+      if (menu) pose = 3 + Math.floor(s.age/460)%2;
+      else if (order.step !== 'served' && (s.age+s.seed*19)%5800 < 720) pose=5;
+      else if (progress > .04 && progress < .97) {
+        const cycle = (progress * (s.right ? 5 : 6) + (s.right ? .38 : 0)) % 1;
+        if (cycle > .2 && cycle < .68) pose = cycle > .33 && cycle < .54 ? 2 : 1;
       }
-    }
-    if (progress >= 1 && label.text.endsWith('用餐中')) {
-      label.setText(label.text.replace('用餐中', '等结账'));
+      if (s.pose !== pose) {
+        s.pose=pose;
+        paintGuest(scene,s.key,s.seed,pose);
+      }
+      const label=s.label;
+      if (!label) continue;
+      const active = order === getState().business.order;
+      const status = menu ? '翻菜单' : order.step === 'ordered' ? '等菜' : order.step === 'cooked' ? '待上菜'
+        : readyToPay(order) ? '等结账' : order.result?.perfect && progress < .4 ? '好吃！' : '用餐中';
+      const text = (active ? s.name+' · ' : '') + status;
+      if (label.text !== text) {
+        label.setText(text);
+        label.setBackgroundColor(active ? '#56632b' : '#473124');
+        label.x = Phaser.Math.Clamp(sx((s.table.box[0]+s.table.box[2])/2),label.width/2+5,955-label.width/2);
+      }
+      const overlaps = Math.abs(player.x-label.x) < label.width/2+16
+        && player.y > label.y-label.height && player.y < label.y+58;
+      label.setVisible(!overlaps);
     }
   }
-  scene.events.on(Phaser.Scenes.Events.UPDATE, eat);
-  scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => scene.events.off(Phaser.Scenes.Events.UPDATE, eat));
+  scene.events.on(Phaser.Scenes.Events.UPDATE,update);
+  scene.events.once(Phaser.Scenes.Events.SHUTDOWN,()=>scene.events.off(Phaser.Scenes.Events.UPDATE,update));
+  let initialized=false;
   return () => {
-    const { day, business, dinerSeed } = getState();
-    const { phase, order, served } = business;
-    const active = TABLES.findIndex(t => t.id === order?.table);
-    const group = [day, served, active, phase, business.waiting?.table].join('/');
-    if (group !== lastGroup) {
-      const entering = !!lastGroup;
-      lastGroup = group;
-      for (const seat of seats) {
-        const { index, right, guest, key } = seat;
-        const waiting = seat.table.id === business.waiting?.table;
-        const visible = phase === 'open' && active >= 0 && (index === active || waiting
-          || (!right && (seat.table.id === 'table_d' || seat.table.id === 'table_b' || (!business.waiting && seat.table.id === 'table_f'))));
-        const seated = guest.visible && entering;
-        guest.setVisible(visible);
-        if (!visible) { seat.arrival = undefined; continue; }
-        if (seated) continue;
-        const seed = dinerSeed + day * 10007 + index * 103 + Number(right) + (served + Number(waiting)) * 31;
-        seat.seed = seed;
-        seat.bite = 0;
-        if (entering && 'solo' in seat.table) {
-          const [x,y] = seat.table.seat;
-          const path = graph.arrive(seat.table.chairs[0].box);
-          seat.arrival = walk(scene, guest, seed, [[940,985], ...path, [x,y+32]], sx, sy);
-        } else {
-          guest.setPosition(sx(seat.x), sy(seat.table.seat[1]) + 16);
-          paintGuest(scene, key, seed, 0);
-        }
+    const {day,business,dinerSeed} = getState();
+    const tickets = business.phase === 'open' ? orders() : [];
+    let stagger=1;
+    for (const s of seats) {
+      const ticket=tickets.find(t=>t.table===s.table.id);
+      if (ticket === s.ticket) continue;
+      s.ticket=ticket;
+      s.label?.setVisible(false);
+      s.delay=0;
+      s.travel=undefined;
+      s.leaving=false;
+      if (!ticket) {
+        if (s.guest.visible && business.phase==='open') {
+          s.leaving=true;
+          s.delay=s.right ? 480 : 1;
+        } else s.guest.setVisible(false);
+        continue;
+      }
+      const person=dinerProfile(ticket);
+      s.name=person.name;
+      s.seed=s.right ? dinerSeed+day*10007+s.index*103+person.identity*31 : 101+person.identity*307;
+      if (initialized && ticket.step==='ordered') {
+        s.guest.setVisible(false);
+        s.delay=stagger;
+        stagger+=480;
+      } else {
+        sit(s);
+        s.age=2000;
       }
     }
-    label.setVisible(active >= 0 && !!order);
-    if (!order || active < 0) return;
-    const table = TABLES[active];
-    const status = order.step === 'ordered' ? dish()?.name : order.step === 'cooked' ? '等上菜' : '用餐中';
-    label.setPosition(sx((table.box[0] + table.box[2]) / 2), sy(table.seat[1]) - 42)
-      .setText(table.label + ' · ' + status);
+    initialized=true;
   };
 }

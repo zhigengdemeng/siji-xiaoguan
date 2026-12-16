@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import './styles.css';
+import './ui/panels.css';
 import './ui/titlePaper.css';
 import planningPortrait from '../assets/credits-bingjuanyu.jpg';
 import programmingPortrait from '../assets/credits-zhigeng.jpg';

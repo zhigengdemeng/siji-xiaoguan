@@ -1,0 +1,31 @@
+.grocery .shop-list{flex:0 1 auto;gap:4px}
+.grocery .shop-row{display:grid;grid-template-columns:1fr 14% 14% auto;gap:5px;background:#fff4d9;border:1px solid #d5ac73;padding:4px 9px;font-size:13px;border-radius:5px}
+.grocery .picked{background:#e9ebbf;border-color:#81934d}
+.grocery .produce,.grocery .stepper,.grocery .basket{display:flex;align-items:center;gap:6px}
+.grocery .produce small{display:block;color:#805739;font-size:11px}
+.grocery .food-art{width:34px}
+.grocery .stock{color:#695033;font-size:12px}
+.grocery .shop-price{color:#9b411e}
+.grocery .stepper button,.grocery input{font:inherit;font-weight:bold;height:30px;width:31px;padding:0;text-align:center;border-radius:4px;color:#60371e;border:1px solid #986235}
+.grocery .stepper button{background:#f8d08c;box-shadow:inset 0 -2px #d89c55;cursor:pointer}
+.grocery .stepper button:disabled{opacity:.42;cursor:default}
+.grocery .stepper button:enabled:hover{background:#ffecba}
+.grocery input{width:44px;background:#fffaf0}
+.grocery :focus-visible{outline:2px solid #51702d;outline-offset:1px}
+.grocery .basket{justify-content:space-between;background:#63412b;color:#fff2cf;border-radius:4px;padding:6px 12px;margin-top:7px;font-size:13px}
+.grocery .basket strong{color:#ffda83}
+.grocery .basket.short{background:#903c28}
+.grocery .actions [data-act=clear]{margin-right:auto}
+.grocery .actions [data-act=pay]{background:#50682f;min-width:7em}
+.grocery .actions button:disabled{opacity:.55}
+@media(max-width:610px){
+.grocery.shop{width:97%}
+.grocery .shop-row{font-size:11px;padding:3px;grid-template-columns:1fr auto auto auto;gap:5px}
+.grocery .stepper,.grocery .produce{gap:2px}
+.grocery .food-art{width:23px}
+.grocery .produce small,.grocery .stock,.grocery .shop-price{font-size:10px}
+.grocery .stepper button{width:24px;height:26px}
+.grocery input{width:33px;height:26px}
+.grocery .basket{font-size:11px;margin-top:3px;padding:4px}
+.grocery.shop .actions{margin-top:4px}
+}

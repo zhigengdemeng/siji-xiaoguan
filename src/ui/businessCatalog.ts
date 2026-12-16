@@ -1,8 +1,8 @@
 import { foodCells } from '../config/foodArt';
-import { MENU, requirements, STAFF, STAFF_ROLES, type Staffer } from '../core/business';
+import { dailySupply, MENU, requirements, STAFF, STAFF_ROLES, type Staffer } from '../core/business';
 import type { GameState } from '../core/state';
 import { countOf, ingredientName, INGREDIENTS } from '../core/inventory';
-import { staffPortrait } from './businessCatalogArt';
+import { employeeArt } from './businessCatalogArt';
 import './businessCatalog.css';
 
 const coin = '<i class="catalog-coin" aria-hidden="true"></i>';
@@ -48,14 +48,16 @@ export function renderMenuPage(selected: string): string {
   </section>`;
 }
 
-function staffCard(person: Staffer, state: GameState, recruit: boolean): string {
-  const blocked = state.business.phase === 'closed' ? '今日已打烊' : state.gold < person.fee ? '金币不足' : '';
+function staffCard(person: Staffer, state: GameState, recruit: boolean, locked: boolean): string {
+  const blocked = locked ? '待解锁' : state.business.phase === 'closed' ? '今日已打烊' : state.gold < person.fee ? '金币不足' : '';
+  const supply = dailySupply(person.id, state.season);
   const duty = state.business.phase === 'open' ? '在岗' : '待班';
   return `<li class="staff-card" data-person="${person.id}">
-    <span class="staff-portrait" data-role="${person.roleId}" aria-hidden="true">${staffPortrait}</span>
+    <span class="staff-portrait" data-role="${person.roleId}" aria-hidden="true">${employeeArt(person.id)}</span>
     <div class="staff-card-copy">
       <strong>${person.name}</strong><span class="staff-skill">${person.skill}</span>
       <small>${person.effect}</small>
+      ${supply ? `<small class="daily-stock">次日起每日 · ${ingredientName(supply)} ×1</small>` : ''}
     </div>
     <div class="staff-card-action">
       ${recruit ? `<span class="catalog-price">${coin}${person.fee} 金币</span>
@@ -78,7 +80,8 @@ export function renderStaffPage(state: GameState, recruit: boolean): string {
     const hint = locked ? role.hint : alreadyHired ? '本岗位暂无其他候选人。' : '暂时没有候选人。';
     return `<section class="staff-group" data-role-group="${role.id}" data-locked="${locked}">
       <h4>${role.label} <small>${role.area}</small>${locked ? `<span>${lock} 未解锁</span>` : ''}</h4>
-      ${!locked && people.length ? `<ul>${people.map((person) => staffCard(person, state, recruit)).join('')}</ul>`
+      ${locked ? `<p class="staff-hint">${hint}</p>` : ''}
+      ${people.length ? `<ul>${people.map((person) => staffCard(person, state, recruit, locked)).join('')}</ul>`
         : `<p class="staff-hint">${hint}</p>`}
     </section>`;
   }).join('');

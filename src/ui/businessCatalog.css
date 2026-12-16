@@ -163,3 +163,13 @@
   .menu-card, .staff-card { gap: 5px; padding: 4px; }
   .staff-portrait { flex-basis: 27px; }
 }
+
+.staff-group { container-type:inline-size; }
+@container (min-width: 545px) {
+  .staff-group ul { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+.staff-group .staff-portrait svg { width:100%; height:100%; }
+.staff-group .staff-portrait { overflow:hidden; }
+.staff-card-copy .daily-stock { color:#4b612a; font-weight:bold; }
+.staff-group[data-locked="true"] .staff-card { background:#f3e5cb; }
+.staff-group[data-locked="true"] .staff-portrait { filter:saturate(.6); }

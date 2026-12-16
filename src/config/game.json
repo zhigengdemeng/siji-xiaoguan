@@ -7,6 +7,9 @@
   "startInventory": [
     { "id": "carrot", "qty": 2, "fresh": 100 },
     { "id": "potato", "qty": 2, "fresh": 100 },
+    { "id": "apple", "qty": 2, "fresh": 100 },
+    { "id": "flour", "qty": 2, "fresh": 100 },
+    { "id": "mushroom", "qty": 1, "fresh": 100 },
     { "id": "egg", "qty": 2, "fresh": 100 }
   ]
 }
