@@ -108,8 +108,11 @@ export function createMeal(scene: Phaser.Scene, motion: PlayerMotion, sx: (n: nu
     }
     stack.push(...job.dishes.splice(0));
     const phase = (elapsed-380)/1100;
-    const cx = Math.round(x + Math.sin(phase*4*Math.PI)*('solo' in job.table ? 8 : 14));
-    const cy = Math.round(y + 8 + Math.cos(phase*2*Math.PI)*5);
+    // Work on the near edge, keeping the brush clear of the centrepiece.
+    const small = !('chairs' in job.table) || 'solo' in job.table;
+    const reach = Phaser.Math.Clamp(cleaner.y - 13 - y, small ? -12 : -29, small ? 12 : 24);
+    const cx = Math.round(x + Math.sin(phase*4*Math.PI)*(small ? 8 : 14));
+    const cy = Math.round(y + reach + Math.cos(phase*2*Math.PI)*4);
     cloth.clear().setVisible(true).setDepth(Math.max(cleaner.y,y)+12);
     if (phase < .82) {
       cloth.fillStyle(0x583222).fillRect(cx-8,cy-3,16,8);
