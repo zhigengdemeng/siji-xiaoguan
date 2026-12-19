@@ -25,6 +25,8 @@ import { openBusiness } from './ui/business';
 import { openSettings, playReminderSound } from './ui/settings';
 import { isLocked, setLocked } from './core/runtime';
 import { getPreferences, savePreferences } from './core/preferences';
+import { makeBackgroundMusic } from './ui/backgroundMusic';
+import type { PlayArea } from './bridge';
 
 function must<T extends HTMLElement>(selector: string): T {
   const element = document.querySelector<T>(selector);
@@ -45,6 +47,24 @@ const toastRoot = must<HTMLDivElement>('#toast-root');
 
 let phaserGame: Phaser.Game | null = null;
 let hud: HudApi | null = null;
+const music=makeBackgroundMusic();
+let musicArea:PlayArea='restaurant';
+window.addEventListener('pointerdown',music.gesture);
+window.addEventListener('keydown',music.gesture);
+on('scene-map',({area})=>{
+  musicArea=area;
+  const s=getState();music.sync(area,s.business.phase,s.minutes,s.day);
+});
+let musicEnabled=false;
+on('hud',()=>{
+  if(phaserGame && musicEnabled!==getPreferences().music) {
+    musicEnabled=getPreferences().music;
+    const s=getState();
+    if(musicEnabled) music.begin(musicArea,s.business.phase,s.minutes,s.day);
+    else music.stop();
+  }
+  if(phaserGame){const s=getState();music.sync(musicArea,s.business.phase,s.minutes,s.day);}
+});
 
 const toast: ToastApi = mountToast(toastRoot);
 on('toast', ({ text, tone }) => toast.show(text, tone));
@@ -116,6 +136,7 @@ function showResidentGuide(): void {
 }
 
 function stopGame(): void {
+  music.stop();
   setLocked(false);
   hud?.dispose();
   hud = null;
@@ -170,6 +191,9 @@ function showTitle(): void {
 function startGame(state: GameState): void {
   screenRoot.innerHTML = '';
   setState(state);
+  musicArea='restaurant';
+  musicEnabled=getPreferences().music;
+  if(musicEnabled) music.begin(musicArea,state.business.phase,state.minutes,state.day);
   hud = mountHud(uiRoot, { residents: showResidentGuide, inventory: showInventory, business: () => showBusiness(), settings: showSettings });
 
   phaserGame = new Phaser.Game({

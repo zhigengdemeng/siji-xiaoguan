@@ -1,3 +1,4 @@
+import { sideStride } from './sideStride';
 import Phaser from 'phaser';
 
 export type MotionArt = { id: string; url: string; frameSize: number; scale: number };
@@ -5,9 +6,9 @@ export type Facing = 'down' | 'left' | 'right' | 'up';
 export type Gait = 'idle' | 'walk' | 'run';
 
 const rows: Record<Facing, number> = { down: 0, left: 1, right: 2, up: 3 };
-const tracks: Record<Exclude<Gait, 'idle'>, { columns: number[]; frameMs: number }> = {
-  walk: { columns: [1, 0, 2, 0], frameMs: 145 },
-  run: { columns: [3, 1, 4, 2], frameMs: 108 },
+const tracks: Record<Exclude<Gait, 'idle'>, { columns: number[]; stride: number }> = {
+  walk: { columns: [1, 0, 2, 0], stride: 84 },
+  run: { columns: [3, 0, 4, 0], stride: 98 },
 };
 
 export type Gesture = 'reach' | 'cook' | 'serve';
@@ -28,15 +29,20 @@ export function preloadMotionArt(scene: Phaser.Scene, art: MotionArt): void {
 /** 角色仅依赖朝向、步态和脚底位置；玩家和 NPC 都能使用。 */
 export class ActorMotion {
   private readonly image: Phaser.GameObjects.Image;
+  holdingRod = false;
   facing: Facing = 'down';
   private gait: Gait = 'idle';
-  private elapsed = 0;
+  private phase = 0;
+  private lastFeetY: number;
   private idleElapsed = 0;
   private gesture: { kind: Gesture; elapsed: number } | null = null;
   private frame = 0;
+  private readonly sideKey: string;
 
   constructor(scene: Phaser.Scene, private readonly art: MotionArt, x: number, feetY: number, name: string) {
+    this.lastFeetY = feetY;
     const key = textureKey(art);
+    this.sideKey = sideStride(scene,key,art.id==='female');
     scene.textures.get(key).setFilter(Phaser.Textures.FilterMode.NEAREST);
     this.image = scene.add.image(x, feetY, key, 0).setOrigin(0.5, 63 / 64)
       .setScale(art.scale).setDepth(feetY).setName(name);
@@ -64,7 +70,15 @@ export class ActorMotion {
   }
 
   update(x: number, feetY: number, gait: Gait, delta: number, breathe = true): void {
+    const distance = Math.hypot(x-this.image.x, feetY-this.lastFeetY);
+    this.lastFeetY = feetY;
     this.image.setPosition(x, feetY).setDepth(feetY);
+    if(this.holdingRod && gait==='idle'){
+      this.gesture=null;
+      this.gait='idle';
+      this.show(5);
+      return;
+    }
     if (this.gesture && gait === 'idle') {
       let remaining = this.gesture.elapsed += delta;
       for (const pose of gestures[this.gesture.kind]) {
@@ -88,25 +102,31 @@ export class ActorMotion {
     }
 
     this.image.setScale(this.art.scale);
-    const { columns, frameMs } = tracks[gait];
-    if (this.gait === gait) {
-      this.elapsed += delta;
-    } else if (this.gait !== 'idle') {
-      // 走跑切换时延续当前步子，再用新节奏迈下一步。
-      this.elapsed *= frameMs / tracks[this.gait].frameMs;
-    } else {
-      this.elapsed = 0;
-    }
+    const { columns, stride } = tracks[gait];
+    // 按碰撞修正后的路程推进，走跑切换保留左右脚的相位。
+    this.phase = this.gait === 'idle' ? 0 : (this.phase + distance / stride) % 1;
     this.gait = gait;
-    const cycleMs = columns.length * frameMs;
-    this.elapsed %= cycleMs;
-    this.show(columns[Math.floor(this.elapsed / frameMs)]);
+    if (this.facing === 'left' || this.facing === 'right') {
+      const frame = (gait === 'run' ? 8 : 0) + Math.floor(this.phase * 8);
+      this.image.setFlipX(this.facing === 'left');
+      if(this.frame >= 0)this.image.setTexture(this.sideKey, String(frame));
+      else this.image.setFrame(String(frame));
+      this.frame = -1;
+      return;
+    }
+    const halfStep = (this.phase * 2) % 1;
+    // 冲刺时跨步占主要时间，收脚只作短暂过渡，落脚时回到原高度。
+    const passing = halfStep >= (gait === 'run' ? .68 : .5);
+    const index = (this.phase < .5 ? 0 : 2) + Number(passing);
+    if (gait === 'run') this.image.y -= Math.round(2 * Math.sin(Math.PI * halfStep));
+    this.show(columns[index]);
   }
 
   private show(column: number): void {
     const frame = rows[this.facing] * 6 + column;
     if (this.frame === frame) return;
+    if(this.frame < 0)this.image.setFlipX(false).setTexture(textureKey(this.art),frame);
+    else this.image.setFrame(frame);
     this.frame = frame;
-    this.image.setFrame(frame);
   }
 }

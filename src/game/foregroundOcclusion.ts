@@ -17,11 +17,12 @@ export class ForegroundOcclusion {
     const { x } = player.target;
     const feet = player.feetY;
     const top = player.headY;
-    const blend = 1 - Math.exp(-delta / 75);
+
     for (const { art, bounds, fadedAlpha } of this.layers) {
       const covered = feet <= art.depth && feet > bounds.top && top < bounds.bottom
         && x + player.visualHalfWidth > bounds.left && x - player.visualHalfWidth < bounds.right;
       const target = covered ? fadedAlpha : 1;
+      const blend = 1 - Math.exp(-delta / (covered ? 35 : 90));
       const alpha = art.alpha + (target - art.alpha) * blend;
       art.setAlpha(Math.abs(target - alpha) < 0.002 ? target : alpha);
     }

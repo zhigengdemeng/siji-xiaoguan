@@ -3,3 +3,5 @@ dist/
 .tmp/
 *.zip
 .DS_Store
+# Local-only soundtrack from the town prototype
+/assets/music/*.mp3

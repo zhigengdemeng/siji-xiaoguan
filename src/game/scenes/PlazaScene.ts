@@ -1,299 +1,232 @@
+import {deckLift} from '../../town/bridgeDeck';
+import { mountRiverFishing } from '../riverFishing';
 import Phaser from 'phaser';
-import { isPlazaPath, PLAZA_TREES } from '../../config/plazaLayout';
-import theme from '../../config/theme.json';
 import miyaArt from '../../data/characters/miya.json';
-import { distanceToRect } from '../nearby';
+import story from '../../data/story.json';
 import { addCharacterArt, LayeredIdle, preloadCharacterArt } from '../characterSprite';
-import { preloadMotionArt } from '../actorMotion';
-import { PlayerMotion } from '../playerMotion';
-import { ForegroundOcclusion } from '../foregroundOcclusion';
+import { TOWN_MERCHANT, TOWN_SUPPLIES } from '../../town/qimuTownServices';
+import theme from '../../config/theme.json';
 import { protagonistArt } from '../../config/protagonists';
 import { emit } from '../../bridge';
-import { getState } from '../../core/state';
+import { getState, persist } from '../../core/state';
 import { advance } from '../../core/time';
 import { closeShift } from '../../core/business';
 import { isLocked } from '../../core/runtime';
 import { findIngredient } from '../../core/inventory';
-import story from '../../data/story.json';
+import { SPAWN, DOOR, FOOT, inEntryReach } from '../../town/catalogGeometry';
+import { ORIGIN, MAP_SCALE, resolve, canStand } from '../../town/catalogTownRoutes';
+import { WORLD_W as W, WORLD_H as H, NATIVE_LANDMARKS } from '../../town/nativeTownArt';
+import { makeNativeTownCollision } from '../../town/nativeTownCollision';
+import { mountNativeTown, preloadNativeTown } from '../nativeTownLayers';
+import { preloadMotionArt } from '../actorMotion';
+import { PlayerMotion } from '../playerMotion';
+import { bindQimuHeroIdle, preloadQimuHeroIdle } from '../qimuHeroIdle';
+import { mountQimuPlantBreeze, preloadQimuPlantBreeze } from '../qimuPlantBreeze';
+import { configureOutdoorAmbient } from '../qimuAmbientPolicy';
+import { mountQimuWaterMotion } from '../qimuWaterMotion';
+import { BEACON_VIEW, atBeaconView } from '../../town/qimuBeacon';
+import { mountQimuWildlife, preloadQimuWildlife } from '../qimuWildlife';
+import { mountQimuTownResidents, preloadQimuTownResidents } from '../qimuTownResidents';
 
-const T = theme.world.tile;
-const COLS = theme.world.cols;
-const ROWS = theme.world.rows;
-const OX = (theme.viewport.width - COLS * T) / 2;
-const OY = (theme.viewport.height - ROWS * T) / 2;
+const [door]=NATIVE_LANDMARKS;
+const ox=ORIGIN.x*MAP_SCALE,oy=ORIGIN.y*MAP_SCALE;
 
-type Station = {
-  id: string;
-  label: string;
-  hint: string;
-  x: number;
-  y: number;
-  rect: Phaser.GameObjects.Rectangle;
-};
-
-function color(hex: string): number {
-  return Phaser.Display.Color.HexStringToColor(hex).color;
-}
-
-function cx(col: number): number {
-  return OX + col * T + T / 2;
-}
-function cy(row: number): number {
-  return OY + row * T + T / 2;
-}
-
-/** 栖木镇广场：只有杂货铺和回店的门，先够用就行。 */
+/** 图册原像素试玩区。静态布景只引用原图；可动人物、脚部碰撞与门点独立。 */
 export class PlazaScene extends Phaser.Scene {
+  private fishing!:ReturnType<typeof mountRiverFishing>;
+  private miyaIdle!:LayeredIdle;
+  private service:'shop'|'miya'|null=null;
+  private waterMotion!:ReturnType<typeof mountQimuWaterMotion>;
+  private plantBreeze!:ReturnType<typeof mountQimuPlantBreeze>;
+  private playerIdleMotion!:ReturnType<typeof bindQimuHeroIdle>;
+  private wildlife!:ReturnType<typeof mountQimuWildlife>;
+  private residents!:ReturnType<typeof mountQimuTownResidents>;
+  private worldObstacles!:ReturnType<typeof makeNativeTownCollision>;
+  private bridgeRails!:ReturnType<typeof mountNativeTown>;
   private player!: Phaser.GameObjects.Rectangle;
   private motion!: PlayerMotion;
+  private shadow!: Phaser.GameObjects.Ellipse;
   private prompt!: Phaser.GameObjects.Text;
-  private stations: Station[] = [];
-  private nearest: Station | null = null;
-  private mapAt = 0;
+  private atDoor = false;
+  private atLookout = false;
+  private lookoutActive = false;
+  private shownPrompt:string|null=null;
+  private lastMapX = NaN;
+  private lastMapY = NaN;
   private hudTimer = 0;
   private leaving = false;
-  private foreground!: ForegroundOcclusion;
-  private treeTrunks!: Phaser.Physics.Arcade.StaticGroup;
-  private miyaIdle!: LayeredIdle;
 
-  constructor() {
-    super('Plaza');
-  }
+  constructor() { super('Plaza'); }
 
   preload(): void {
-    preloadCharacterArt(this, miyaArt);
-    preloadMotionArt(this, protagonistArt(getState().profile.gender));
+    preloadNativeTown(this);
+    preloadCharacterArt(this,miyaArt);
+    preloadQimuWildlife(this);
+    preloadQimuTownResidents(this);
+    preloadQimuPlantBreeze(this);
+    preloadMotionArt(this,protagonistArt(getState().profile.gender));
+    if(getState().profile.gender!=='male')preloadQimuHeroIdle(this);
   }
 
   create(): void {
-    this.nearest = null;
-    this.leaving = false;
-    this.cameras.main.setBackgroundColor(color(theme.colors.ink));
-    this.foreground = new ForegroundOcclusion();
-    this.treeTrunks = this.physics.add.staticGroup();
-    this.drawGround();
-    this.createStations();
-    this.createMiya();
-    this.createPlayer();
-    this.bindKeys();
-
-    this.prompt = this.add
-      .text(0, 0, '', {
-        fontFamily: 'system-ui, "Microsoft YaHei", sans-serif',
-        fontSize: `${theme.prompt.fontSize}px`,
-        color: '#fff4e0',
-        backgroundColor: '#3a2a1ee6',
-        padding: { x: 8, y: 4 },
-      })
-      .setOrigin(0.5, 1)
-      .setDepth(9999)
-      .setVisible(false);
-
-    emit('prompt', { text: null });
-    emit('scene-map', { area: 'plaza', landmarks: this.stations });
-    emit('hud', { reason: 'scene-ready' });
+    this.atDoor = this.atLookout = this.lookoutActive = this.leaving = false;
+    this.shownPrompt=null;
+    this.service=null;
+    this.hudTimer = 0;
+    this.lastMapX = this.lastMapY = NaN;
+    const world = this.physics.world;
+    world.setBounds(0,0,W,H);
+    const camera=this.cameras.main;
+    camera.setBounds(0,0,W,H).setZoom(1).setBackgroundColor(theme.colors.grassA);
+    this.bridgeRails=mountNativeTown(this);
+    this.waterMotion=mountQimuWaterMotion(this);
+    this.plantBreeze=mountQimuPlantBreeze(this);
+    this.wildlife=mountQimuWildlife(this);
+    this.residents=mountQimuTownResidents(this);
+    this.worldObstacles=makeNativeTownCollision();
+    if(!canStand(ox+SPAWN.x,oy+SPAWN.y)||!this.worldObstacles.canStandWorld(ox+SPAWN.x,oy+SPAWN.y))throw Error('小馆站点不在可走地表');
+    this.motion=new PlayerMotion(this,ox+SPAWN.x,oy+SPAWN.y-FOOT.offset,theme.player.size,FOOT.width,FOOT.height,
+      protagonistArt(getState().profile.gender));
+    this.motion.groundLift=deckLift;
+    this.player=this.motion.target;
+    this.fishing=mountRiverFishing(this,this.motion);
+    // Mia retains her original art and ordinary solid standing feet, outside all doors and paths.
+    this.miyaIdle=new LayeredIdle(addCharacterArt(this,miyaArt,TOWN_MERCHANT.x,TOWN_MERCHANT.y));
+    this.playerIdleMotion=bindQimuHeroIdle(this,()=>isLocked()||this.leaving||this.lookoutActive||this.fishing.active||this.motion.hasMoveIntent);
+    this.bridgeRails.bindTreeCover(this.playerIdleMotion?.image);
+    configureOutdoorAmbient(this,{water:this.waterMotion,plants:this.plantBreeze,idle:{setEnabled:on=>{
+      this.playerIdleMotion?.setEnabled(on);this.residents.setEnabled(on);
+    }}});
+    this.shadow=this.add.ellipse(ox+SPAWN.x,oy+SPAWN.y,22,5,0x243223,.20).setName('catalog-player-shadow');
+    camera.startFollow(this.player,false).fadeIn(150,20,14,10);
+    this.prompt=this.add.text(0,0,'按 E 回四季小馆',{
+      fontFamily:'system-ui, "Microsoft YaHei", sans-serif',fontSize:theme.prompt.fontSize+'px',
+      color:'#fff4e0',backgroundColor:'#3a2a1ee6',padding:{x:8,y:4},
+    }).setResolution(2).setOrigin(.5,0).setDepth(99999).setVisible(false).setName('catalog-door-prompt');
+    const keyboard=this.input.keyboard;
+    world.on(Phaser.Physics.Arcade.Events.WORLD_STEP,this.constrainFeet,this);
+    this.events.on(Phaser.Scenes.Events.POST_UPDATE,this.syncPosition,this);
+    keyboard?.on('keydown-E',this.interact,this);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN,()=> {
+      world.off(Phaser.Physics.Arcade.Events.WORLD_STEP,this.constrainFeet,this);
+      this.events.off(Phaser.Scenes.Events.POST_UPDATE,this.syncPosition,this);
+      keyboard?.off('keydown-E',this.interact,this);
+    });
+    emit('prompt',{text:null});
+    emit('scene-map',{
+      area:'plaza',
+      landmarks:NATIVE_LANDMARKS.map(({id,name,x,y})=>({id,label:name,rect:{x,y,width:24,height:18}})),
+      bounds:{x:W/2,y:H/2,width:W,height:H},
+    });
+    this.syncPosition();
+    emit('hud',{reason:'scene-ready'});
   }
 
-  private drawGround(): void {
-    for (let row = 0; row < ROWS; row += 1) {
-      for (let col = 0; col < COLS; col += 1) {
-        const path = isPlazaPath(col, row);
-        const base = path
-          ? (row + col) % 2 === 0
-            ? theme.colors.pathA
-            : theme.colors.pathB
-          : (row + col) % 2 === 0
-            ? theme.colors.grassA
-            : theme.colors.grassB;
-        this.add
-          .rectangle(OX + col * T, OY + row * T, T, T, color(base))
-          .setOrigin(0, 0)
-          .setStrokeStyle(1, 0x000000, 0.04);
-      }
+  private constrainFeet(): void {
+    const body=this.player.body as Phaser.Physics.Arcade.Body;
+    const dx=body.position.x-body.prev.x,dy=body.position.y-body.prev.y;
+    if(!dx&&!dy)return;
+    const next=resolve(body.prev.x+body.halfWidth,body.prev.y+body.height,dx,dy,this.worldObstacles);
+    body.position.set(next.x-body.halfWidth,next.y-body.height);
+    body.updateCenter();
+  }
+
+  private syncPosition(): void {
+    const x=this.player.x,y=this.motion.feetY;
+    if(x!==this.lastMapX||y!==this.lastMapY){
+      this.lastMapX=x;this.lastMapY=y;
+      this.shadow.setPosition(Math.round(x),Math.round(this.motion.drawnFeetY-1)).setDepth(y-.5);
+      emit('position',{area:'plaza',x:x/W,y:y/H});
     }
-    // 树冠负责遮挡，只有树根占地。
-    for (const [col, row] of PLAZA_TREES) {
-      const x = cx(col);
-      const y = cy(row);
-      const radius = T * 0.42;
-      const rootY = y + T * 0.48;
-      const tree = this.add.container(x, y, [
-        this.add.rectangle(0, T * 0.34, 6, T * 0.28, color(theme.colors.wood)),
-        this.add.circle(0, 0, radius, color(theme.colors.leaf)),
-      ]);
-      this.foreground.add(tree, rootY, {
-        left: x - radius, top: y - radius, right: x + radius, bottom: rootY,
-      });
-      this.treeTrunks.add(this.add.rectangle(x, rootY - 5, 8, 10).setVisible(false));
+    if(this.lookoutActive&&!atBeaconView(x,y,BEACON_VIEW.exitRadius))this.setLookout(false);
+    const enabled=!isLocked()&&!this.leaving&&this.worldObstacles.canStandWorld(x,y);
+    const near=enabled&&inEntryReach(x-ox,y-oy), lookout=enabled&&atBeaconView(x,y);
+    const nearShop=enabled&&Math.abs(x-TOWN_SUPPLIES.x)<23&&y>=TOWN_SUPPLIES.y-3&&y<=TOWN_SUPPLIES.y+26;
+    const nearMiya=enabled&&Math.hypot(x-TOWN_MERCHANT.x,y-TOWN_MERCHANT.y)<=31;
+    this.service=nearShop?'shop':nearMiya?'miya':null;
+    const caption=near?'按 E 回四季小馆':this.lookoutActive?'按 E 结束眺望':lookout?'按 E 眺望灯塔':
+      this.service==='shop'?'按 E 打开货架':this.service==='miya'?'按 E 和米娅说话':this.fishing.prompt();
+    this.atDoor=near;
+    this.atLookout=lookout;
+    if(caption!==this.shownPrompt){
+      this.shownPrompt=caption;
+      if(caption)this.prompt.setText(caption);
+      emit('prompt',{text:near?door.name:lookout||this.lookoutActive?BEACON_VIEW.name:
+        this.service==='shop'?TOWN_SUPPLIES.name:this.service==='miya'?TOWN_MERCHANT.name:null});
     }
-    this.add
-      .text(OX + 12, OY + 56, '栖木镇 · 广场', {
-        fontFamily: 'system-ui, "Microsoft YaHei", sans-serif',
-        fontSize: '12px',
-        color: '#4a3524',
-      })
-      .setDepth(3);
+    this.prompt.setVisible(caption!==null&&!isLocked()).setPosition(Math.round(x),Math.round(y+9));
   }
 
-  private createStations(): void {
-    this.stations = [
-      this.addStation('shop', '米娅的杂货铺', '按 E 打开货架', 5, 2, theme.colors.counter, 3, 1),
-      this.addStation('door', '回小馆', '按 E 回店里', 18, 11, theme.colors.door, 2, 1),
-    ];
-  }
-
-  private addStation(
-    id: string,
-    label: string,
-    hint: string,
-    col: number,
-    row: number,
-    fill: string,
-    wCells: number,
-    hCells: number,
-  ): Station {
-    const width = wCells * T - 6;
-    const height = hCells * T - 6;
-    const x = cx(col + (wCells - 1) / 2);
-    const y = cy(row + (hCells - 1) / 2);
-    const rect = this.add
-      .rectangle(x, y, width, height, color(fill))
-      .setStrokeStyle(2, 0x000000, 0.25)
-      .setDepth(y);
-    this.physics.add.existing(rect, true);
-    this.add
-      .text(x, y - height / 2 - 10, label, {
-        fontFamily: 'system-ui, "Microsoft YaHei", sans-serif',
-        fontSize: '12px',
-        color: '#4a3524',
-      })
-      .setOrigin(0.5)
-      .setDepth(3);
-    return { id, label, hint, x, y, rect };
-  }
-
-  private createMiya(): void {
-    const x = cx(3);
-    const feetY = cy(3) + 22;
-    this.miyaIdle = new LayeredIdle(addCharacterArt(this, miyaArt, x, feetY));
-    const rect = this.add.rectangle(x, feetY - 13, 23, 26, 0, 0);
-    this.physics.add.existing(rect, true);
-    this.stations.push({ id: 'miya', label: '米娅', hint: '按 E 和米娅说话', x, y: feetY, rect });
-    this.add
-      .text(x, feetY + 8, '米娅', {
-        fontFamily: 'system-ui, "Microsoft YaHei", sans-serif',
-        fontSize: '11px',
-        color: '#4a3524',
-      })
-      .setOrigin(0.5)
-      .setDepth(3);
-  }
-
-  private createPlayer(): void {
-    const size = theme.player.size;
-    this.motion = new PlayerMotion(this, cx(17), cy(9), size, size, size * 0.7, protagonistArt(getState().profile.gender));
-    this.player = this.motion.target;
-    this.physics.add.collider(this.player, this.treeTrunks);
-    for (const station of this.stations) {
-      this.physics.add.collider(this.player, station.rect);
+  private setLookout(active:boolean):void {
+    const camera=this.cameras.main;
+    this.lookoutActive=active;
+    if(active){
+      camera.stopFollow().setZoom(BEACON_VIEW.zoom).centerOn(BEACON_VIEW.centerX,BEACON_VIEW.centerY);
+      this.prompt.setScale(1/BEACON_VIEW.zoom);
+      emit('toast',{text:'眺望灯塔 · 按 E 或走离岸边返回',tone:'info'});
+    } else {
+      camera.setZoom(1).startFollow(this.player,false);
+      this.prompt.setScale(1);
     }
   }
 
-  private bindKeys(): void {
-    this.input.keyboard?.on('keydown-E', (event: KeyboardEvent) => { if (!event.repeat) this.interact(); });
-  }
-
-  private interact(): void {
-    if (isLocked() || this.leaving) return;
-    const station = this.nearest;
-    if (!station) return;
-    this.motion.interact(station.x, station.y);
-
-    const state = getState();
-
-    if (station.id === 'door') {
-      this.leaving = true;
-      this.cameras.main.fadeOut(180, 20, 14, 10);
-      this.cameras.main.once('camerafadeoutcomplete', () => this.scene.start('Restaurant'));
+  private interact(event: KeyboardEvent): void {
+    if(event.repeat||event.ctrlKey||event.altKey||event.metaKey||event.isComposing
+      ||isLocked()||this.leaving)return;
+    if(this.lookoutActive||this.atLookout){
+      this.setLookout(!this.lookoutActive);
+      this.syncPosition();
       return;
     }
-
-    if (station.id === 'miya') {
-      emit('dialogue', {
-        lines: state.flags.met_miya ? story.miya_again : story.miya_first,
-        anchors: {
-          miya: { x: station.x, y: station.y - 67 },
-          player: { x: this.player.x, y: this.motion.promptY },
-        },
-      });
-      state.flags.met_miya = true;
+    if(this.service==='shop'){
+      this.motion.interact(TOWN_SUPPLIES.x,TOWN_SUPPLIES.y-20);
+      emit('shop',{id:'miya'});
       return;
     }
-
-    if (station.id === 'shop') {
-      emit('shop', { id: 'miya' });
-      this.tweens.add({ targets: station.rect, scaleX: 1.04, duration: 90, yoyo: true });
+    if(this.service==='miya'){
+      this.motion.interact(TOWN_MERCHANT.x,TOWN_MERCHANT.y);
+      const state=getState();
+      const c=this.cameras.main,v=c.worldView;
+      const at=(x:number,y:number)=>({x:c.x+(x-v.x)*c.zoom,y:c.y+(y-v.y)*c.zoom});
+      emit('dialogue',{lines:state.flags.met_miya?story.miya_again:story.miya_first,
+        anchors:{miya:at(TOWN_MERCHANT.x,TOWN_MERCHANT.y-67),player:at(this.player.x,this.motion.promptY)}});
+      state.flags.met_miya=true;
+      return;
     }
+    if(this.fishing.interact())return;
+    if(!this.atDoor)return;
+    this.motion.interact(ox+DOOR.x,oy+DOOR.y);
+    this.leaving=true;
+    persist();
+    this.cameras.main.fadeOut(180,20,14,10);
+    this.cameras.main.once('camerafadeoutcomplete',()=>this.scene.start('Restaurant'));
   }
 
-  update(time: number, delta: number): void {
+  update(_time:number,delta:number):void {
+    const locked=isLocked()||this.leaving;
+    this.motion.move(delta,locked);
+    this.bridgeRails.update(this.motion,delta);
+    this.waterMotion.update(delta);
     this.miyaIdle.update(delta);
-    if (time >= this.mapAt) {
-      this.mapAt = time + 100;
-      emit('position', { area: 'plaza', x: this.player.x / theme.viewport.width, y: this.player.y / theme.viewport.height });
+    if(locked)return;
+    this.fishing.update(delta);
+    this.plantBreeze.update(delta);
+    this.residents.update(delta);
+    const state=getState();
+    this.wildlife.update(delta,this.player.x,this.motion.feetY,state.season,state.minutes);
+    this.hudTimer+=delta;
+    if(this.hudTimer>=400){
+      this.hudTimer=0;
+      emit('hud',{reason:'time'});
     }
-    const locked = isLocked() || this.leaving;
-    this.motion.move(delta, locked);
-    this.foreground.update(this.motion, delta);
-    if (locked) {
-      this.prompt.setVisible(false);
-      return;
-    }
-    this.updatePrompt();
-
-    const state = getState();
-    this.hudTimer += delta;
-    if (this.hudTimer >= 400) {
-      this.hudTimer = 0;
-      emit('hud', { reason: 'time' });
-    }
-    if (state.business.phase !== 'closed' && advance(state, delta)) {
+    if(state.business.phase!=='closed'&&advance(state,delta)){
+      this.leaving=true;
       closeShift();
-      emit('toast', { text: '天黑了，回小馆结算。', tone: 'info' });
+      emit('toast',{text:'天黑了，回小馆结算。',tone:'info'});
       this.scene.start('Restaurant');
     }
   }
-
-  private updatePrompt(): void {
-    if (isLocked()) {
-      this.prompt.setVisible(false);
-      return;
-    }
-    let best: Station | null = null;
-    let bestDist = theme.prompt.radius;
-    for (const station of this.stations) {
-      const dist = distanceToRect(this.player.x, this.player.y, station.rect);
-      if (dist < bestDist) {
-        bestDist = dist;
-        best = station;
-      }
-    }
-
-    if (best !== this.nearest) {
-      this.nearest = best;
-      if (best) {
-        this.prompt.setText(best.hint).setVisible(true);
-        emit('prompt', { text: best.label });
-      } else {
-        this.prompt.setVisible(false);
-        emit('prompt', { text: null });
-      }
-    }
-    if (best) this.prompt.setVisible(true).setPosition(this.player.x, this.motion.promptY);
-  }
 }
 
-/** 给杂货铺面板用的展示字段，避免 UI 里再算一遍 */
-export const SHOP_ITEMS = ['carrot', 'potato', 'apple', 'flour', 'egg', 'milk']
-  .map((id) => findIngredient(id))
-  .filter(Boolean);
+// Fourth-edition purchase UI still imports the static listing; this outdoor area does not open it.
+export const SHOP_ITEMS=['carrot','potato','apple','flour','egg','milk'].map(id=>findIngredient(id)).filter(Boolean);

@@ -1,0 +1,40 @@
+/* Restore the repository's indoor wood-and-paper HUD; the round compass is outdoor only. */
+.game-hud[data-area="restaurant"] .town-map,.game-hud[data-area="plaza"] .room-map,.map-card[hidden]{display:none}
+.game-hud[data-area="plaza"] .keeper-card{
+  left:auto;right:8px;padding:3px 7px 5px;
+  background:linear-gradient(105deg,#2b201ae0,#2b201ac4);border:1px solid #f9d89b5c;border-radius:7px;
+}
+.game-hud[data-area="plaza"] .map-card{
+  --compass-size:clamp(78px,13vw,128px);top:10px;left:10px;right:auto;
+  width:var(--compass-size);height:var(--compass-size);padding:4px;
+  border:2px solid #543621;border-radius:50%;
+  background:linear-gradient(145deg,#ffeab2 15%,#cb8643 60%,#f8c56e);
+  box-shadow:0 2px 0 #372317,inset 0 0 0 1px #fff1be,0 2px 8px #24170988;
+}
+.game-hud[data-area="plaza"] .map-card:hover,.game-hud[data-area="plaza"] .map-card:focus-visible{filter:brightness(1.08)}
+.game-hud[data-area="plaza"] .map-card::before{
+  content:'';position:absolute;z-index:1;top:2px;left:50%;transform:translateX(-50%);
+  border:5px solid transparent;border-top:9px solid #b7432b;filter:drop-shadow(0 1px 0 #fff5c7)
+}
+.game-hud[data-area="plaza"] .map-head{
+  display:block;position:absolute;left:50%;bottom:-5px;transform:translateX(-50%);line-height:1.4;
+  padding:0 7px 1px;background:#ffe9b5;border:1px solid #563921;border-radius:4px;
+  color:#492f1e;box-shadow:0 1px #412b1b,inset 0 0 0 1px #f8ca7e;letter-spacing:.06em
+}
+.game-hud[data-area="plaza"] .map-head small{display:none}
+.town-map{height:100%;overflow:hidden;border:2px solid #68432b;border-radius:50%;background:#254c48}
+.town-native-layer,.mini-map pattern image{image-rendering:pixelated}
+.map-place text{font:700 10px/1 "Microsoft YaHei",sans-serif;paint-order:stroke fill;stroke:#392b21;stroke-linejoin:round;stroke-width:2.5px;fill:#fff6d4}
+.map-place[data-landmark="restaurant"] text{fill:#ffe692}
+.work-mask:has(.map-panel--plaza){grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr)}
+.work-panel.map-panel--plaza{width:min(96%,720px);height:auto}
+.map-panel--plaza .work-body{width:100%;flex:0 1 auto}
+@media(max-width:600px){
+  .game-hud[data-area="plaza"] .keeper-card{right:4px;padding:1px 2px}
+  .game-hud[data-area="plaza"] .map-card{--compass-size:clamp(66px,18vw,90px);top:6px;left:6px;padding:2px}
+  .game-hud[data-area="plaza"] .map-card::before{top:1px;border-width:4px;border-top-width:6px}
+  .town-map{border-width:1px}
+  .game-hud[data-area="plaza"] .map-head{padding:0 5px}
+  .work-panel.map-panel--plaza{padding:5px}
+  .work-panel.map-panel--plaza header{padding-bottom:3px}
+}

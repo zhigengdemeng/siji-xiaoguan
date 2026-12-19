@@ -8,6 +8,7 @@ export const defaultPreferences = {
   cookingDone: true,
   served: false,
   reminderSound: false,
+  music: true,
   dialoguePortrait: true,
   dialoguePage: true,
   sprint: true,

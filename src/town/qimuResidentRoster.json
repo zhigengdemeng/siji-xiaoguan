@@ -1,0 +1,518 @@
+{
+  "characters": [
+    {
+      "id": "leah",
+      "name": "莉亚",
+      "frameWidth": 88,
+      "frameHeight": 88,
+      "footX": 44,
+      "footY": 79,
+      "clips": [
+        {
+          "id": "leah-leaf",
+          "name": "迎光看叶脉",
+          "file": "e79a44c2089a07f8.png",
+          "frames": 8,
+          "fps": 5,
+          "sha256": "e79a44c2089a07f80be99f257ecb96444e3e6804fa74640fac11312829456a96",
+          "standingBox": [
+            31,
+            24,
+            65,
+            79
+          ]
+        },
+        {
+          "id": "leah-shake",
+          "name": "抖落肩头的叶子",
+          "file": "03af5d204758236c.png",
+          "frames": 8,
+          "fps": 6,
+          "sha256": "03af5d204758236c92ffceb34ff7cf0e19af779da4a298821b00e1a2c233d9e4",
+          "standingBox": [
+            31,
+            24,
+            65,
+            79
+          ]
+        },
+        {
+          "id": "leah-butterfly",
+          "name": "弯腰迎蝶",
+          "file": "0ed9d84ac10d678d.png",
+          "frames": 8,
+          "fps": 5,
+          "sha256": "0ed9d84ac10d678d6ec4aba92b713a0cda31a889108dfb883ed9183227f6fcfd",
+          "standingBox": [
+            31,
+            24,
+            65,
+            79
+          ]
+        }
+      ],
+      "x": 1376,
+      "y": 3624,
+      "spot": "西南林屋旁",
+      "cameo": false
+    },
+    {
+      "id": "erin",
+      "name": "艾琳",
+      "frameWidth": 88,
+      "frameHeight": 88,
+      "footX": 44,
+      "footY": 79,
+      "clips": [
+        {
+          "id": "erin-aroma",
+          "name": "捧起来闻香",
+          "file": "da713734d078d7e6.png",
+          "frames": 8,
+          "fps": 5,
+          "sha256": "da713734d078d7e6977ade6e8ad5af940d4a720d99a65359702eb0f155ce317b",
+          "standingBox": [
+            31,
+            23,
+            64,
+            79
+          ]
+        },
+        {
+          "id": "erin-offer",
+          "name": "欠身请尝",
+          "file": "f93e497a2847a78b.png",
+          "frames": 8,
+          "fps": 5,
+          "sha256": "f93e497a2847a78b7e7629df6cc35888097b0739732fad866634765e7db819b4",
+          "standingBox": [
+            31,
+            23,
+            64,
+            79
+          ]
+        },
+        {
+          "id": "erin-wave",
+          "name": "单手托盘招呼",
+          "file": "e86b297adf459c02.png",
+          "frames": 8,
+          "fps": 6,
+          "sha256": "e86b297adf459c02e2875b69cea7ee37359c1f0d315f69972d6202bc28fa6d7d",
+          "standingBox": [
+            31,
+            23,
+            64,
+            79
+          ]
+        }
+      ],
+      "x": 2588,
+      "y": 2064,
+      "spot": "烘焙坊外",
+      "cameo": false
+    },
+    {
+      "id": "thomas",
+      "name": "托马斯",
+      "frameWidth": 88,
+      "frameHeight": 88,
+      "footX": 44,
+      "footY": 79,
+      "clips": [
+        {
+          "id": "thomas-think",
+          "name": "抱臂斟酌",
+          "file": "190b4d1169906142.png",
+          "frames": 8,
+          "fps": 5,
+          "sha256": "190b4d1169906142482a8e690168504110b44015bd034c3c231d369e02672a66",
+          "standingBox": [
+            27,
+            19,
+            60,
+            79
+          ]
+        },
+        {
+          "id": "thomas-shavings",
+          "name": "抖落刨花",
+          "file": "7bb9a0e4f9abd7fa.png",
+          "frames": 8,
+          "fps": 7,
+          "sha256": "7bb9a0e4f9abd7faa954ef81ebb561c27ce8fcf0a8f1c329b3464f483eba6c4f",
+          "standingBox": [
+            27,
+            19,
+            60,
+            79
+          ]
+        },
+        {
+          "id": "thomas-align",
+          "name": "伸臂比直",
+          "file": "d6d6122bb44eea07.png",
+          "frames": 8,
+          "fps": 5,
+          "sha256": "d6d6122bb44eea0795986d77f8ed1ca4f38606924f897aadb8250964bc8e11f6",
+          "standingBox": [
+            27,
+            19,
+            60,
+            79
+          ]
+        }
+      ],
+      "x": 5068,
+      "y": 2500,
+      "spot": "东岸木工坊旁",
+      "cameo": false
+    },
+    {
+      "id": "noah",
+      "name": "诺亚",
+      "frameWidth": 56,
+      "frameHeight": 72,
+      "footX": 28,
+      "footY": 68,
+      "clips": [
+        {
+          "id": "reel",
+          "name": "扬竿收线",
+          "file": "13d06e6cd8090e81.png",
+          "frames": 11,
+          "fps": 5,
+          "durationsMs": [
+            345,
+            205,
+            170,
+            145,
+            135,
+            135,
+            135,
+            155,
+            230,
+            220,
+            325
+          ],
+          "sha256": "13d06e6cd8090e81eb99393b6e3acfbf30f1a97526d23feba078242e86e097ed",
+          "standingBox": [
+            17,
+            8,
+            43,
+            69
+          ]
+        },
+        {
+          "id": "lookout",
+          "name": "搭手望水",
+          "file": "98efacd916398ca2.png",
+          "frames": 8,
+          "fps": 4,
+          "durationsMs": [
+            240,
+            130,
+            180,
+            310,
+            480,
+            220,
+            200,
+            240
+          ],
+          "sha256": "98efacd916398ca2929adc4513afeabe5129bd0d6f1e870d77fd726d362a0963",
+          "standingBox": [
+            17,
+            8,
+            43,
+            69
+          ]
+        },
+        {
+          "id": "float",
+          "name": "抖开浮漂",
+          "file": "c8ba13f6a0bef315.png",
+          "frames": 8,
+          "fps": 4,
+          "durationsMs": [
+            270,
+            215,
+            165,
+            155,
+            340,
+            295,
+            235,
+            325
+          ],
+          "sha256": "c8ba13f6a0bef3150e9a644fa7fc22191b44123fa7fefb0d212bb506d264b41c",
+          "standingBox": [
+            17,
+            8,
+            43,
+            69
+          ]
+        }
+      ],
+      "x": 4580,
+      "y": 2852,
+      "spot": "旧码头陆岸",
+      "cameo": false
+    },
+    {
+      "id": "mayor",
+      "name": "镇长",
+      "frameWidth": 56,
+      "frameHeight": 72,
+      "footX": 28,
+      "footY": 68,
+      "clips": [
+        {
+          "id": "ponder",
+          "name": "抱臂思量",
+          "file": "280eab261f627981.png",
+          "frames": 8,
+          "fps": 4,
+          "durationsMs": [
+            260,
+            175,
+            190,
+            260,
+            495,
+            190,
+            185,
+            245
+          ],
+          "sha256": "280eab261f627981234c48c3d11eeda987e8f71cf7403d7f23d412458d3e518c",
+          "standingBox": [
+            16,
+            11,
+            37,
+            69
+          ]
+        },
+        {
+          "id": "greet",
+          "name": "举册招呼",
+          "file": "2e33f5ca0ccf267b.png",
+          "frames": 8,
+          "fps": 4,
+          "durationsMs": [
+            260,
+            200,
+            190,
+            210,
+            370,
+            285,
+            230,
+            255
+          ],
+          "sha256": "2e33f5ca0ccf267b9a82d0ca899d687177c8dea9636b85cc323dbc90338e5688",
+          "standingBox": [
+            16,
+            11,
+            37,
+            69
+          ]
+        },
+        {
+          "id": "guide",
+          "name": "躬身引路",
+          "file": "087d22c08abd2e60.png",
+          "frames": 8,
+          "fps": 4,
+          "durationsMs": [
+            245,
+            155,
+            185,
+            230,
+            420,
+            270,
+            215,
+            280
+          ],
+          "sha256": "087d22c08abd2e60a798be73180868b9b83de55a04ca49260a6be09e2f4918df",
+          "standingBox": [
+            16,
+            11,
+            37,
+            69
+          ]
+        }
+      ],
+      "x": 3076,
+      "y": 2264,
+      "spot": "镇公所前广场",
+      "cameo": false
+    },
+    {
+      "id": "ed",
+      "name": "艾德",
+      "frameWidth": 56,
+      "frameHeight": 72,
+      "footX": 28,
+      "footY": 68,
+      "clips": [
+        {
+          "id": "map",
+          "name": "展开旧地图",
+          "file": "984f807f222c996e.png",
+          "frames": 8,
+          "fps": 4,
+          "durationsMs": [
+            240,
+            180,
+            210,
+            245,
+            505,
+            230,
+            170,
+            220
+          ],
+          "sha256": "984f807f222c996ee6f1d9e843e4f688b57682c22eab522cc149ee436fa43669",
+          "standingBox": [
+            12,
+            7,
+            48,
+            69
+          ]
+        },
+        {
+          "id": "stretch",
+          "name": "旅途伸懒腰",
+          "file": "abd3839d0554d552.png",
+          "frames": 8,
+          "fps": 4,
+          "durationsMs": [
+            240,
+            205,
+            165,
+            230,
+            505,
+            220,
+            190,
+            245
+          ],
+          "sha256": "abd3839d0554d552f3a9c726241f65a3ee4df87dcea0b015cef625f0f59b51c6",
+          "standingBox": [
+            12,
+            7,
+            48,
+            69
+          ]
+        },
+        {
+          "id": "laugh",
+          "name": "拍腿大笑",
+          "file": "715e79dfd3f9a072.png",
+          "frames": 8,
+          "fps": 4,
+          "durationsMs": [
+            240,
+            210,
+            165,
+            320,
+            135,
+            345,
+            250,
+            335
+          ],
+          "sha256": "715e79dfd3f9a07285fe0f5e355306f1d27f6deff7eb02a0a90d2819f513bbe2",
+          "standingBox": [
+            12,
+            7,
+            48,
+            69
+          ]
+        }
+      ],
+      "x": 2944,
+      "y": 1412,
+      "spot": "山脚车站岔道",
+      "cameo": false
+    },
+    {
+      "id": "sasuke",
+      "name": "佐助",
+      "frameWidth": 56,
+      "frameHeight": 72,
+      "footX": 28,
+      "footY": 68,
+      "clips": [
+        {
+          "id": "inspect-tomato",
+          "name": "举起番茄端详",
+          "file": "a54dd225aa108c6a.png",
+          "frames": 22,
+          "fps": 9,
+          "sha256": "a54dd225aa108c6a0b02a1bbd51dabac37063b969582f5661e24cc312ea3b4af",
+          "standingBox": [
+            18,
+            7,
+            38,
+            68
+          ]
+        }
+      ],
+      "x": 1760,
+      "y": 3136,
+      "spot": "西坡田边",
+      "cameo": true
+    },
+    {
+      "id": "naruto",
+      "name": "鸣人",
+      "frameWidth": 56,
+      "frameHeight": 72,
+      "footX": 28,
+      "footY": 68,
+      "clips": [
+        {
+          "id": "taste-ramen",
+          "name": "夹面尝一口",
+          "file": "fd6674dbfc38b55a.png",
+          "frames": 22,
+          "fps": 9,
+          "sha256": "fd6674dbfc38b55acfa1928b383418bb0dae896d8276d4c2e97344bf3b901047",
+          "standingBox": [
+            15,
+            8,
+            41,
+            68
+          ]
+        }
+      ],
+      "x": 3444,
+      "y": 2444,
+      "spot": "泉边集市",
+      "cameo": true
+    },
+    {
+      "id": "pain",
+      "name": "佩恩",
+      "frameWidth": 56,
+      "frameHeight": 72,
+      "footX": 28,
+      "footY": 68,
+      "clips": [
+        {
+          "id": "turn-paper-flower",
+          "name": "抬腕看看纸花",
+          "file": "4f3f7fb676f7d1a5.png",
+          "frames": 22,
+          "fps": 9,
+          "sha256": "4f3f7fb676f7d1a56309d8226434210cfc8902eb3ae9022e24777e32f916937e",
+          "standingBox": [
+            13,
+            5,
+            43,
+            68
+          ]
+        }
+      ],
+      "x": 3640,
+      "y": 3140,
+      "spot": "南岸草坡",
+      "cameo": true
+    }
+  ],
+  "frames": 213
+}

@@ -1,3 +1,4 @@
+import { restoreAngling } from './fishing';
 import gameConfig from '../config/game.json';
 import type { TableId } from '../config/restaurantLayout';
 import { seasonInfo, type Season } from './seasons';
@@ -51,6 +52,8 @@ export interface GameState {
   gold: number;
   inventory: InventoryItem[];
   shoppingRecipe?: string;
+  angling?: import('./fishing').Angling;
+  fishSales?: {day:number; season:Season; sold:string[]};
   interactions: number;
   flags: Record<string, boolean>;
   business: BusinessState;
@@ -113,6 +116,7 @@ export function loadSave(): GameState | null {
       if (ticket) ticket.guestIndex ??= parsed.day - 1 + served + i;
     });
     parsed.dinerSeed ??= 0;
+    if(parsed.angling)parsed.angling=restoreAngling(parsed.angling);
     parsed.season = seasonInfo(parsed.season).id;
     return parsed;
   } catch {

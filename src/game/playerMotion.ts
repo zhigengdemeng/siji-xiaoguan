@@ -3,7 +3,7 @@ import theme from '../config/theme.json';
 import { getPreferences } from '../core/preferences';
 import { ActorMotion, type Gait, type Gesture, type MotionArt } from './actorMotion';
 
-const RUN_MULTIPLIER = 1.45;
+const RUN_MULTIPLIER = 1.55;
 const FEET_OFFSET = 5;
 
 /** 两张地图共用键盘和移动手感，碰撞仍由各地图定义。 */
@@ -13,6 +13,10 @@ export class PlayerMotion {
   private readonly actor: ActorMotion;
   private readonly promptOffsetY: number;
   readonly visualHalfWidth: number;
+  groundLift?: (x:number,feetY:number)=>number;
+  get drawnFeetY():number {
+    return this.feetY-(this.groundLift?.(this.target.x,this.feetY)??0);
+  }
   private readonly keys;
   private vx = 0;
   private vy = 0;
@@ -51,6 +55,10 @@ export class PlayerMotion {
     });
   }
 
+  set holdingRod(value:boolean){this.actor.holdingRod=value;}
+
+  get hasMoveIntent(): boolean { return this.dx !== 0 || this.dy !== 0; }
+
   get promptY(): number {
     return this.target.y + this.promptOffsetY;
   }
@@ -83,9 +91,14 @@ export class PlayerMotion {
     const speed = theme.player.speed * (this.running ? RUN_MULTIPLIER : 1);
     const length = Math.hypot(this.dx, this.dy) || 1;
     const ease = 1 - Math.exp(-theme.player.accel * Math.min(delta, 64) / 1000);
-    this.vx += ((this.dx / length) * speed - this.vx) * ease;
-    this.vy += ((this.dy / length) * speed - this.vy) * ease;
-    if (this.dx === 0 && this.dy === 0 && Math.hypot(this.vx, this.vy) < 4) this.vx = this.vy = 0;
+    // 松键立即停住该轴，反向时不继承上一方向的惯性。
+    const approach=(v:number,dir:number)=>{
+      if(!dir)return 0;
+      const from=v*dir>0?v:0;
+      return from+(dir/length*speed-from)*ease;
+    };
+    this.vx=approach(this.vx,this.dx);
+    this.vy=approach(this.vy,this.dy);
     this.body.setVelocity(this.vx, this.vy);
   }
 
@@ -108,9 +121,12 @@ export class PlayerMotion {
     this.steppedSeconds = 0;
     let gait: Gait = 'idle';
     if (!this.locked) {
-      this.actor.face(this.dx, this.dy);
+      // 沿墙滑动时朝实际前进方向，斜向输入保持原来的主朝向。
+      if (this.hasMoveIntent && this.speed > 12 && (Math.abs(dx) < .1 || Math.abs(dy) < .1)) {
+        this.actor.face(dx,dy);
+      } else this.actor.face(this.dx, this.dy);
       if (this.speed > 12) gait = this.running && this.speed > theme.player.speed * 1.08 ? 'run' : 'walk';
     }
-    this.actor.update(x, y + FEET_OFFSET, gait, delta, !this.locked && this.dx === 0 && this.dy === 0);
+    this.actor.update(x, this.drawnFeetY, gait, delta, !this.locked && this.dx === 0 && this.dy === 0);
   }
 }

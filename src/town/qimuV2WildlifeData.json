@@ -1,0 +1,1611 @@
+{
+  "description": "图册原8种、每种原8帧；在保留17处原站位的基础上增加10处。分季节出现，不重绘，不写剧情/碰撞/存档。",
+  "schema": 1,
+  "protectedLogicalRegions": [
+    {
+      "id": "clock-tree-plot-6",
+      "rect": [
+        215,
+        188,
+        572,
+        407
+      ],
+      "noPlacement": true
+    },
+    {
+      "id": "overlook-route",
+      "waypoints": [
+        [
+          1284,
+          660
+        ],
+        [
+          1326,
+          660
+        ],
+        [
+          1352,
+          660
+        ]
+      ],
+      "noPlacement": true
+    }
+  ],
+  "worldScaleForLogical": 4,
+  "logicalMapSize": [
+    1585,
+    992
+  ],
+  "speciesCount": 8,
+  "frameCount": 64,
+  "texture": "wildlife-atlas.png",
+  "width": 44,
+  "height": 38,
+  "cols": 8,
+  "rows": 8,
+  "sheetSha256": "eebad5c9ddd51de4aae43cf11011b731416fddb5f028405fa9886c6f1421eb51",
+  "artReference": "该归档版分镜图册24–27页；8组原透明帧同已交付《四季小馆_人物与四季游戏代码包》逐点相同。移动区是独立建议，位置采样使用冻结《第五版》高清游戏同位图。",
+  "specs": {
+    "hare": {
+      "id": "hare",
+      "name": "野兔",
+      "season": "spring",
+      "frameStart": 0,
+      "frameSize": [
+        44,
+        38
+      ],
+      "durations": [
+        260,
+        110,
+        120,
+        160,
+        140,
+        110,
+        100,
+        170
+      ],
+      "durationMs": 1170,
+      "anchor": [
+        21,
+        27
+      ],
+      "anchorKind": "foot",
+      "loop": true,
+      "displayScaleWorld": 1,
+      "action": "前后脚不滑动，先转耳、再低头。草尖在碰到嘴边时才弯。",
+      "poses": [
+        "竖耳",
+        "耳朵后转",
+        "压低脑袋",
+        "嘴碰草尖",
+        "嚼一口",
+        "慢慢抬头",
+        "耳尖归位",
+        "静停"
+      ],
+      "bounds": [
+        10,
+        8,
+        31,
+        27
+      ],
+      "sourceAtlasPage": 24,
+      "combinedArtbookPages": [
+        31,
+        35
+      ],
+      "sourceSha256": [
+        "476f88a632b30fc4bcece2d95f3549b090265e79c54a4eb516c6442541a7daaa",
+        "2795acc025b21c2be76472ea9be482fe3f04b2a1eba20aa2d86a5620253fdef7",
+        "2bf93f77b318e16232f7f25cc86737f87930c92348e1dfedbdbd6a83d66cbc60",
+        "781c8dbd6fbfd648e4352afda93884c8a78ecd5437e0d01eb2351e37684fc552",
+        "251c614c1dd6d69ed5adb6f2ea01dc03cf14f7e7ea529b277126484e90d106d3",
+        "57c18c88424182974744af61c7aa7c13e97e8481a1ba11016cb2b135977478b5",
+        "ca88424b6ff29333cb9117353acb6120880f63d8a46e779db8082ef52a3e3e36",
+        "476f88a632b30fc4bcece2d95f3549b090265e79c54a4eb516c6442541a7daaa"
+      ]
+    },
+    "white": {
+      "id": "white",
+      "name": "白蝶",
+      "season": "spring",
+      "frameStart": 8,
+      "frameSize": [
+        44,
+        38
+      ],
+      "durations": [
+        120,
+        95,
+        85,
+        110,
+        90,
+        95,
+        120,
+        150
+      ],
+      "durationMs": 865,
+      "anchor": [
+        21,
+        17
+      ],
+      "anchorKind": "air",
+      "loop": true,
+      "displayScaleWorld": 1,
+      "action": "胸腹是轴心，翅面先窄后宽。上下浮动只有两个原格。",
+      "poses": [
+        "平展开",
+        "双翅上扬",
+        "收至窄幅",
+        "侧身合翅",
+        "侧翼打开",
+        "再张半幅",
+        "翅尖放平",
+        "回到平展"
+      ],
+      "bounds": [
+        11,
+        6,
+        32,
+        24
+      ],
+      "sourceAtlasPage": 24,
+      "combinedArtbookPages": [
+        31,
+        35
+      ],
+      "sourceSha256": [
+        "a00183c79784b12d03d3ca5c962efa7f62422d5d4fbc4924bfc6710e904181f0",
+        "5f70cbb558f15aad7d57568bf2a52d0af72f464f21ed16513033d5dfef8258f5",
+        "507e6e6c2975515fafa659b4f0d6828d8af9e620b5ff5563f47380d3fa9c9af2",
+        "8d26cf04a566f1f0a0620a8d5af8b9b651dd28f7edde36e4b8f45791f6b5d6a4",
+        "34754e3ed9cb9c70346a3be04513840fdba2ac1809aeeb8934d3e22867459210",
+        "71f28b91bbaed4efd89b5a516b85377b24880060b339bf19bba05a5ca7762b60",
+        "a58e154cc4458beefc491f8da43917178087cb4f230282e7be90f01ef6f97f3d",
+        "a00183c79784b12d03d3ca5c962efa7f62422d5d4fbc4924bfc6710e904181f0"
+      ]
+    },
+    "firefly": {
+      "id": "firefly",
+      "name": "萤火虫",
+      "season": "summer",
+      "frameStart": 16,
+      "frameSize": [
+        44,
+        38
+      ],
+      "durations": [
+        210,
+        100,
+        130,
+        200,
+        140,
+        150,
+        130,
+        220
+      ],
+      "durationMs": 1280,
+      "anchor": [
+        21,
+        18
+      ],
+      "anchorKind": "air",
+      "loop": true,
+      "displayScaleWorld": 1,
+      "action": "先动翅，尾灯随后亮起再缓慢退去；不把整只虫一起闪白。",
+      "poses": [
+        "暗着飞",
+        "翅膀掀起",
+        "腹灯初亮",
+        "亮到峰值",
+        "光晕缩回",
+        "光退成点",
+        "收翅滑翔",
+        "回到暗处"
+      ],
+      "bounds": [
+        12,
+        5,
+        32,
+        25
+      ],
+      "sourceAtlasPage": 25,
+      "combinedArtbookPages": [
+        31,
+        35
+      ],
+      "sourceSha256": [
+        "486210c076f87e7ab9ed92ac1be12606711a0a91955ccf3e9ee681be9fc1097d",
+        "0b6897245989b0be8bc3d9a89a59af5b2ef1dcd6c428730a5b524856f69e7ea4",
+        "f3f8a584841c41a2fe9d72af9a399c968a8381b9ee45e7e575aaf17178f3dc9d",
+        "dad9552e5678c49afe55b570ec60de2e9f370dad49d55bcb0abf57e46ecd8f62",
+        "c5d012209978ad4548eb6d4d214a420484bac5dbcc1bfbba98589f5863a321c2",
+        "9671aaa30b8f3a9f96f8be49257770e81108d4259762bd1620fa295810c7c166",
+        "1f8041b1360e16288a903e17930644257a344b07928e0f3815f0bf1fc35e650a",
+        "486210c076f87e7ab9ed92ac1be12606711a0a91955ccf3e9ee681be9fc1097d"
+      ]
+    },
+    "frog": {
+      "id": "frog",
+      "name": "青蛙",
+      "season": "summer",
+      "frameStart": 24,
+      "frameSize": [
+        44,
+        38
+      ],
+      "durations": [
+        240,
+        120,
+        120,
+        190,
+        140,
+        145,
+        115,
+        180
+      ],
+      "durationMs": 1250,
+      "anchor": [
+        20,
+        27
+      ],
+      "anchorKind": "foot",
+      "loop": true,
+      "displayScaleWorld": 1,
+      "action": "前掌固定。只让下颌与鸣囊变化，不把全身上下缩放。",
+      "poses": [
+        "伏在湿石",
+        "喉部抬起",
+        "鸣囊初鼓",
+        "鼓到最大",
+        "保持一拍",
+        "鸣囊收回",
+        "下颌复位",
+        "安静伏下"
+      ],
+      "bounds": [
+        11,
+        11,
+        29,
+        27
+      ],
+      "sourceAtlasPage": 25,
+      "combinedArtbookPages": [
+        31,
+        35
+      ],
+      "sourceSha256": [
+        "1b4286d81c2a8c56dcd6c6933b1ff2169cd6d835ce0897d9b27e95f464bd89aa",
+        "62edbeefa7da9a0b597f6fa9c5ba0ca8e515f906abf0d3dd365228eeaa82ed43",
+        "5cb7b9c47667342b7e1171a4508e0285191f1b99c4945dbf18e4db0e758ea16c",
+        "dc72e8b447ce26b74925a7bcae09eb33301bbdef571ba07e3b37826826fbbd18",
+        "fd5c524bc030ebf10eb1bcde6eb4cf27f19ad45652b516dccaa2114a06c66d40",
+        "5da0f26a501f22147a83328f5d3db591a64ea5726cd9746039e98354088b0f19",
+        "d9bb389e442f046da89c9c4dadd23363feff2fe7499191be99816554a47ca454",
+        "1b4286d81c2a8c56dcd6c6933b1ff2169cd6d835ce0897d9b27e95f464bd89aa"
+      ]
+    },
+    "squirrel": {
+      "id": "squirrel",
+      "name": "松鼠",
+      "season": "autumn",
+      "frameStart": 32,
+      "frameSize": [
+        44,
+        38
+      ],
+      "durations": [
+        240,
+        110,
+        125,
+        170,
+        170,
+        120,
+        125,
+        190
+      ],
+      "durationMs": 1250,
+      "anchor": [
+        22,
+        27
+      ],
+      "anchorKind": "foot",
+      "loop": false,
+      "displayScaleWorld": 1,
+      "action": "顺序是伸爪、放果、拢叶、起身。末帧空爪，不把藏下的坚果画回手里。",
+      "poses": [
+        "抱紧坚果",
+        "尾巴稍倾",
+        "俯身伸爪",
+        "果碰落叶",
+        "拨叶掩住",
+        "收回双爪",
+        "挺起身子",
+        "回到站姿"
+      ],
+      "bounds": [
+        10,
+        8,
+        32,
+        27
+      ],
+      "sourceAtlasPage": 26,
+      "combinedArtbookPages": [
+        31,
+        35
+      ],
+      "sourceSha256": [
+        "e3d8eefc3df5fcdf18eafda4fc0dee86b16b073788914dc633c5f7ab5c8028be",
+        "c78c643528b6d015c8349bfa8ae0155031239cffaaf6ab7e3f8522868e528513",
+        "b5103b11fb3d619c198c065fa03209485605be54501dd6ede9dc84eb77ae955a",
+        "b53f46125ac0d789973376dd25561573bc150b526b6a233753f11915943f80b2",
+        "5f4d9af2a96b44c4906dbca10802e0673798b7fd8f3981757ea99d261ccff10e",
+        "a19a99d2769231e1f7f866fc19c61d649397c421787c89e50a891bba73aa8b5b",
+        "8435b16bc19b93d05df6a85732c1e3583f74c04e7c308a0d9e9c14aedd097670",
+        "8052015233d14751c0d05147ecaefd4a31717c43c94543ca03914c37044df5fc"
+      ]
+    },
+    "sparrow": {
+      "id": "sparrow",
+      "name": "麻雀",
+      "season": "autumn",
+      "frameStart": 40,
+      "frameSize": [
+        44,
+        38
+      ],
+      "durations": [
+        195,
+        90,
+        100,
+        105,
+        100,
+        130,
+        120,
+        200
+      ],
+      "durationMs": 1040,
+      "anchor": [
+        21,
+        27
+      ],
+      "anchorKind": "foot",
+      "loop": false,
+      "displayScaleWorld": 1,
+      "action": "两只脚一直踩在原地。低头时尾端反向抬起，喙只碰一下谷粒。",
+      "poses": [
+        "抬头看",
+        "颈部前探",
+        "弯身瞄准",
+        "贴地一啄",
+        "喙离谷粒",
+        "抬颈回收",
+        "扫一眼",
+        "恢复站姿"
+      ],
+      "bounds": [
+        12,
+        13,
+        31,
+        27
+      ],
+      "sourceAtlasPage": 26,
+      "combinedArtbookPages": [
+        31,
+        35
+      ],
+      "sourceSha256": [
+        "0418413d6a051b12ee17bab7b546fc66d3fca0dc3620c52d0cb523bfc6bfcae6",
+        "74f6f3286520b8daeef45ecb8acda92d10735e43e3a867e25f79f936d70180ca",
+        "143a65d760b82b1e05a768e4125c3c68c661dea0223f3d63c9d50036fc017d5a",
+        "8cbaa6041275ec5eb14425b8cd40e2732b5400a8568e2c7e3f0daa856760e1fc",
+        "8970a66f4ff3ab1064428f2ceffe225a31fcd352db92e73172501afb05f1e07a",
+        "9bb8302647362066c6ce4df848578fd7052f5b62dcb7a973e1399b2123007472",
+        "43ce9be0799e5daa1cfc274439b0e81cbedc3fa8e97a172cdc601f08095e0ed3",
+        "0418413d6a051b12ee17bab7b546fc66d3fca0dc3620c52d0cb523bfc6bfcae6"
+      ]
+    },
+    "tit": {
+      "id": "tit",
+      "name": "长尾山雀",
+      "season": "winter",
+      "frameStart": 48,
+      "frameSize": [
+        44,
+        38
+      ],
+      "durations": [
+        230,
+        145,
+        100,
+        125,
+        125,
+        140,
+        130,
+        190
+      ],
+      "durationMs": 1185,
+      "anchor": [
+        22,
+        27
+      ],
+      "anchorKind": "branch",
+      "loop": true,
+      "displayScaleWorld": 1,
+      "action": "先蹲后离枝，回落先伸脚再收翅。回到同一根枝，避免落脚漂移。",
+      "poses": [
+        "搭住细枝",
+        "收身蓄力",
+        "翅开离枝",
+        "举翼向上",
+        "下拍缓冲",
+        "腿脚前伸",
+        "脚尖着枝",
+        "收翅停稳"
+      ],
+      "bounds": [
+        10,
+        6,
+        32,
+        27
+      ],
+      "sourceAtlasPage": 27,
+      "combinedArtbookPages": [
+        31,
+        35
+      ],
+      "sourceSha256": [
+        "22edf1d6e4299479ea24613a78616f02bb50ea658b3b580eeb9378e46d9865a5",
+        "3a55a94a532d6c2aeab2eb325e7471d10e0dbde3517caa0e88b10269e724c106",
+        "60f9be1397204e350221ede5fa0ba1dda4e2f4437b0d91539ea6331b4776cd0f",
+        "80b679358a6bf5bba92f7ac07c138672e91648588c8c41cf50bc9cc32ed0fc1c",
+        "bcd9b485f1a74f12822943b5c26b28c91a2e52fc1fa0df0ffb9bd2733376fe50",
+        "e6c1a559154172c196a7a4411e92771f20c959943c276e9f7928ae60b34de039",
+        "b6ecd6b2770a7402faf1bfacce6bcba86884d6aac8f6725a791220be10b74bc0",
+        "22edf1d6e4299479ea24613a78616f02bb50ea658b3b580eeb9378e46d9865a5"
+      ]
+    },
+    "mallard": {
+      "id": "mallard",
+      "name": "绿头鸭",
+      "season": "winter",
+      "frameStart": 56,
+      "frameSize": [
+        44,
+        38
+      ],
+      "durations": [
+        250,
+        130,
+        125,
+        175,
+        120,
+        150,
+        140,
+        190
+      ],
+      "durationMs": 1280,
+      "anchor": [
+        21,
+        26
+      ],
+      "anchorKind": "water",
+      "loop": true,
+      "displayScaleWorld": 1,
+      "action": "腹部守住水线；嘴先触水，抬头才滴水，余波随后变小。",
+      "poses": [
+        "平浮水面",
+        "头颈前伸",
+        "下探水线",
+        "喙触浅水",
+        "衔水抬头",
+        "水滴落下",
+        "水波变细",
+        "恢复平浮"
+      ],
+      "bounds": [
+        11,
+        13,
+        33,
+        26
+      ],
+      "sourceAtlasPage": 27,
+      "combinedArtbookPages": [
+        31,
+        35
+      ],
+      "sourceSha256": [
+        "dbf69752d80633415147056ac715ee2b49615b4e70365f61a8dd0cccafc3fd3c",
+        "54bd2f40034a959ae7c20469d4cdc848ce492887ccee87bd422a0a054dfce448",
+        "32de0eb8afc0c5307d6135c5c69080774a47591df3eeda1240df38d0f174e254",
+        "83fb9e5b4435d1241459c4bd6552a0e08e5d58f07aaf492bb6bd8051ade72d8d",
+        "a46b120cd9f1cf2fa8bd31463fc3340b5babcb34e1a899e698ae228aedaa815d",
+        "8390b629655e84f49548091debb33669d875a84c5c272e275b06ea5f25b2821e",
+        "87b3de58648dd63dac7401cb08f6a42823db10bdd4d21a277b34cf5264f29db4",
+        "dbf69752d80633415147056ac715ee2b49615b4e70365f61a8dd0cccafc3fd3c"
+      ]
+    }
+  },
+  "placements": [
+    {
+      "key": "hare-inn-grass",
+      "id": "hare",
+      "region": "四季小馆门外西侧草边",
+      "season": "spring",
+      "logical": [
+        591,
+        633
+      ],
+      "world": [
+        2364,
+        2532
+      ],
+      "substrate": "grass",
+      "depthWorld": 2532,
+      "flipX": true,
+      "originX": 0.5227272727272727,
+      "originY": 0.7105263157894737,
+      "phaseMs": 380,
+      "loop": true,
+      "minMinute": null,
+      "actionTrigger": "autoplay",
+      "driftWorld": [
+        0,
+        0
+      ],
+      "driftPeriodMs": null,
+      "collision": false,
+      "habitatProof": {
+        "sampleFit": 1,
+        "footColor": [
+          137,
+          171,
+          46,
+          255
+        ],
+        "conflictingOpaqueLayers": []
+      }
+    },
+    {
+      "key": "hare-west-field",
+      "id": "hare",
+      "region": "西坡农田南侧草缘",
+      "season": "spring",
+      "logical": [
+        413,
+        789
+      ],
+      "world": [
+        1652,
+        3156
+      ],
+      "substrate": "grass",
+      "depthWorld": 3156,
+      "flipX": false,
+      "originX": 0.4772727272727273,
+      "originY": 0.7105263157894737,
+      "phaseMs": 755,
+      "loop": true,
+      "minMinute": null,
+      "actionTrigger": "autoplay",
+      "driftWorld": [
+        0,
+        0
+      ],
+      "driftPeriodMs": null,
+      "collision": false,
+      "habitatProof": {
+        "sampleFit": 0.96875,
+        "footColor": [
+          120,
+          174,
+          38,
+          255
+        ],
+        "conflictingOpaqueLayers": []
+      }
+    },
+    {
+      "key": "hare-north-slope",
+      "id": "hare",
+      "region": "北站西南坡脚草地（留出钟点树地块）",
+      "season": "spring",
+      "logical": [
+        628,
+        286
+      ],
+      "world": [
+        2512,
+        1144
+      ],
+      "substrate": "grass",
+      "depthWorld": 1144,
+      "flipX": true,
+      "originX": 0.5227272727272727,
+      "originY": 0.7105263157894737,
+      "phaseMs": 113,
+      "loop": true,
+      "minMinute": null,
+      "actionTrigger": "autoplay",
+      "driftWorld": [
+        0,
+        0
+      ],
+      "driftPeriodMs": null,
+      "collision": false,
+      "habitatProof": {
+        "sampleFit": 0.96875,
+        "footColor": [
+          140,
+          192,
+          44,
+          255
+        ],
+        "conflictingOpaqueLayers": []
+      }
+    },
+    {
+      "key": "white-west-meadow",
+      "id": "white",
+      "region": "西坡聚落外缘野花草地",
+      "season": "spring",
+      "logical": [
+        277,
+        489
+      ],
+      "world": [
+        1108,
+        1956
+      ],
+      "substrate": "air",
+      "depthWorld": 1956,
+      "flipX": false,
+      "originX": 0.4772727272727273,
+      "originY": 0.4473684210526316,
+      "phaseMs": 333,
+      "loop": true,
+      "minMinute": null,
+      "actionTrigger": "autoplay",
+      "driftWorld": [
+        20,
+        12
+      ],
+      "driftPeriodMs": 4600,
+      "collision": false,
+      "habitatProof": {
+        "sampleFit": 0.8686868686868687,
+        "footColor": [
+          119,
+          176,
+          42,
+          255
+        ],
+        "conflictingOpaqueLayers": []
+      }
+    },
+    {
+      "key": "white-inn-meadow",
+      "id": "white",
+      "region": "小馆门前南侧草丛",
+      "season": "spring",
+      "logical": [
+        601,
+        638
+      ],
+      "world": [
+        2404,
+        2552
+      ],
+      "substrate": "air",
+      "depthWorld": 2552,
+      "flipX": true,
+      "originX": 0.5227272727272727,
+      "originY": 0.4473684210526316,
+      "phaseMs": 693,
+      "loop": true,
+      "minMinute": null,
+      "actionTrigger": "autoplay",
+      "driftWorld": [
+        24,
+        12
+      ],
+      "driftPeriodMs": 4600,
+      "collision": false,
+      "habitatProof": {
+        "sampleFit": 0.875,
+        "footColor": [
+          188,
+          200,
+          58,
+          255
+        ],
+        "conflictingOpaqueLayers": []
+      }
+    },
+    {
+      "key": "white-south-grass",
+      "id": "white",
+      "region": "南缘果树旁外侧花草带",
+      "season": "spring",
+      "logical": [
+        808,
+        861
+      ],
+      "world": [
+        3232,
+        3444
+      ],
+      "substrate": "air",
+      "depthWorld": 3444,
+      "flipX": true,
+      "originX": 0.5227272727272727,
+      "originY": 0.4473684210526316,
+      "phaseMs": 0,
+      "loop": true,
+      "minMinute": null,
+      "actionTrigger": "autoplay",
+      "driftWorld": [
+        20,
+        12
+      ],
+      "driftPeriodMs": 4600,
+      "collision": false,
+      "habitatProof": {
+        "sampleFit": 1,
+        "footColor": [
+          124,
+          173,
+          37,
+          255
+        ],
+        "conflictingOpaqueLayers": []
+      }
+    },
+    {
+      "key": "frog-east-bank",
+      "id": "frog",
+      "region": "东岸过桥后南侧低湿草带",
+      "season": "summer",
+      "logical": [
+        1109,
+        536
+      ],
+      "world": [
+        4436,
+        2144
+      ],
+      "substrate": "bank",
+      "depthWorld": 2144,
+      "flipX": true,
+      "originX": 0.5454545454545454,
+      "originY": 0.7105263157894737,
+      "phaseMs": 420,
+      "loop": true,
+      "minMinute": null,
+      "actionTrigger": "autoplay",
+      "driftWorld": [
+        0,
+        0
+      ],
+      "driftPeriodMs": null,
+      "collision": false,
+      "habitatProof": {
+        "sampleFit": 0.96875,
+        "footColor": [
+          139,
+          195,
+          38,
+          255
+        ],
+        "conflictingOpaqueLayers": []
+      }
+    },
+    {
+      "key": "frog-south-wet",
+      "id": "frog",
+      "region": "南段河湾向陆的潮湿草带",
+      "season": "summer",
+      "logical": [
+        772,
+        835
+      ],
+      "world": [
+        3088,
+        3340
+      ],
+      "substrate": "bank",
+      "depthWorld": 3340,
+      "flipX": false,
+      "originX": 0.45454545454545453,
+      "originY": 0.7105263157894737,
+      "phaseMs": 950,
+      "loop": true,
+      "minMinute": null,
+      "actionTrigger": "autoplay",
+      "driftWorld": [
+        0,
+        0
+      ],
+      "driftPeriodMs": null,
+      "collision": false,
+      "habitatProof": {
+        "sampleFit": 1,
+        "footColor": [
+          73,
+          134,
+          40,
+          255
+        ],
+        "conflictingOpaqueLayers": []
+      }
+    },
+    {
+      "key": "firefly-creek-grass",
+      "id": "firefly",
+      "region": "东岸河边草丛",
+      "season": "summer",
+      "logical": [
+        1078,
+        405
+      ],
+      "world": [
+        4312,
+        1620
+      ],
+      "substrate": "air",
+      "depthWorld": 1620,
+      "flipX": false,
+      "originX": 0.4772727272727273,
+      "originY": 0.47368421052631576,
+      "phaseMs": 625,
+      "loop": true,
+      "minMinute": 1110,
+      "actionTrigger": "autoplay",
+      "driftWorld": [
+        16,
+        12
+      ],
+      "driftPeriodMs": 4600,
+      "collision": false,
+      "habitatProof": {
+        "sampleFit": 1,
+        "footColor": [
+          100,
+          166,
+          39,
+          255
+        ],
+        "conflictingOpaqueLayers": []
+      }
+    },
+    {
+      "key": "firefly-south-field",
+      "id": "firefly",
+      "region": "西农业湾落日晚草边",
+      "season": "summer",
+      "logical": [
+        507,
+        840
+      ],
+      "world": [
+        2028,
+        3360
+      ],
+      "substrate": "air",
+      "depthWorld": 3360,
+      "flipX": false,
+      "originX": 0.4772727272727273,
+      "originY": 0.47368421052631576,
+      "phaseMs": 123,
+      "loop": true,
+      "minMinute": 1110,
+      "actionTrigger": "autoplay",
+      "driftWorld": [
+        16,
+        8
+      ],
+      "driftPeriodMs": 4600,
+      "collision": false,
+      "habitatProof": {
+        "sampleFit": 0.825,
+        "footColor": [
+          128,
+          181,
+          41,
+          255
+        ],
+        "conflictingOpaqueLayers": []
+      }
+    },
+    {
+      "key": "squirrel-forest",
+      "id": "squirrel",
+      "region": "北侧林缘小坡，离旧铁轨有距离",
+      "season": "autumn",
+      "logical": [
+        612,
+        432
+      ],
+      "world": [
+        2448,
+        1728
+      ],
+      "substrate": "grass",
+      "depthWorld": 1728,
+      "flipX": false,
+      "originX": 0.5,
+      "originY": 0.7105263157894737,
+      "phaseMs": 0,
+      "loop": false,
+      "minMinute": null,
+      "actionTrigger": "near-once",
+      "startRadiusWorld": 128,
+      "repeatPerVisit": false,
+      "terminal": "hold-last-frame",
+      "driftWorld": [
+        0,
+        0
+      ],
+      "driftPeriodMs": null,
+      "collision": false,
+      "habitatProof": {
+        "sampleFit": 1,
+        "footColor": [
+          119,
+          180,
+          38,
+          255
+        ],
+        "conflictingOpaqueLayers": []
+      }
+    },
+    {
+      "key": "squirrel-ginkgo-south",
+      "id": "squirrel",
+      "region": "南坡银杏林边",
+      "season": "autumn",
+      "logical": [
+        641,
+        788
+      ],
+      "world": [
+        2564,
+        3152
+      ],
+      "substrate": "grass",
+      "depthWorld": 3152,
+      "flipX": true,
+      "originX": 0.5,
+      "originY": 0.7105263157894737,
+      "phaseMs": 0,
+      "loop": false,
+      "minMinute": null,
+      "actionTrigger": "near-once",
+      "startRadiusWorld": 128,
+      "repeatPerVisit": false,
+      "terminal": "hold-last-frame",
+      "driftWorld": [
+        0,
+        0
+      ],
+      "driftPeriodMs": null,
+      "collision": false,
+      "habitatProof": {
+        "sampleFit": 1,
+        "footColor": [
+          122,
+          177,
+          43,
+          255
+        ],
+        "conflictingOpaqueLayers": []
+      }
+    },
+    {
+      "key": "sparrow-west-harvest",
+      "id": "sparrow",
+      "region": "西坡农田西侧晒谷草边",
+      "season": "autumn",
+      "logical": [
+        357,
+        777
+      ],
+      "world": [
+        1428,
+        3108
+      ],
+      "substrate": "grass",
+      "depthWorld": 3108,
+      "flipX": false,
+      "originX": 0.4772727272727273,
+      "originY": 0.7105263157894737,
+      "phaseMs": 0,
+      "loop": false,
+      "minMinute": null,
+      "actionTrigger": "near-once",
+      "startRadiusWorld": 128,
+      "repeatPerVisit": false,
+      "terminal": "hold-last-frame",
+      "driftWorld": [
+        0,
+        0
+      ],
+      "driftPeriodMs": null,
+      "collision": false,
+      "habitatProof": {
+        "sampleFit": 1,
+        "footColor": [
+          129,
+          187,
+          39,
+          255
+        ],
+        "conflictingOpaqueLayers": []
+      }
+    },
+    {
+      "key": "sparrow-north-orchard",
+      "id": "sparrow",
+      "region": "北排住家前果树下草坡",
+      "season": "autumn",
+      "logical": [
+        868,
+        434
+      ],
+      "world": [
+        3472,
+        1736
+      ],
+      "substrate": "grass",
+      "depthWorld": 1736,
+      "flipX": true,
+      "originX": 0.5227272727272727,
+      "originY": 0.7105263157894737,
+      "phaseMs": 0,
+      "loop": false,
+      "minMinute": null,
+      "actionTrigger": "near-once",
+      "startRadiusWorld": 128,
+      "repeatPerVisit": false,
+      "terminal": "hold-last-frame",
+      "driftWorld": [
+        0,
+        0
+      ],
+      "driftPeriodMs": null,
+      "collision": false,
+      "habitatProof": {
+        "sampleFit": 0.96875,
+        "footColor": [
+          139,
+          187,
+          46,
+          255
+        ],
+        "conflictingOpaqueLayers": []
+      }
+    },
+    {
+      "key": "tit-snow-fir",
+      "id": "tit",
+      "region": "北雪岭冷杉树枝",
+      "season": "winter",
+      "logical": [
+        1003,
+        176
+      ],
+      "world": [
+        4012,
+        704
+      ],
+      "substrate": "branch",
+      "depthWorld": 769,
+      "flipX": false,
+      "originX": 0.5,
+      "originY": 0.7105263157894737,
+      "phaseMs": 0,
+      "loop": true,
+      "minMinute": null,
+      "actionTrigger": "autoplay",
+      "driftWorld": [
+        0,
+        0
+      ],
+      "driftPeriodMs": null,
+      "attachedTo": "tree-995-192",
+      "collision": false,
+      "habitatProof": {
+        "sampleFit": 1,
+        "footColor": [
+          87,
+          156,
+          79,
+          255
+        ],
+        "conflictingOpaqueLayers": []
+      }
+    },
+    {
+      "key": "mallard-north-bend",
+      "id": "mallard",
+      "region": "瀑布以下回弯水面",
+      "season": "winter",
+      "logical": [
+        1057,
+        327
+      ],
+      "world": [
+        4228,
+        1308
+      ],
+      "substrate": "water",
+      "depthWorld": 1308,
+      "flipX": true,
+      "originX": 0.5227272727272727,
+      "originY": 0.6842105263157895,
+      "phaseMs": 330,
+      "loop": true,
+      "minMinute": null,
+      "actionTrigger": "autoplay",
+      "driftWorld": [
+        0,
+        0
+      ],
+      "driftPeriodMs": null,
+      "collision": false,
+      "habitatProof": {
+        "sampleFit": 0.9555555555555556,
+        "footColor": [
+          5,
+          132,
+          188,
+          255
+        ],
+        "conflictingOpaqueLayers": []
+      }
+    },
+    {
+      "key": "mallard-north-bend-pair",
+      "id": "mallard",
+      "region": "北河湾相隔一段缓水",
+      "season": "winter",
+      "logical": [
+        1095,
+        318
+      ],
+      "world": [
+        4380,
+        1272
+      ],
+      "substrate": "water",
+      "depthWorld": 1272,
+      "flipX": false,
+      "originX": 0.4772727272727273,
+      "originY": 0.6842105263157895,
+      "phaseMs": 860,
+      "loop": true,
+      "minMinute": null,
+      "actionTrigger": "autoplay",
+      "driftWorld": [
+        0,
+        0
+      ],
+      "driftPeriodMs": null,
+      "collision": false,
+      "habitatProof": {
+        "sampleFit": 0.9555555555555556,
+        "footColor": [
+          0,
+          115,
+          169,
+          255
+        ],
+        "conflictingOpaqueLayers": []
+      }
+    },
+    {
+      "key": "spring-hare-wet-meadow-east",
+      "id": "hare",
+      "region": "上游东草台内侧",
+      "season": "spring",
+      "logical": [
+        1061,
+        398
+      ],
+      "world": [
+        4244,
+        1592
+      ],
+      "substrate": "grass",
+      "depthWorld": 1592,
+      "flipX": true,
+      "originX": 0.5227272727272727,
+      "originY": 0.7105263157894737,
+      "phaseMs": 140,
+      "loop": true,
+      "minMinute": null,
+      "actionTrigger": "autoplay",
+      "driftWorld": [
+        0,
+        0
+      ],
+      "driftPeriodMs": null,
+      "collision": false,
+      "habitatProof": {
+        "sampleFit": 1.0,
+        "footColor": [
+          139,
+          191,
+          43,
+          255
+        ],
+        "source": "原实机全图地表局部 3×3 色样"
+      }
+    },
+    {
+      "key": "spring-hare-wood-tail",
+      "id": "hare",
+      "region": "西南林坡草缘",
+      "season": "spring",
+      "logical": [
+        445,
+        857
+      ],
+      "world": [
+        1780,
+        3428
+      ],
+      "substrate": "grass",
+      "depthWorld": 3428,
+      "flipX": false,
+      "originX": 0.5227272727272727,
+      "originY": 0.7105263157894737,
+      "phaseMs": 249,
+      "loop": true,
+      "minMinute": null,
+      "actionTrigger": "autoplay",
+      "driftWorld": [
+        0,
+        0
+      ],
+      "driftPeriodMs": null,
+      "collision": false,
+      "habitatProof": {
+        "sampleFit": 1.0,
+        "footColor": [
+          126,
+          179,
+          37,
+          255
+        ],
+        "source": "原实机全图地表局部 3×3 色样"
+      }
+    },
+    {
+      "key": "spring-white-forest-pathside",
+      "id": "white",
+      "region": "西南林缘明亮草丘",
+      "season": "spring",
+      "logical": [
+        457,
+        850
+      ],
+      "world": [
+        1828,
+        3400
+      ],
+      "substrate": "grass",
+      "depthWorld": 3400,
+      "flipX": true,
+      "originX": 0.4772727272727273,
+      "originY": 0.4473684210526316,
+      "phaseMs": 358,
+      "loop": true,
+      "minMinute": null,
+      "actionTrigger": "autoplay",
+      "driftWorld": [
+        12,
+        4
+      ],
+      "driftPeriodMs": 4600,
+      "collision": false,
+      "habitatProof": {
+        "sampleFit": 1.0,
+        "footColor": [
+          129,
+          181,
+          43,
+          255
+        ],
+        "source": "原实机全图地表局部 3×3 色样"
+      }
+    },
+    {
+      "key": "summer-frog-lower-east-bank",
+      "id": "frog",
+      "region": "东岸下游缓草台",
+      "season": "summer",
+      "logical": [
+        1060,
+        662
+      ],
+      "world": [
+        4240,
+        2648
+      ],
+      "substrate": "bank",
+      "depthWorld": 2648,
+      "flipX": false,
+      "originX": 0.5454545454545454,
+      "originY": 0.7105263157894737,
+      "phaseMs": 467,
+      "loop": true,
+      "minMinute": null,
+      "actionTrigger": "autoplay",
+      "driftWorld": [
+        0,
+        0
+      ],
+      "driftPeriodMs": null,
+      "collision": false,
+      "habitatProof": {
+        "sampleFit": 1.0,
+        "footColor": [
+          139,
+          189,
+          39,
+          255
+        ],
+        "source": "原实机全图地表局部 3×3 色样"
+      }
+    },
+    {
+      "key": "summer-frog-port-wet-grass",
+      "id": "frog",
+      "region": "南港半岛草坡外缘",
+      "season": "summer",
+      "logical": [
+        943,
+        786
+      ],
+      "world": [
+        3772,
+        3144
+      ],
+      "substrate": "bank",
+      "depthWorld": 3144,
+      "flipX": true,
+      "originX": 0.5454545454545454,
+      "originY": 0.7105263157894737,
+      "phaseMs": 576,
+      "loop": true,
+      "minMinute": null,
+      "actionTrigger": "autoplay",
+      "driftWorld": [
+        0,
+        0
+      ],
+      "driftPeriodMs": null,
+      "collision": false,
+      "habitatProof": {
+        "sampleFit": 0.889,
+        "footColor": [
+          118,
+          180,
+          42,
+          255
+        ],
+        "source": "原实机全图地表局部 3×3 色样"
+      }
+    },
+    {
+      "key": "summer-firefly-south-meadow",
+      "id": "firefly",
+      "region": "南段河湾陆地花草",
+      "season": "summer",
+      "logical": [
+        665,
+        780
+      ],
+      "world": [
+        2660,
+        3120
+      ],
+      "substrate": "grass",
+      "depthWorld": 3120,
+      "flipX": false,
+      "originX": 0.4772727272727273,
+      "originY": 0.47368421052631576,
+      "phaseMs": 685,
+      "loop": true,
+      "minMinute": 1110,
+      "actionTrigger": "autoplay",
+      "driftWorld": [
+        12,
+        4
+      ],
+      "driftPeriodMs": 4600,
+      "collision": false,
+      "habitatProof": {
+        "sampleFit": 1.0,
+        "footColor": [
+          132,
+          181,
+          45,
+          255
+        ],
+        "source": "原实机全图地表局部 3×3 色样"
+      }
+    },
+    {
+      "key": "autumn-squirrel-west-orchard",
+      "id": "squirrel",
+      "region": "西坡老树外的树缘草地",
+      "season": "autumn",
+      "logical": [
+        463,
+        566
+      ],
+      "world": [
+        1852,
+        2264
+      ],
+      "substrate": "grass",
+      "depthWorld": 2264,
+      "flipX": true,
+      "originX": 0.5,
+      "originY": 0.7105263157894737,
+      "phaseMs": 794,
+      "loop": false,
+      "minMinute": null,
+      "actionTrigger": "near-once",
+      "startRadiusWorld": 128,
+      "repeatPerVisit": false,
+      "terminal": "hold-last-frame",
+      "driftWorld": [
+        0,
+        0
+      ],
+      "driftPeriodMs": null,
+      "collision": false,
+      "habitatProof": {
+        "sampleFit": 1.0,
+        "footColor": [
+          146,
+          195,
+          35,
+          255
+        ],
+        "source": "原实机全图地表局部 3×3 色样"
+      }
+    },
+    {
+      "key": "autumn-sparrow-north-terrace",
+      "id": "sparrow",
+      "region": "北坡矮草和远离阶梯的岩脚",
+      "season": "autumn",
+      "logical": [
+        802,
+        371
+      ],
+      "world": [
+        3208,
+        1484
+      ],
+      "substrate": "grass",
+      "depthWorld": 1484,
+      "flipX": false,
+      "originX": 0.4772727272727273,
+      "originY": 0.7105263157894737,
+      "phaseMs": 903,
+      "loop": false,
+      "minMinute": null,
+      "actionTrigger": "near-once",
+      "startRadiusWorld": 128,
+      "repeatPerVisit": false,
+      "terminal": "hold-last-frame",
+      "driftWorld": [
+        0,
+        0
+      ],
+      "driftPeriodMs": null,
+      "collision": false,
+      "habitatProof": {
+        "sampleFit": 1.0,
+        "footColor": [
+          135,
+          191,
+          45,
+          255
+        ],
+        "source": "原实机全图地表局部 3×3 色样"
+      }
+    },
+    {
+      "key": "winter-mallard-west-eddy",
+      "id": "mallard",
+      "region": "两座桥之外的西南静水",
+      "season": "winter",
+      "logical": [
+        918,
+        747
+      ],
+      "world": [
+        3672,
+        2988
+      ],
+      "substrate": "water",
+      "depthWorld": 2988,
+      "flipX": true,
+      "originX": 0.5227272727272727,
+      "originY": 0.6842105263157895,
+      "phaseMs": 1012,
+      "loop": true,
+      "minMinute": null,
+      "actionTrigger": "autoplay",
+      "driftWorld": [
+        0,
+        0
+      ],
+      "driftPeriodMs": null,
+      "collision": false,
+      "habitatProof": {
+        "sampleFit": 1.0,
+        "footColor": [
+          6,
+          173,
+          231,
+          255
+        ],
+        "source": "原实机全图地表局部 3×3 色样"
+      }
+    },
+    {
+      "key": "winter-mallard-south-bend",
+      "id": "mallard",
+      "region": "南坡弯流的开阔水面",
+      "season": "winter",
+      "logical": [
+        775,
+        807
+      ],
+      "world": [
+        3100,
+        3228
+      ],
+      "substrate": "water",
+      "depthWorld": 3228,
+      "flipX": false,
+      "originX": 0.5227272727272727,
+      "originY": 0.6842105263157895,
+      "phaseMs": 1121,
+      "loop": true,
+      "minMinute": null,
+      "actionTrigger": "autoplay",
+      "driftWorld": [
+        0,
+        0
+      ],
+      "driftPeriodMs": null,
+      "collision": false,
+      "habitatProof": {
+        "sampleFit": 1.0,
+        "footColor": [
+          0,
+          63,
+          114,
+          255
+        ],
+        "source": "原实机全图地表局部 3×3 色样"
+      }
+    }
+  ],
+  "nightPolicy": "使用已有游戏时钟；夏季 18:30 (1110) 至收工前出现。未修改全地图光照、读档或经营。",
+  "wildlifeLayoutPolicy": "非阻挡氛围。松鼠/麻雀各个体接近只播放一次，结束保持末帧，在 runtime 中不发送图册道具事件。",
+  "heroMeasuredVisibleWorld": [
+    58,
+    62
+  ],
+  "scaleRule": "RGBA 逐点不变；游戏世界每个原始动物像素 = 1 world，人物像素 1.125 world，确保图册动物没有放大到接近人的高度。"
+}

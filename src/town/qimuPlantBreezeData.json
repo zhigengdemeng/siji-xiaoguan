@@ -1,0 +1,1882 @@
+{
+  "unitNative": 2,
+  "sceneMode": "existing art image; local frames may replace its texture but never its placement or depth",
+  "artBranch": "四季小馆第五版1",
+  "atlas": {
+    "width": 1024,
+    "height": 973,
+    "blockFormat": {
+      "wind-tree-1152-418-00": {
+        "x": 2,
+        "y": 2,
+        "w": 155,
+        "h": 140
+      },
+      "wind-tree-1152-418-03": {
+        "x": 159,
+        "y": 2,
+        "w": 155,
+        "h": 140
+      },
+      "wind-tree-1152-418-04": {
+        "x": 316,
+        "y": 2,
+        "w": 155,
+        "h": 140
+      },
+      "wind-tree-1152-418-05": {
+        "x": 473,
+        "y": 2,
+        "w": 155,
+        "h": 140
+      },
+      "wind-tree-1152-418-06": {
+        "x": 630,
+        "y": 2,
+        "w": 155,
+        "h": 140
+      },
+      "wind-tree-1152-418-07": {
+        "x": 787,
+        "y": 2,
+        "w": 155,
+        "h": 140
+      },
+      "wind-tree-1152-418-08": {
+        "x": 2,
+        "y": 144,
+        "w": 155,
+        "h": 140
+      },
+      "wind-tree-1152-418-09": {
+        "x": 159,
+        "y": 144,
+        "w": 155,
+        "h": 140
+      },
+      "wind-tree-1152-418-11": {
+        "x": 316,
+        "y": 144,
+        "w": 155,
+        "h": 140
+      },
+      "wind-tree-1152-418-12": {
+        "x": 473,
+        "y": 144,
+        "w": 155,
+        "h": 140
+      },
+      "wind-tree-545-624-00": {
+        "x": 630,
+        "y": 144,
+        "w": 148,
+        "h": 131
+      },
+      "wind-tree-545-624-03": {
+        "x": 780,
+        "y": 144,
+        "w": 148,
+        "h": 131
+      },
+      "wind-tree-545-624-04": {
+        "x": 2,
+        "y": 286,
+        "w": 148,
+        "h": 131
+      },
+      "wind-tree-545-624-05": {
+        "x": 152,
+        "y": 286,
+        "w": 148,
+        "h": 131
+      },
+      "wind-tree-545-624-11": {
+        "x": 302,
+        "y": 286,
+        "w": 148,
+        "h": 131
+      },
+      "wind-tree-545-624-12": {
+        "x": 452,
+        "y": 286,
+        "w": 148,
+        "h": 131
+      },
+      "wind-tree-503-722-00": {
+        "x": 602,
+        "y": 286,
+        "w": 102,
+        "h": 131
+      },
+      "wind-tree-503-722-03": {
+        "x": 706,
+        "y": 286,
+        "w": 102,
+        "h": 131
+      },
+      "wind-tree-503-722-04": {
+        "x": 810,
+        "y": 286,
+        "w": 102,
+        "h": 131
+      },
+      "wind-tree-503-722-05": {
+        "x": 914,
+        "y": 286,
+        "w": 102,
+        "h": 131
+      },
+      "wind-tree-503-722-11": {
+        "x": 2,
+        "y": 419,
+        "w": 102,
+        "h": 131
+      },
+      "wind-v52-tree-ridge-wood-a-00": {
+        "x": 106,
+        "y": 419,
+        "w": 99,
+        "h": 122
+      },
+      "wind-v52-tree-ridge-wood-a-03": {
+        "x": 207,
+        "y": 419,
+        "w": 99,
+        "h": 122
+      },
+      "wind-v52-tree-ridge-wood-a-04": {
+        "x": 308,
+        "y": 419,
+        "w": 99,
+        "h": 122
+      },
+      "wind-v52-tree-ridge-wood-a-05": {
+        "x": 409,
+        "y": 419,
+        "w": 99,
+        "h": 122
+      },
+      "wind-v52-tree-ridge-wood-a-11": {
+        "x": 510,
+        "y": 419,
+        "w": 99,
+        "h": 122
+      },
+      "wind-tree-622-768-00": {
+        "x": 611,
+        "y": 419,
+        "w": 114,
+        "h": 106
+      },
+      "wind-tree-622-768-03": {
+        "x": 727,
+        "y": 419,
+        "w": 114,
+        "h": 106
+      },
+      "wind-tree-622-768-04": {
+        "x": 843,
+        "y": 419,
+        "w": 114,
+        "h": 106
+      },
+      "wind-tree-622-768-05": {
+        "x": 2,
+        "y": 552,
+        "w": 114,
+        "h": 106
+      },
+      "wind-tree-622-768-06": {
+        "x": 118,
+        "y": 552,
+        "w": 114,
+        "h": 106
+      },
+      "wind-tree-622-768-07": {
+        "x": 234,
+        "y": 552,
+        "w": 114,
+        "h": 106
+      },
+      "wind-tree-622-768-08": {
+        "x": 350,
+        "y": 552,
+        "w": 114,
+        "h": 106
+      },
+      "wind-tree-622-768-09": {
+        "x": 466,
+        "y": 552,
+        "w": 114,
+        "h": 106
+      },
+      "wind-tree-622-768-11": {
+        "x": 582,
+        "y": 552,
+        "w": 114,
+        "h": 106
+      },
+      "wind-tree-622-768-12": {
+        "x": 698,
+        "y": 552,
+        "w": 114,
+        "h": 106
+      },
+      "wind-tree-808-853-00": {
+        "x": 814,
+        "y": 552,
+        "w": 117,
+        "h": 104
+      },
+      "wind-tree-808-853-03": {
+        "x": 2,
+        "y": 660,
+        "w": 117,
+        "h": 104
+      },
+      "wind-tree-808-853-04": {
+        "x": 121,
+        "y": 660,
+        "w": 117,
+        "h": 104
+      },
+      "wind-tree-808-853-05": {
+        "x": 240,
+        "y": 660,
+        "w": 117,
+        "h": 104
+      },
+      "wind-tree-808-853-06": {
+        "x": 359,
+        "y": 660,
+        "w": 117,
+        "h": 104
+      },
+      "wind-tree-808-853-07": {
+        "x": 478,
+        "y": 660,
+        "w": 117,
+        "h": 104
+      },
+      "wind-tree-808-853-08": {
+        "x": 597,
+        "y": 660,
+        "w": 117,
+        "h": 104
+      },
+      "wind-tree-808-853-09": {
+        "x": 716,
+        "y": 660,
+        "w": 117,
+        "h": 104
+      },
+      "wind-tree-808-853-11": {
+        "x": 835,
+        "y": 660,
+        "w": 117,
+        "h": 104
+      },
+      "wind-tree-808-853-12": {
+        "x": 2,
+        "y": 766,
+        "w": 117,
+        "h": 104
+      },
+      "wind-v52-tree-west-orchard-a-00": {
+        "x": 121,
+        "y": 766,
+        "w": 89,
+        "h": 85
+      },
+      "wind-v52-tree-west-orchard-a-03": {
+        "x": 212,
+        "y": 766,
+        "w": 89,
+        "h": 85
+      },
+      "wind-v52-tree-west-orchard-a-04": {
+        "x": 303,
+        "y": 766,
+        "w": 89,
+        "h": 85
+      },
+      "wind-v52-tree-west-orchard-a-05": {
+        "x": 394,
+        "y": 766,
+        "w": 89,
+        "h": 85
+      },
+      "wind-v52-tree-west-orchard-a-06": {
+        "x": 485,
+        "y": 766,
+        "w": 89,
+        "h": 85
+      },
+      "wind-v52-tree-west-orchard-a-07": {
+        "x": 576,
+        "y": 766,
+        "w": 89,
+        "h": 85
+      },
+      "wind-v52-tree-west-orchard-a-08": {
+        "x": 667,
+        "y": 766,
+        "w": 89,
+        "h": 85
+      },
+      "wind-v52-tree-west-orchard-a-09": {
+        "x": 758,
+        "y": 766,
+        "w": 89,
+        "h": 85
+      },
+      "wind-v52-tree-west-orchard-a-11": {
+        "x": 849,
+        "y": 766,
+        "w": 89,
+        "h": 85
+      },
+      "wind-v52-tree-west-orchard-a-12": {
+        "x": 2,
+        "y": 872,
+        "w": 89,
+        "h": 85
+      },
+      "wind-v52-tree-east-town-b-00": {
+        "x": 93,
+        "y": 872,
+        "w": 74,
+        "h": 67
+      },
+      "wind-v52-tree-east-town-b-03": {
+        "x": 169,
+        "y": 872,
+        "w": 74,
+        "h": 67
+      },
+      "wind-v52-tree-east-town-b-04": {
+        "x": 245,
+        "y": 872,
+        "w": 74,
+        "h": 67
+      },
+      "wind-v52-tree-east-town-b-05": {
+        "x": 321,
+        "y": 872,
+        "w": 74,
+        "h": 67
+      },
+      "wind-v52-tree-east-town-b-06": {
+        "x": 397,
+        "y": 872,
+        "w": 74,
+        "h": 67
+      },
+      "wind-v52-tree-east-town-b-07": {
+        "x": 473,
+        "y": 872,
+        "w": 74,
+        "h": 67
+      },
+      "wind-v52-tree-east-town-b-08": {
+        "x": 549,
+        "y": 872,
+        "w": 74,
+        "h": 67
+      },
+      "wind-v52-tree-east-town-b-09": {
+        "x": 625,
+        "y": 872,
+        "w": 74,
+        "h": 67
+      },
+      "wind-v52-tree-east-town-b-11": {
+        "x": 701,
+        "y": 872,
+        "w": 74,
+        "h": 67
+      },
+      "flora-bank-00": {
+        "x": 777,
+        "y": 872,
+        "w": 12,
+        "h": 12
+      },
+      "flora-bank-01": {
+        "x": 791,
+        "y": 872,
+        "w": 12,
+        "h": 12
+      },
+      "flora-bank-02": {
+        "x": 805,
+        "y": 872,
+        "w": 12,
+        "h": 12
+      },
+      "flora-bank-03": {
+        "x": 819,
+        "y": 872,
+        "w": 12,
+        "h": 12
+      },
+      "flora-bank-04": {
+        "x": 833,
+        "y": 872,
+        "w": 12,
+        "h": 12
+      },
+      "flora-bank-05": {
+        "x": 847,
+        "y": 872,
+        "w": 12,
+        "h": 12
+      },
+      "flora-bank-06": {
+        "x": 861,
+        "y": 872,
+        "w": 12,
+        "h": 12
+      },
+      "flora-bank-07": {
+        "x": 875,
+        "y": 872,
+        "w": 12,
+        "h": 12
+      },
+      "flora-bank-08": {
+        "x": 889,
+        "y": 872,
+        "w": 12,
+        "h": 12
+      },
+      "flora-bank-09": {
+        "x": 903,
+        "y": 872,
+        "w": 12,
+        "h": 12
+      },
+      "flora-bank-10": {
+        "x": 917,
+        "y": 872,
+        "w": 12,
+        "h": 12
+      },
+      "flora-bank-11": {
+        "x": 931,
+        "y": 872,
+        "w": 12,
+        "h": 12
+      },
+      "flora-daisy-00": {
+        "x": 945,
+        "y": 872,
+        "w": 12,
+        "h": 12
+      },
+      "flora-daisy-01": {
+        "x": 959,
+        "y": 872,
+        "w": 12,
+        "h": 12
+      },
+      "flora-daisy-02": {
+        "x": 973,
+        "y": 872,
+        "w": 12,
+        "h": 12
+      },
+      "flora-daisy-03": {
+        "x": 987,
+        "y": 872,
+        "w": 12,
+        "h": 12
+      },
+      "flora-daisy-05": {
+        "x": 1001,
+        "y": 872,
+        "w": 12,
+        "h": 12
+      },
+      "flora-daisy-06": {
+        "x": 2,
+        "y": 959,
+        "w": 12,
+        "h": 12
+      },
+      "flora-daisy-09": {
+        "x": 16,
+        "y": 959,
+        "w": 12,
+        "h": 12
+      },
+      "flora-plantain-00": {
+        "x": 30,
+        "y": 959,
+        "w": 12,
+        "h": 12
+      },
+      "flora-plantain-01": {
+        "x": 44,
+        "y": 959,
+        "w": 12,
+        "h": 12
+      },
+      "flora-plantain-02": {
+        "x": 58,
+        "y": 959,
+        "w": 12,
+        "h": 12
+      },
+      "flora-plantain-03": {
+        "x": 72,
+        "y": 959,
+        "w": 12,
+        "h": 12
+      },
+      "flora-plantain-04": {
+        "x": 86,
+        "y": 959,
+        "w": 12,
+        "h": 12
+      },
+      "flora-plantain-09": {
+        "x": 100,
+        "y": 959,
+        "w": 12,
+        "h": 12
+      }
+    }
+  },
+  "clips": {
+    "flora-bank": {
+      "frames": [
+        "flora-bank-00",
+        "flora-bank-01",
+        "flora-bank-02",
+        "flora-bank-03",
+        "flora-bank-04",
+        "flora-bank-05",
+        "flora-bank-06",
+        "flora-bank-07",
+        "flora-bank-08",
+        "flora-bank-09",
+        "flora-bank-10",
+        "flora-bank-11",
+        "flora-bank-01",
+        "flora-bank-08",
+        "flora-bank-00",
+        "flora-bank-00"
+      ],
+      "frameMs": 120,
+      "sourceLength": 16
+    },
+    "flora-daisy": {
+      "frames": [
+        "flora-daisy-00",
+        "flora-daisy-01",
+        "flora-daisy-02",
+        "flora-daisy-03",
+        "flora-daisy-03",
+        "flora-daisy-05",
+        "flora-daisy-06",
+        "flora-daisy-00",
+        "flora-daisy-00",
+        "flora-daisy-09",
+        "flora-daisy-09",
+        "flora-daisy-00",
+        "flora-daisy-00",
+        "flora-daisy-00",
+        "flora-daisy-00",
+        "flora-daisy-00"
+      ],
+      "frameMs": 120,
+      "sourceLength": 16
+    },
+    "flora-plantain": {
+      "frames": [
+        "flora-plantain-00",
+        "flora-plantain-01",
+        "flora-plantain-02",
+        "flora-plantain-03",
+        "flora-plantain-04",
+        "flora-plantain-03",
+        "flora-plantain-02",
+        "flora-plantain-01",
+        "flora-plantain-00",
+        "flora-plantain-09",
+        "flora-plantain-09",
+        "flora-plantain-00",
+        "flora-plantain-01",
+        "flora-plantain-00",
+        "flora-plantain-00",
+        "flora-plantain-00"
+      ],
+      "frameMs": 120,
+      "sourceLength": 16
+    },
+    "wind-tree-545-624": {
+      "frames": [
+        "wind-tree-545-624-00",
+        "wind-tree-545-624-00",
+        "wind-tree-545-624-00",
+        "wind-tree-545-624-03",
+        "wind-tree-545-624-04",
+        "wind-tree-545-624-05",
+        "wind-tree-545-624-05",
+        "wind-tree-545-624-04",
+        "wind-tree-545-624-03",
+        "wind-tree-545-624-00",
+        "wind-tree-545-624-00",
+        "wind-tree-545-624-11",
+        "wind-tree-545-624-12",
+        "wind-tree-545-624-00",
+        "wind-tree-545-624-00",
+        "wind-tree-545-624-00"
+      ],
+      "frameMs": 120,
+      "sourceLength": 16
+    },
+    "wind-tree-622-768": {
+      "frames": [
+        "wind-tree-622-768-00",
+        "wind-tree-622-768-00",
+        "wind-tree-622-768-00",
+        "wind-tree-622-768-03",
+        "wind-tree-622-768-04",
+        "wind-tree-622-768-05",
+        "wind-tree-622-768-06",
+        "wind-tree-622-768-07",
+        "wind-tree-622-768-08",
+        "wind-tree-622-768-09",
+        "wind-tree-622-768-00",
+        "wind-tree-622-768-11",
+        "wind-tree-622-768-12",
+        "wind-tree-622-768-00",
+        "wind-tree-622-768-00",
+        "wind-tree-622-768-00"
+      ],
+      "frameMs": 120,
+      "sourceLength": 16
+    },
+    "wind-tree-503-722": {
+      "frames": [
+        "wind-tree-503-722-00",
+        "wind-tree-503-722-00",
+        "wind-tree-503-722-00",
+        "wind-tree-503-722-03",
+        "wind-tree-503-722-04",
+        "wind-tree-503-722-05",
+        "wind-tree-503-722-05",
+        "wind-tree-503-722-04",
+        "wind-tree-503-722-03",
+        "wind-tree-503-722-00",
+        "wind-tree-503-722-00",
+        "wind-tree-503-722-11",
+        "wind-tree-503-722-00",
+        "wind-tree-503-722-00",
+        "wind-tree-503-722-00",
+        "wind-tree-503-722-00"
+      ],
+      "frameMs": 120,
+      "sourceLength": 16
+    },
+    "wind-tree-808-853": {
+      "frames": [
+        "wind-tree-808-853-00",
+        "wind-tree-808-853-00",
+        "wind-tree-808-853-00",
+        "wind-tree-808-853-03",
+        "wind-tree-808-853-04",
+        "wind-tree-808-853-05",
+        "wind-tree-808-853-06",
+        "wind-tree-808-853-07",
+        "wind-tree-808-853-08",
+        "wind-tree-808-853-09",
+        "wind-tree-808-853-00",
+        "wind-tree-808-853-11",
+        "wind-tree-808-853-12",
+        "wind-tree-808-853-00",
+        "wind-tree-808-853-00",
+        "wind-tree-808-853-00"
+      ],
+      "frameMs": 120,
+      "sourceLength": 16
+    },
+    "wind-tree-1152-418": {
+      "frames": [
+        "wind-tree-1152-418-00",
+        "wind-tree-1152-418-00",
+        "wind-tree-1152-418-00",
+        "wind-tree-1152-418-03",
+        "wind-tree-1152-418-04",
+        "wind-tree-1152-418-05",
+        "wind-tree-1152-418-06",
+        "wind-tree-1152-418-07",
+        "wind-tree-1152-418-08",
+        "wind-tree-1152-418-09",
+        "wind-tree-1152-418-00",
+        "wind-tree-1152-418-11",
+        "wind-tree-1152-418-12",
+        "wind-tree-1152-418-00",
+        "wind-tree-1152-418-00",
+        "wind-tree-1152-418-00"
+      ],
+      "frameMs": 120,
+      "sourceLength": 16
+    },
+    "wind-v52-tree-east-town-b": {
+      "frames": [
+        "wind-v52-tree-east-town-b-00",
+        "wind-v52-tree-east-town-b-00",
+        "wind-v52-tree-east-town-b-00",
+        "wind-v52-tree-east-town-b-03",
+        "wind-v52-tree-east-town-b-04",
+        "wind-v52-tree-east-town-b-05",
+        "wind-v52-tree-east-town-b-06",
+        "wind-v52-tree-east-town-b-07",
+        "wind-v52-tree-east-town-b-08",
+        "wind-v52-tree-east-town-b-09",
+        "wind-v52-tree-east-town-b-00",
+        "wind-v52-tree-east-town-b-11",
+        "wind-v52-tree-east-town-b-00",
+        "wind-v52-tree-east-town-b-00",
+        "wind-v52-tree-east-town-b-00",
+        "wind-v52-tree-east-town-b-00"
+      ],
+      "frameMs": 120,
+      "sourceLength": 16
+    },
+    "wind-v52-tree-ridge-wood-a": {
+      "frames": [
+        "wind-v52-tree-ridge-wood-a-00",
+        "wind-v52-tree-ridge-wood-a-00",
+        "wind-v52-tree-ridge-wood-a-00",
+        "wind-v52-tree-ridge-wood-a-03",
+        "wind-v52-tree-ridge-wood-a-04",
+        "wind-v52-tree-ridge-wood-a-05",
+        "wind-v52-tree-ridge-wood-a-05",
+        "wind-v52-tree-ridge-wood-a-04",
+        "wind-v52-tree-ridge-wood-a-03",
+        "wind-v52-tree-ridge-wood-a-00",
+        "wind-v52-tree-ridge-wood-a-00",
+        "wind-v52-tree-ridge-wood-a-11",
+        "wind-v52-tree-ridge-wood-a-00",
+        "wind-v52-tree-ridge-wood-a-00",
+        "wind-v52-tree-ridge-wood-a-00",
+        "wind-v52-tree-ridge-wood-a-00"
+      ],
+      "frameMs": 120,
+      "sourceLength": 16
+    },
+    "wind-v52-tree-west-orchard-a": {
+      "frames": [
+        "wind-v52-tree-west-orchard-a-00",
+        "wind-v52-tree-west-orchard-a-00",
+        "wind-v52-tree-west-orchard-a-00",
+        "wind-v52-tree-west-orchard-a-03",
+        "wind-v52-tree-west-orchard-a-04",
+        "wind-v52-tree-west-orchard-a-05",
+        "wind-v52-tree-west-orchard-a-06",
+        "wind-v52-tree-west-orchard-a-07",
+        "wind-v52-tree-west-orchard-a-08",
+        "wind-v52-tree-west-orchard-a-09",
+        "wind-v52-tree-west-orchard-a-00",
+        "wind-v52-tree-west-orchard-a-11",
+        "wind-v52-tree-west-orchard-a-12",
+        "wind-v52-tree-west-orchard-a-00",
+        "wind-v52-tree-west-orchard-a-00",
+        "wind-v52-tree-west-orchard-a-00"
+      ],
+      "frameMs": 120,
+      "sourceLength": 16
+    }
+  },
+  "actors": [
+    {
+      "artId": "v51-flora-north-05",
+      "sceneName": "surface:v51-flora-north-05",
+      "clipId": "flora-bank",
+      "x": 1608,
+      "y": 919,
+      "width": 12,
+      "height": 12,
+      "depth": -1,
+      "originAddition": [
+        0,
+        0
+      ],
+      "maxSwayNative": 0,
+      "frameBoundariesMs": [
+        120,
+        240,
+        360,
+        480,
+        600,
+        720,
+        840,
+        960,
+        1080,
+        1200,
+        1320,
+        1440,
+        1560,
+        1680,
+        1800,
+        1920
+      ],
+      "startDelayMs": 661,
+      "gapMs": 514
+    },
+    {
+      "artId": "v51-flora-north-08",
+      "sceneName": "surface:v51-flora-north-08",
+      "clipId": "flora-bank",
+      "x": 1804,
+      "y": 891,
+      "width": 12,
+      "height": 12,
+      "depth": -1,
+      "originAddition": [
+        0,
+        0
+      ],
+      "maxSwayNative": 0,
+      "frameBoundariesMs": [
+        120,
+        240,
+        360,
+        480,
+        600,
+        720,
+        840,
+        960,
+        1080,
+        1200,
+        1320,
+        1440,
+        1560,
+        1680,
+        1800,
+        1920
+      ],
+      "startDelayMs": 480,
+      "gapMs": 655
+    },
+    {
+      "artId": "v51-flora-west-03",
+      "sceneName": "surface:v51-flora-west-03",
+      "clipId": "flora-bank",
+      "x": 520,
+      "y": 1137,
+      "width": 12,
+      "height": 12,
+      "depth": -1,
+      "originAddition": [
+        0,
+        0
+      ],
+      "maxSwayNative": 0,
+      "frameBoundariesMs": [
+        120,
+        240,
+        360,
+        480,
+        600,
+        720,
+        840,
+        960,
+        1080,
+        1200,
+        1320,
+        1440,
+        1560,
+        1680,
+        1800,
+        1920
+      ],
+      "startDelayMs": 90,
+      "gapMs": 682
+    },
+    {
+      "artId": "v51-flora-south-05",
+      "sceneName": "surface:v51-flora-south-05",
+      "clipId": "flora-bank",
+      "x": 1298,
+      "y": 1501,
+      "width": 12,
+      "height": 12,
+      "depth": -1,
+      "originAddition": [
+        0,
+        0
+      ],
+      "maxSwayNative": 0,
+      "frameBoundariesMs": [
+        120,
+        240,
+        360,
+        480,
+        600,
+        720,
+        840,
+        960,
+        1080,
+        1200,
+        1320,
+        1440,
+        1560,
+        1680,
+        1800,
+        1920
+      ],
+      "startDelayMs": 186,
+      "gapMs": 710
+    },
+    {
+      "artId": "v51-flora-east-00",
+      "sceneName": "surface:v51-flora-east-00",
+      "clipId": "flora-bank",
+      "x": 2196,
+      "y": 871,
+      "width": 12,
+      "height": 12,
+      "depth": -1,
+      "originAddition": [
+        0,
+        0
+      ],
+      "maxSwayNative": 0,
+      "frameBoundariesMs": [
+        120,
+        240,
+        360,
+        480,
+        600,
+        720,
+        840,
+        960,
+        1080,
+        1200,
+        1320,
+        1440,
+        1560,
+        1680,
+        1800,
+        1920
+      ],
+      "startDelayMs": 181,
+      "gapMs": 831
+    },
+    {
+      "artId": "v51-flora-east-03",
+      "sceneName": "surface:v51-flora-east-03",
+      "clipId": "flora-bank",
+      "x": 2652,
+      "y": 1071,
+      "width": 12,
+      "height": 12,
+      "depth": -1,
+      "originAddition": [
+        0,
+        0
+      ],
+      "maxSwayNative": 0,
+      "frameBoundariesMs": [
+        120,
+        240,
+        360,
+        480,
+        600,
+        720,
+        840,
+        960,
+        1080,
+        1200,
+        1320,
+        1440,
+        1560,
+        1680,
+        1800,
+        1920
+      ],
+      "startDelayMs": 523,
+      "gapMs": 484
+    },
+    {
+      "artId": "v51-flora-east-06",
+      "sceneName": "surface:v51-flora-east-06",
+      "clipId": "flora-bank",
+      "x": 2484,
+      "y": 1267,
+      "width": 12,
+      "height": 12,
+      "depth": -1,
+      "originAddition": [
+        0,
+        0
+      ],
+      "maxSwayNative": 0,
+      "frameBoundariesMs": [
+        120,
+        240,
+        360,
+        480,
+        600,
+        720,
+        840,
+        960,
+        1080,
+        1200,
+        1320,
+        1440,
+        1560,
+        1680,
+        1800,
+        1920
+      ],
+      "startDelayMs": 4,
+      "gapMs": 667
+    },
+    {
+      "artId": "v51-flora-east-09",
+      "sceneName": "surface:v51-flora-east-09",
+      "clipId": "flora-bank",
+      "x": 2448,
+      "y": 1367,
+      "width": 12,
+      "height": 12,
+      "depth": -1,
+      "originAddition": [
+        0,
+        0
+      ],
+      "maxSwayNative": 0,
+      "frameBoundariesMs": [
+        120,
+        240,
+        360,
+        480,
+        600,
+        720,
+        840,
+        960,
+        1080,
+        1200,
+        1320,
+        1440,
+        1560,
+        1680,
+        1800,
+        1920
+      ],
+      "startDelayMs": 346,
+      "gapMs": 850
+    },
+    {
+      "artId": "v51-flora-north-04",
+      "sceneName": "surface:v51-flora-north-04",
+      "clipId": "flora-daisy",
+      "x": 1576,
+      "y": 921,
+      "width": 12,
+      "height": 12,
+      "depth": -1,
+      "originAddition": [
+        0,
+        0
+      ],
+      "maxSwayNative": 0,
+      "frameBoundariesMs": [
+        120,
+        240,
+        360,
+        480,
+        600,
+        720,
+        840,
+        960,
+        1080,
+        1200,
+        1320,
+        1440,
+        1560,
+        1680,
+        1800,
+        1920
+      ],
+      "startDelayMs": 834,
+      "gapMs": 453
+    },
+    {
+      "artId": "v51-flora-west-02",
+      "sceneName": "surface:v51-flora-west-02",
+      "clipId": "flora-daisy",
+      "x": 484,
+      "y": 1163,
+      "width": 12,
+      "height": 12,
+      "depth": -1,
+      "originAddition": [
+        0,
+        0
+      ],
+      "maxSwayNative": 0,
+      "frameBoundariesMs": [
+        120,
+        240,
+        360,
+        480,
+        600,
+        720,
+        840,
+        960,
+        1080,
+        1200,
+        1320,
+        1440,
+        1560,
+        1680,
+        1800,
+        1920
+      ],
+      "startDelayMs": 263,
+      "gapMs": 621
+    },
+    {
+      "artId": "v51-flora-south-01",
+      "sceneName": "surface:v51-flora-south-01",
+      "clipId": "flora-daisy",
+      "x": 732,
+      "y": 1643,
+      "width": 12,
+      "height": 12,
+      "depth": -1,
+      "originAddition": [
+        0,
+        0
+      ],
+      "maxSwayNative": 0,
+      "frameBoundariesMs": [
+        120,
+        240,
+        360,
+        480,
+        600,
+        720,
+        840,
+        960,
+        1080,
+        1200,
+        1320,
+        1440,
+        1560,
+        1680,
+        1800,
+        1920
+      ],
+      "startDelayMs": 17,
+      "gapMs": 466
+    },
+    {
+      "artId": "v51-flora-south-07",
+      "sceneName": "surface:v51-flora-south-07",
+      "clipId": "flora-daisy",
+      "x": 1352,
+      "y": 1491,
+      "width": 12,
+      "height": 12,
+      "depth": -1,
+      "originAddition": [
+        0,
+        0
+      ],
+      "maxSwayNative": 0,
+      "frameBoundariesMs": [
+        120,
+        240,
+        360,
+        480,
+        600,
+        720,
+        840,
+        960,
+        1080,
+        1200,
+        1320,
+        1440,
+        1560,
+        1680,
+        1800,
+        1920
+      ],
+      "startDelayMs": 532,
+      "gapMs": 588
+    },
+    {
+      "artId": "v51-flora-south-13",
+      "sceneName": "surface:v51-flora-south-13",
+      "clipId": "flora-daisy",
+      "x": 1780,
+      "y": 1633,
+      "width": 12,
+      "height": 12,
+      "depth": -1,
+      "originAddition": [
+        0,
+        0
+      ],
+      "maxSwayNative": 0,
+      "frameBoundariesMs": [
+        120,
+        240,
+        360,
+        480,
+        600,
+        720,
+        840,
+        960,
+        1080,
+        1200,
+        1320,
+        1440,
+        1560,
+        1680,
+        1800,
+        1920
+      ],
+      "startDelayMs": 837,
+      "gapMs": 547
+    },
+    {
+      "artId": "v51-flora-east-02",
+      "sceneName": "surface:v51-flora-east-02",
+      "clipId": "flora-daisy",
+      "x": 2244,
+      "y": 967,
+      "width": 12,
+      "height": 12,
+      "depth": -1,
+      "originAddition": [
+        0,
+        0
+      ],
+      "maxSwayNative": 0,
+      "frameBoundariesMs": [
+        120,
+        240,
+        360,
+        480,
+        600,
+        720,
+        840,
+        960,
+        1080,
+        1200,
+        1320,
+        1440,
+        1560,
+        1680,
+        1800,
+        1920
+      ],
+      "startDelayMs": 696,
+      "gapMs": 953
+    },
+    {
+      "artId": "v51-flora-north-03",
+      "sceneName": "surface:v51-flora-north-03",
+      "clipId": "flora-plantain",
+      "x": 1518,
+      "y": 767,
+      "width": 12,
+      "height": 12,
+      "depth": -1,
+      "originAddition": [
+        0,
+        0
+      ],
+      "maxSwayNative": 0,
+      "frameBoundariesMs": [
+        120,
+        240,
+        360,
+        480,
+        600,
+        720,
+        840,
+        960,
+        1080,
+        1200,
+        1320,
+        1440,
+        1560,
+        1680,
+        1800,
+        1920
+      ],
+      "startDelayMs": 484,
+      "gapMs": 880
+    },
+    {
+      "artId": "v51-flora-west-01",
+      "sceneName": "surface:v51-flora-west-01",
+      "clipId": "flora-plantain",
+      "x": 462,
+      "y": 1177,
+      "width": 12,
+      "height": 12,
+      "depth": -1,
+      "originAddition": [
+        0,
+        0
+      ],
+      "maxSwayNative": 0,
+      "frameBoundariesMs": [
+        120,
+        240,
+        360,
+        480,
+        600,
+        720,
+        840,
+        960,
+        1080,
+        1200,
+        1320,
+        1440,
+        1560,
+        1680,
+        1800,
+        1920
+      ],
+      "startDelayMs": 605,
+      "gapMs": 804
+    },
+    {
+      "artId": "v51-flora-south-00",
+      "sceneName": "surface:v51-flora-south-00",
+      "clipId": "flora-plantain",
+      "x": 582,
+      "y": 1611,
+      "width": 12,
+      "height": 12,
+      "depth": -1,
+      "originAddition": [
+        0,
+        0
+      ],
+      "maxSwayNative": 0,
+      "frameBoundariesMs": [
+        120,
+        240,
+        360,
+        480,
+        600,
+        720,
+        840,
+        960,
+        1080,
+        1200,
+        1320,
+        1440,
+        1560,
+        1680,
+        1800,
+        1920
+      ],
+      "startDelayMs": 190,
+      "gapMs": 935
+    },
+    {
+      "artId": "v51-flora-south-03",
+      "sceneName": "surface:v51-flora-south-03",
+      "clipId": "flora-plantain",
+      "x": 1160,
+      "y": 1455,
+      "width": 12,
+      "height": 12,
+      "depth": -1,
+      "originAddition": [
+        0,
+        0
+      ],
+      "maxSwayNative": 0,
+      "frameBoundariesMs": [
+        120,
+        240,
+        360,
+        480,
+        600,
+        720,
+        840,
+        960,
+        1080,
+        1200,
+        1320,
+        1440,
+        1560,
+        1680,
+        1800,
+        1920
+      ],
+      "startDelayMs": 363,
+      "gapMs": 874
+    },
+    {
+      "artId": "v51-flora-south-12",
+      "sceneName": "surface:v51-flora-south-12",
+      "clipId": "flora-plantain",
+      "x": 1770,
+      "y": 1639,
+      "width": 12,
+      "height": 12,
+      "depth": -1,
+      "originAddition": [
+        0,
+        0
+      ],
+      "maxSwayNative": 0,
+      "frameBoundariesMs": [
+        120,
+        240,
+        360,
+        480,
+        600,
+        720,
+        840,
+        960,
+        1080,
+        1200,
+        1320,
+        1440,
+        1560,
+        1680,
+        1800,
+        1920
+      ],
+      "startDelayMs": 664,
+      "gapMs": 608
+    },
+    {
+      "artId": "v51-flora-south-15",
+      "sceneName": "surface:v51-flora-south-15",
+      "clipId": "flora-plantain",
+      "x": 1912,
+      "y": 1581,
+      "width": 12,
+      "height": 12,
+      "depth": -1,
+      "originAddition": [
+        0,
+        0
+      ],
+      "maxSwayNative": 0,
+      "frameBoundariesMs": [
+        120,
+        240,
+        360,
+        480,
+        600,
+        720,
+        840,
+        960,
+        1080,
+        1200,
+        1320,
+        1440,
+        1560,
+        1680,
+        1800,
+        1920
+      ],
+      "startDelayMs": 153,
+      "gapMs": 711
+    },
+    {
+      "artId": "v51-flora-east-04",
+      "sceneName": "surface:v51-flora-east-04",
+      "clipId": "flora-plantain",
+      "x": 2574,
+      "y": 1163,
+      "width": 12,
+      "height": 12,
+      "depth": -1,
+      "originAddition": [
+        0,
+        0
+      ],
+      "maxSwayNative": 0,
+      "frameBoundariesMs": [
+        120,
+        240,
+        360,
+        480,
+        600,
+        720,
+        840,
+        960,
+        1080,
+        1200,
+        1320,
+        1440,
+        1560,
+        1680,
+        1800,
+        1920
+      ],
+      "startDelayMs": 350,
+      "gapMs": 545
+    },
+    {
+      "artId": "v51-flora-east-07",
+      "sceneName": "surface:v51-flora-east-07",
+      "clipId": "flora-plantain",
+      "x": 2568,
+      "y": 1309,
+      "width": 12,
+      "height": 12,
+      "depth": -1,
+      "originAddition": [
+        0,
+        0
+      ],
+      "maxSwayNative": 0,
+      "frameBoundariesMs": [
+        120,
+        240,
+        360,
+        480,
+        600,
+        720,
+        840,
+        960,
+        1080,
+        1200,
+        1320,
+        1440,
+        1560,
+        1680,
+        1800,
+        1920
+      ],
+      "startDelayMs": 692,
+      "gapMs": 728
+    },
+    {
+      "artId": "v51-flora-east-10",
+      "sceneName": "surface:v51-flora-east-10",
+      "clipId": "flora-plantain",
+      "x": 2304,
+      "y": 1377,
+      "width": 12,
+      "height": 12,
+      "depth": -1,
+      "originAddition": [
+        0,
+        0
+      ],
+      "maxSwayNative": 0,
+      "frameBoundariesMs": [
+        120,
+        240,
+        360,
+        480,
+        600,
+        720,
+        840,
+        960,
+        1080,
+        1200,
+        1320,
+        1440,
+        1560,
+        1680,
+        1800,
+        1920
+      ],
+      "startDelayMs": 140,
+      "gapMs": 912
+    },
+    {
+      "artId": "tree-545-624",
+      "sceneName": "tree:tree-545-624",
+      "clipId": "wind-tree-545-624",
+      "x": 1023,
+      "y": 1123,
+      "width": 138,
+      "height": 131,
+      "depth": 1249,
+      "originAddition": [
+        5,
+        0
+      ],
+      "maxSwayNative": 4,
+      "frameBoundariesMs": [
+        120,
+        240,
+        360,
+        480,
+        600,
+        720,
+        840,
+        960,
+        1080,
+        1200,
+        1320,
+        1440,
+        1560,
+        1680,
+        1800,
+        1920
+      ],
+      "startDelayMs": 54,
+      "gapMs": 831
+    },
+    {
+      "artId": "tree-622-768",
+      "sceneName": "tree:tree-622-768",
+      "clipId": "wind-tree-622-768",
+      "x": 1187,
+      "y": 1435,
+      "width": 106,
+      "height": 106,
+      "depth": 1536,
+      "originAddition": [
+        4,
+        0
+      ],
+      "maxSwayNative": 3,
+      "frameBoundariesMs": [
+        120,
+        240,
+        360,
+        480,
+        600,
+        720,
+        840,
+        960,
+        1080,
+        1200,
+        1320,
+        1440,
+        1560,
+        1680,
+        1800,
+        1920
+      ],
+      "startDelayMs": 552,
+      "gapMs": 1042
+    },
+    {
+      "artId": "tree-503-722",
+      "sceneName": "tree:tree-503-722",
+      "clipId": "wind-tree-503-722",
+      "x": 960,
+      "y": 1318,
+      "width": 94,
+      "height": 131,
+      "depth": 1444,
+      "originAddition": [
+        4,
+        0
+      ],
+      "maxSwayNative": 3,
+      "frameBoundariesMs": [
+        120,
+        240,
+        360,
+        480,
+        600,
+        720,
+        840,
+        960,
+        1080,
+        1200,
+        1320,
+        1440,
+        1560,
+        1680,
+        1800,
+        1920
+      ],
+      "startDelayMs": 501,
+      "gapMs": 1160
+    },
+    {
+      "artId": "tree-808-853",
+      "sceneName": "tree:tree-808-853",
+      "clipId": "wind-tree-808-853",
+      "x": 1560,
+      "y": 1611,
+      "width": 109,
+      "height": 104,
+      "depth": 1710,
+      "originAddition": [
+        4,
+        0
+      ],
+      "maxSwayNative": 3,
+      "frameBoundariesMs": [
+        120,
+        240,
+        360,
+        480,
+        600,
+        720,
+        840,
+        960,
+        1080,
+        1200,
+        1320,
+        1440,
+        1560,
+        1680,
+        1800,
+        1920
+      ],
+      "startDelayMs": 486,
+      "gapMs": 1007
+    },
+    {
+      "artId": "tree-1152-418",
+      "sceneName": "tree:tree-1152-418",
+      "clipId": "wind-tree-1152-418",
+      "x": 2231,
+      "y": 701,
+      "width": 145,
+      "height": 140,
+      "depth": 836,
+      "originAddition": [
+        5,
+        0
+      ],
+      "maxSwayNative": 4,
+      "frameBoundariesMs": [
+        120,
+        240,
+        360,
+        480,
+        600,
+        720,
+        840,
+        960,
+        1080,
+        1200,
+        1320,
+        1440,
+        1560,
+        1680,
+        1800,
+        1920
+      ],
+      "startDelayMs": 104,
+      "gapMs": 1215
+    },
+    {
+      "artId": "v52-tree-east-town-b",
+      "sceneName": "tree:v52-tree-east-town-b",
+      "clipId": "wind-v52-tree-east-town-b",
+      "x": 2661,
+      "y": 1156,
+      "width": 68,
+      "height": 67,
+      "depth": 1218,
+      "originAddition": [
+        3,
+        0
+      ],
+      "maxSwayNative": 2,
+      "frameBoundariesMs": [
+        120,
+        240,
+        360,
+        480,
+        600,
+        720,
+        840,
+        960,
+        1080,
+        1200,
+        1320,
+        1440,
+        1560,
+        1680,
+        1800,
+        1920
+      ],
+      "startDelayMs": 455,
+      "gapMs": 1489
+    },
+    {
+      "artId": "v52-tree-ridge-wood-a",
+      "sceneName": "tree:v52-tree-ridge-wood-a",
+      "clipId": "wind-v52-tree-ridge-wood-a",
+      "x": 1228,
+      "y": 237,
+      "width": 91,
+      "height": 122,
+      "depth": 354,
+      "originAddition": [
+        4,
+        0
+      ],
+      "maxSwayNative": 3,
+      "frameBoundariesMs": [
+        120,
+        240,
+        360,
+        480,
+        600,
+        720,
+        840,
+        960,
+        1080,
+        1200,
+        1320,
+        1440,
+        1560,
+        1680,
+        1800,
+        1920
+      ],
+      "startDelayMs": 675,
+      "gapMs": 1159
+    },
+    {
+      "artId": "v52-tree-west-orchard-a",
+      "sceneName": "tree:v52-tree-west-orchard-a",
+      "clipId": "wind-v52-tree-west-orchard-a",
+      "x": 875,
+      "y": 1045,
+      "width": 81,
+      "height": 85,
+      "depth": 1125,
+      "originAddition": [
+        4,
+        0
+      ],
+      "maxSwayNative": 3,
+      "frameBoundariesMs": [
+        120,
+        240,
+        360,
+        480,
+        600,
+        720,
+        840,
+        960,
+        1080,
+        1200,
+        1320,
+        1440,
+        1560,
+        1680,
+        1800,
+        1920
+      ],
+      "startDelayMs": 43,
+      "gapMs": 1265
+    }
+  ]
+}

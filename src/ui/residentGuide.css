@@ -1,5 +1,6 @@
 .resident-guide {
-  width: min(96vw, calc(94dvh * 16 / 9), 960px);
+  width: min(96vw, 145dvh, 960px);
+  container-type: inline-size;
   max-width: none;
   max-height: none;
   padding: 0;
@@ -16,6 +17,8 @@
 .resident-page {
   position: relative;
   aspect-ratio: 1672 / 941;
+  align-self: start;
+  width: 100%;
 }
 
 .resident-card {
@@ -45,6 +48,7 @@
 
 .resident-sr {
   position: absolute;
+  top: 0;
   width: 1px;
   height: 1px;
   overflow: hidden;

@@ -1,7 +1,7 @@
 {
   "viewport": { "width": 960, "height": 540 },
   "world": { "tile": 40, "cols": 22, "rows": 12 },
-  "player": { "speed": 200, "accel": 20, "size": 22 },
+  "player": { "speed": 142, "accel": 32, "size": 22 },
   "prompt": { "headGap": 5, "fontSize": 14, "radius": 58 },
   "hud": { "barHeight": 46 },
   "colors": {

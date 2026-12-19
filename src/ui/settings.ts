@@ -7,7 +7,7 @@ const tabs = ['营业提示', '声音', '对话', '操作'] as const;
 const switches: ReadonlyArray<ReadonlyArray<readonly [keyof Preferences, string, string]>> = [
   [['newOrder', '新订单提醒', '▤'], ['lowIngredients', '食材不足提醒', '✿'],
     ['cookingDone', '烹饪完成提醒', dishIcon('vegetable_soup')], ['served', '出餐提醒', '♢']],
-  [['reminderSound', '营业提示音', '♪']],
+  [['music', '背景音乐', '♫'], ['reminderSound', '营业提示音', '♪']],
   [['dialoguePortrait', '显示人物立绘', '◈'], ['dialoguePage', '显示对话页码', '▤']],
   [['sprint', '按住 Shift 跑步', '⇧'], ['miniMap', '显示小地图（M）', '▧']],
 ];
