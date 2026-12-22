@@ -1,9 +1,9 @@
+import {greeting} from '../../town/townLife';
+import {mountFarm} from '../westFarm';
 import {deckLift} from '../../town/bridgeDeck';
 import { mountRiverFishing } from '../riverFishing';
 import Phaser from 'phaser';
-import miyaArt from '../../data/characters/miya.json';
 import story from '../../data/story.json';
-import { addCharacterArt, LayeredIdle, preloadCharacterArt } from '../characterSprite';
 import { TOWN_MERCHANT, TOWN_SUPPLIES } from '../../town/qimuTownServices';
 import theme from '../../config/theme.json';
 import { protagonistArt } from '../../config/protagonists';
@@ -33,9 +33,9 @@ const ox=ORIGIN.x*MAP_SCALE,oy=ORIGIN.y*MAP_SCALE;
 
 /** 图册原像素试玩区。静态布景只引用原图；可动人物、脚部碰撞与门点独立。 */
 export class PlazaScene extends Phaser.Scene {
+  private field!:ReturnType<typeof mountFarm>;
   private fishing!:ReturnType<typeof mountRiverFishing>;
-  private miyaIdle!:LayeredIdle;
-  private service:'shop'|'miya'|null=null;
+  private service:'shop'|'resident'|null=null;
   private waterMotion!:ReturnType<typeof mountQimuWaterMotion>;
   private plantBreeze!:ReturnType<typeof mountQimuPlantBreeze>;
   private playerIdleMotion!:ReturnType<typeof bindQimuHeroIdle>;
@@ -60,7 +60,6 @@ export class PlazaScene extends Phaser.Scene {
 
   preload(): void {
     preloadNativeTown(this);
-    preloadCharacterArt(this,miyaArt);
     preloadQimuWildlife(this);
     preloadQimuTownResidents(this);
     preloadQimuPlantBreeze(this);
@@ -82,16 +81,15 @@ export class PlazaScene extends Phaser.Scene {
     this.waterMotion=mountQimuWaterMotion(this);
     this.plantBreeze=mountQimuPlantBreeze(this);
     this.wildlife=mountQimuWildlife(this);
-    this.residents=mountQimuTownResidents(this);
     this.worldObstacles=makeNativeTownCollision();
+    this.residents=mountQimuTownResidents(this,this.worldObstacles);
     if(!canStand(ox+SPAWN.x,oy+SPAWN.y)||!this.worldObstacles.canStandWorld(ox+SPAWN.x,oy+SPAWN.y))throw Error('小馆站点不在可走地表');
     this.motion=new PlayerMotion(this,ox+SPAWN.x,oy+SPAWN.y-FOOT.offset,theme.player.size,FOOT.width,FOOT.height,
       protagonistArt(getState().profile.gender));
     this.motion.groundLift=deckLift;
     this.player=this.motion.target;
     this.fishing=mountRiverFishing(this,this.motion);
-    // Mia retains her original art and ordinary solid standing feet, outside all doors and paths.
-    this.miyaIdle=new LayeredIdle(addCharacterArt(this,miyaArt,TOWN_MERCHANT.x,TOWN_MERCHANT.y));
+    this.field=mountFarm(this,()=>({x:this.player.x,y:this.motion.feetY}),()=>!isLocked()&&!this.leaving&&!this.fishing.active,this.worldObstacles.entries);
     this.playerIdleMotion=bindQimuHeroIdle(this,()=>isLocked()||this.leaving||this.lookoutActive||this.fishing.active||this.motion.hasMoveIntent);
     this.bridgeRails.bindTreeCover(this.playerIdleMotion?.image);
     configureOutdoorAmbient(this,{water:this.waterMotion,plants:this.plantBreeze,idle:{setEnabled:on=>{
@@ -142,17 +140,18 @@ export class PlazaScene extends Phaser.Scene {
     const enabled=!isLocked()&&!this.leaving&&this.worldObstacles.canStandWorld(x,y);
     const near=enabled&&inEntryReach(x-ox,y-oy), lookout=enabled&&atBeaconView(x,y);
     const nearShop=enabled&&Math.abs(x-TOWN_SUPPLIES.x)<23&&y>=TOWN_SUPPLIES.y-3&&y<=TOWN_SUPPLIES.y+26;
-    const nearMiya=enabled&&Math.hypot(x-TOWN_MERCHANT.x,y-TOWN_MERCHANT.y)<=31;
-    this.service=nearShop?'shop':nearMiya?'miya':null;
+    const neighbor=enabled?this.residents.nearby(x,y):undefined;
+    const task=this.field.prompt()??this.fishing.prompt();
+    this.service=near||task?null:nearShop?'shop':neighbor?'resident':null;
     const caption=near?'按 E 回四季小馆':this.lookoutActive?'按 E 结束眺望':lookout?'按 E 眺望灯塔':
-      this.service==='shop'?'按 E 打开货架':this.service==='miya'?'按 E 和米娅说话':this.fishing.prompt();
+      this.service==='shop'?'按 E 打开货架':this.service==='resident'&&neighbor?'按 E 和'+neighbor.name+'说话':task;
     this.atDoor=near;
     this.atLookout=lookout;
     if(caption!==this.shownPrompt){
       this.shownPrompt=caption;
       if(caption)this.prompt.setText(caption);
       emit('prompt',{text:near?door.name:lookout||this.lookoutActive?BEACON_VIEW.name:
-        this.service==='shop'?TOWN_SUPPLIES.name:this.service==='miya'?TOWN_MERCHANT.name:null});
+        this.service==='shop'?TOWN_SUPPLIES.name:this.service==='resident'&&neighbor?neighbor.name:null});
     }
     this.prompt.setVisible(caption!==null&&!isLocked()).setPosition(Math.round(x),Math.round(y+9));
   }
@@ -183,17 +182,20 @@ export class PlazaScene extends Phaser.Scene {
       emit('shop',{id:'miya'});
       return;
     }
-    if(this.service==='miya'){
-      this.motion.interact(TOWN_MERCHANT.x,TOWN_MERCHANT.y);
-      const state=getState();
-      const c=this.cameras.main,v=c.worldView;
+    if(this.service==='resident'){
+      const p=this.residents.nearby(this.player.x,this.motion.feetY);
+      if(!p)return;
+      this.motion.interact(p.x,p.y);
+      const state=getState(),c=this.cameras.main,v=c.worldView;
       const at=(x:number,y:number)=>({x:c.x+(x-v.x)*c.zoom,y:c.y+(y-v.y)*c.zoom});
-      emit('dialogue',{lines:state.flags.met_miya?story.miya_again:story.miya_first,
-        anchors:{miya:at(TOWN_MERCHANT.x,TOWN_MERCHANT.y-67),player:at(this.player.x,this.motion.promptY)}});
-      state.flags.met_miya=true;
+      const first=p.id===TOWN_MERCHANT.id&&!state.flags.met_miya;
+      const stop=p.stops[p.target];
+      const lines=first?story.miya_first:[{speaker:p.name,residentId:p.id,text:greeting(p.id,state.day,p.visits,stop.line)}];
+      emit('dialogue',{lines,anchors:{[p.id]:at(p.x,p.y-67),player:at(this.player.x,this.motion.promptY)}});
+      if(first)state.flags.met_miya=true;
       return;
     }
-    if(this.fishing.interact())return;
+    if(this.field.interact()||this.fishing.interact())return;
     if(!this.atDoor)return;
     this.motion.interact(ox+DOOR.x,oy+DOOR.y);
     this.leaving=true;
@@ -207,12 +209,11 @@ export class PlazaScene extends Phaser.Scene {
     this.motion.move(delta,locked);
     this.bridgeRails.update(this.motion,delta);
     this.waterMotion.update(delta);
-    this.miyaIdle.update(delta);
     if(locked)return;
     this.fishing.update(delta);
     this.plantBreeze.update(delta);
-    this.residents.update(delta);
     const state=getState();
+    this.residents.update(delta,state.minutes,this.player.x,this.motion.feetY);
     this.wildlife.update(delta,this.player.x,this.motion.feetY,state.season,state.minutes);
     this.hudTimer+=delta;
     if(this.hudTimer>=400){

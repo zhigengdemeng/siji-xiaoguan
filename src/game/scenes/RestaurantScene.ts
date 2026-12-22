@@ -1,3 +1,4 @@
+import {preloadLook} from '../townLook';
 import Phaser from 'phaser';
 import { buildRestaurant, floorPreview } from '../restaurantRoom';
 import chairs from '../../../assets/restaurant/chairs.png';
@@ -67,6 +68,7 @@ export class RestaurantScene extends Phaser.Scene {
   }
 
   preload(): void {
+    preloadLook(this);
     if (!this.textures.exists('restaurant-atlas')) this.load.image('restaurant-atlas', interiorUrl);
     if (!this.textures.exists('seat-styles')) this.load.image('seat-styles', chairs);
     if (!this.textures.exists('season-planters')) this.load.image('season-planters', planters);

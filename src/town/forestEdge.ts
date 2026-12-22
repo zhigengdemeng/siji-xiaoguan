@@ -1,34 +1,24 @@
-/** 东侧连片森林已经绘在底图上，不能按独立树的树干碰撞处理。
- * 轮廓以东北地块左上角为原点，向南连续到东南地块，单位为底图像素。 */
-const edge = [
-  [763,853],[783,838],[807,808],[830,823],[850,803],[850,791],
-  [811,774],[825,745],[829,723],[843,698],[861,680],[879,689],
-  [888,706],[903,686],[931,675],[944,680],[962,661],[959,651],
-  [929,636],[933,619],[950,610],[966,578],[980,568],[994,579],
-  [1037,523],[1052,525],[1087,566],[1097,569],[1118,549],[1130,551],
-  [1151,561],[1171,544],[1178,522],[1207,510],[1246,536],[1298,500],
-  [1328,523],[1374,485],[1409,490],[1458,424],[1585,408],
-  [1585,1140],[1400,1154],[1358,1190],[1246,1199],[1255,1158],
-  [1250,1116],[1181,1093],[1137,1068],[1094,1081],[1055,1030],
-  [963,996],[920,974],[884,963],[850,933],[826,917],[798,903],
-  [764,894],[775,862],
-] as const;
+import {forests} from './tiledGround';
 
-// 预先把多边形按行转换成区间，避免移动时逐顶点扫描。
+// 底图像素按行缓存。每个轮廓独立配对，重叠区域仍然阻挡。
 const rows:number[][]=[];
-for(let y=408;y<1199;y++){
-  const crossings:number[]=[];
-  for(let i=0;i<edge.length;i++){
-    const [x0,y0]=edge[i], [x1,y1]=edge[(i+1)%edge.length];
-    if((y0>y)!==(y1>y))crossings.push(x0+(x1-x0)*(y-y0)/(y1-y0));
+for(const forest of forests){
+  const edge=forest.points.map(([x,y])=>[x*2,y*2]);
+  const ys=edge.map(p=>p[1]);
+  const bottom=Math.min(1984,Math.ceil(Math.max(...ys)));
+  for(let y=Math.max(0,Math.ceil(Math.min(...ys)));y<bottom;y++){
+    const crossings:number[]=[];
+    for(let i=0;i<edge.length;i++){
+      const [x0,y0]=edge[i], [x1,y1]=edge[(i+1)%edge.length];
+      if((y0>y)!==(y1>y))crossings.push(x0+(x1-x0)*(y-y0)/(y1-y0));
+    }
+    (rows[y]??=[]).push(...crossings.sort((a,b)=>a-b));
   }
-  rows[y]=crossings.sort((a,b)=>a-b);
 }
 
 /** 世界坐标为脚底中心，检查左右鞋底与脚跟，保留林外窄路。 */
 export function forestBlocked(x:number,y:number):boolean {
-  if(x<4690||y<816||y>2406)return false;
-  const u=x/2-1585, v=Math.floor(y/2);
+  const u=x/2, v=Math.floor(y/2);
   for(let line=v-4;line<=v;line++){
     const spans=rows[line];
     if(!spans)continue;

@@ -1,6 +1,5 @@
 import type Phaser from 'phaser';
-import houses from '../town/preciseCatalogMaskData.json';
-
+import {entities} from '../town/tiledWorld';
 // 西街三户共用街道，从各自的门阶向南接入。装饰全部在地面，不增加障碍。
 export function addWestCourtyards(scene: Phaser.Scene) {
   const ground=scene.add.graphics().setDepth(-1);
@@ -23,7 +22,7 @@ export function addWestCourtyards(scene: Phaser.Scene) {
       }
     }
   }
-  for(const home of houses.entities){
+  for(const home of entities){
     if(!['west_04','west_05','west_06'].includes(home.id)||!home.door)continue;
     const {x,y}=home.door;
     layer=ground;

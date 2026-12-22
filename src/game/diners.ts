@@ -1,3 +1,5 @@
+import {direction,verticalStride} from './residentStride';
+import {drawMealGuest} from './townLook';
 import { guest as dinerProfile } from '../core/guestTaste';
 import { isLocked } from '../core/runtime';
 import Phaser from 'phaser';
@@ -67,9 +69,10 @@ const clothes = [
 ];
 const skins = [['#ffdaab','#d69269'], ['#d99a69','#a86149'], ['#ffe3bd','#eeab88']];
 
-function paintGuest(scene: Phaser.Scene, key: string, seed: number, bite: number, stride = 0) {
+function paintGuest(scene: Phaser.Scene, key: string, seed: number, bite: number, stride = 0, resident?:string) {
   const rng = new Phaser.Math.RandomDataGenerator([String(seed)]);
   const texture = scene.textures.get(key) as Phaser.Textures.CanvasTexture;
+  if(resident)return drawMealGuest(scene,texture,resident,bite,stride);
   const ctx = texture.getContext();
   ctx.clearRect(0, 0, 24, 32);
   const [h, H] = rng.pick(hair);
@@ -122,18 +125,26 @@ function paintGuest(scene: Phaser.Scene, key: string, seed: number, bite: number
 type Point = [number, number];
 export function walk(scene: Phaser.Scene, image: Phaser.GameObjects.Image, seed: number,
   route: Point[], sx: (v: number) => number, sy: (v: number) => number) {
-  let frame = -1, elapsed = 0, index = 1;
+  let frame = -1, elapsed = 0, index = 1, facing='';
   image.setPosition(sx(route[0][0]), sy(route[0][1])).setVisible(true);
   return (delta: number) => {
     if (isLocked()) delta = 0;
     elapsed += delta;
-    const next = Math.floor(elapsed / 155) % 2;
-    if (frame !== next) {
-      frame = next;
-      paintGuest(scene, image.texture.key, seed, 0, frame ? 1 : -1);
-    }
     const [x,y] = route[index];
     const dx = sx(x) - image.x, dy = sy(y) - image.y;
+    const heading=direction(dx,dy),resident=image.getData('resident');
+    const next = resident?Math.floor(elapsed / 76) % 8:Math.floor(elapsed/155)%2;
+    if (frame !== next||heading!==facing) {
+      facing=heading;
+      frame = next;
+      if(resident&&(heading==='up'||heading==='down')){
+        const texture=image.texture as Phaser.Textures.CanvasTexture;
+        const ctx=texture.getContext();
+        ctx.clearRect(0,0,48,64);
+        verticalStride(ctx,resident,heading==='up',next);
+        texture.refresh();
+      }else paintGuest(scene,image.texture.key,seed,0,resident?Math.sin(frame*Math.PI/4)||.01:frame?1:-1,resident);
+    }
     const distance = Math.hypot(dx, dy);
     const ratio = distance ? Math.min(1, delta * .115 / distance) : 1;
     if (dx) image.setFlipX(dx < 0);
@@ -146,13 +157,13 @@ export function walk(scene: Phaser.Scene, image: Phaser.GameObjects.Image, seed:
 export function createDiners(scene: Phaser.Scene, sx: (v: number) => number, sy: (v: number) => number, player: Phaser.GameObjects.Rectangle, graph: ReturnType<typeof import('./roomRoutes').routes>) {
   const seats = TABLES.flatMap((table, index) => ('solo' in table ? [false] : [false, true]).map(right => {
     const key = 'diner-' + table.id + (right ? '-right' : '-left');
-    if (!scene.textures.exists(key)) scene.textures.createCanvas(key, 24, 32);
+    if (!scene.textures.exists(key)) scene.textures.createCanvas(key,48,64);
     const [left, y] = table.seat;
     const x = right ? table.box[0] + table.box[2] - left : left;
     const guest = scene.add.image(sx(x), sy(y) + 16, key).setOrigin(0.5, 1)
-      .setScale(1.7).setFlipX(right).setDepth(sy(y) + 17);
+      .setScale(.94).setFlipX(right).setDepth(sy(y) + 17);
     scene.tweens.add({
-      targets: guest, scaleY: 1.73, duration: 1450 + 90 * index,
+      targets: guest, scaleY: .955, duration: 1450 + 90 * index,
       delay: right ? 730 : 0, ease: 'Sine.easeInOut', repeat: -1, yoyo: true,
     });
 
@@ -173,7 +184,7 @@ export function createDiners(scene: Phaser.Scene, sx: (v: number) => number, sy:
     const y = sy(s.table.seat[1])+16;
     s.guest.setPosition(sx(s.x),y).setVisible(true).setFlipX(s.right).setDepth(y+1);
     s.age = s.pose = 0;
-    paintGuest(scene,s.key,s.seed,0);
+    paintGuest(scene,s.key,s.seed,0,0,s.guest.getData('resident'));
   }
 
   function update(_time:number, delta:number) {
@@ -209,7 +220,7 @@ export function createDiners(scene: Phaser.Scene, sx: (v: number) => number, sy:
       }
       if (s.pose !== pose) {
         s.pose=pose;
-        paintGuest(scene,s.key,s.seed,pose);
+        paintGuest(scene,s.key,s.seed,pose,0,s.guest.getData('resident'));
       }
       const label=s.label;
       if (!label) continue;
@@ -251,6 +262,9 @@ export function createDiners(scene: Phaser.Scene, sx: (v: number) => number, sy:
       }
       const person=dinerProfile(ticket);
       s.name=person.name;
+      const companions=['ed','sasuke','naruto','pain'];
+      const pair=seats.filter(a=>a.right).indexOf(s);
+      s.guest.setData('resident',s.right?companions[(pair+day)%companions.length]:person.id);
       s.seed=s.right ? dinerSeed+day*10007+s.index*103+person.identity*31 : 101+person.identity*307;
       if (initialized && ticket.step==='ordered') {
         s.guest.setVisible(false);

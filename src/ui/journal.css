@@ -1,0 +1,50 @@
+
+ .stage .work-panel.journal-panel{width:min(95%,768px);padding:11px 14px 14px}.journal .pantry.pack{grid-template-columns:231px 1fr;gap:13px}
+ .journal .tabs{display:flex;gap:5px;padding:7px 0}.journal .tabs button{font-size:14px;padding:4px 15px}
+ .journal .tabs button[aria-pressed=true],.journal .sel{background:#e7edbd;color:#384120;border-color:#626f36;box-shadow:inset 0 0 0 2px #748142}
+ .journal .tabs button[aria-pressed=true]{background:#5a6735;color:#fff9d6;box-shadow:inset 0 2px #89974e}
+ .journal .box{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}.journal .sq,.journal .hero,.journal .detail{background:#f4d4a3;border:1px solid #c38b58;border-radius:5px;position:relative;display:flex;align-items:center;justify-content:center;height:51px;box-shadow:inset 0 2px #dbaf7f,inset 0 -2px #ffeac6}
+ .journal .sq.sel{background:#edf0bf;border-color:#5c7134;box-shadow:inset 0 0 0 2px #72813d}
+ .journal .sq b,.journal .sq small{position:absolute;right:4px;bottom:1px;font-size:12px;color:#462713;text-shadow:0 1px #ffecba}
+ .journal .sq small{top:2px;left:4px;font-weight:bold;color:#8e5530}
+ .journal .sq .food-art{width:39px}.journal .sq svg{width:33px;max-height:36px}
+ .journal .hero{height:216px;justify-content:space-evenly;background:#ffedc6}
+ .journal .hero .keeper-avatar{height:128px;flex-basis:128px}
+ .journal .gear{display:grid;gap:4px}.journal .gear .sq{width:47px;height:44px}
+ .journal .detail{height:39px;margin-top:6px;background:#fff1cf;gap:10px;padding:0 11px;justify-content:flex-start;box-shadow:none}
+ .journal .detail span{margin-left:auto;font-size:13px}.journal .quick{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin-top:10px;padding:5px;background:#68371f;border-radius:6px}
+ .journal .quick .sq{height:48px}.journal .quick .food-art{width:32px}
+
+.journal .sq{min-width:0;color:#513320;padding:0;cursor:pointer}
+.journal .sq:hover,.journal .sq:focus-visible{outline:2px solid #89964a;outline-offset:-3px}
+.journal .sq>*{pointer-events:none}
+.journal .sq:disabled{opacity:1;cursor:default}
+.journal .tabs{flex-wrap:wrap}
+.journal .tools .sq{width:52px}
+.journal .detail button{padding:2px 7px;font-size:12px}
+.journal .detail{gap:5px}
+.journal .pack{min-width:0}
+.journal .tabs .last{margin-left:auto}
+.journal .content{min-height:min(355px,55vh)}
+.journal .keeper-avatar img{height:400%;width:600%;max-width:none;image-rendering:pixelated}
+.journal .keeper-avatar{display:block;overflow:hidden}
+.journal .quick .sq small{position:absolute;right:auto}
+@media(max-width:700px),(max-height:480px){
+.journal .pantry.pack{grid-template-columns:28% 1fr;gap:5px}
+.journal .hero .keeper-avatar{flex-basis:76px;height:76px}
+.journal .hero{height:168px}
+.journal .sq{height:39px}
+.journal .gear .sq{height:34px;width:35px}
+.journal .sq svg,.journal .sq .food-art,.journal .quick .sq .food-art{width:min(28px,75%)}
+.journal .tabs button{padding:3px 6px;font-size:12px}
+.journal .detail{font-size:11px;padding:0 3px;flex-wrap:wrap}
+.journal .detail span{font-size:11px}
+.journal .pack h4{font-size:12px;padding:4px}
+.journal .quick .sq{height:34px}
+}
+@media(max-width:470px){
+.journal .pantry.pack{grid-template-columns:1fr}
+.journal .hero{height:84px}
+.journal .gear{grid-template-columns:repeat(2,1fr)}
+.journal .quick{grid-template-columns:repeat(5,1fr)}
+}

@@ -62,7 +62,7 @@ export function openSettings(parent: HTMLElement, stage: HTMLElement, backToTitl
         ${tab === 1 ? '<button type="button" class="settings-button" data-sample>试听提示音</button>' : ''}
         ${tab === 3 ? `<div class="settings-keys">
           <span>移动 <kbd>WASD</kbd> <kbd>方向键</kbd></span><span>互动 <kbd>E</kbd></span>
-          <span>装修 <kbd>R</kbd></span><span>营业手册 <kbd>B</kbd></span><span>材料袋 <kbd>I</kbd></span>
+          <span>装修 <kbd>R</kbd></span><span>营业手册 <kbd>B</kbd></span><span>背包 <kbd>I</kbd></span>
           <button type="button" class="settings-button" data-fullscreen ${document.fullscreenEnabled ? '' : 'disabled'}>切换全屏</button>
         </div>` : ''}
       </div>

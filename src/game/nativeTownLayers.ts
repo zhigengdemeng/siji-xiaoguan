@@ -8,8 +8,7 @@ import Phaser from 'phaser';
 import { displayBox,NATIVE_TILES,NATIVE_LAYERS, PIXEL_WORLD,type NativeTownImage } from '../town/nativeTownArt';
 import { ForegroundOcclusion } from './foregroundOcclusion';
 import type { PlayerMotion } from './playerMotion';
-import { polygonContains } from '../town/catalogGeometry';
-import woodenTreads from '../town/nativePortTreadGround.json' with {type:'json'};
+import {treads} from '../town/tiledGround';
 import {addWestSlopeFence} from './westSlopeFence';
 const KEY_PREFIX='native-town:v6:';
 const sources=[...NATIVE_TILES,...NATIVE_LAYERS];
@@ -47,7 +46,14 @@ export function mountNativeTown(scene:Phaser.Scene) {
     else if(art.id==='foreground:shop')covers.push(sprite.setDepth(depth-16));
     else if(art.kind==='house'||art.id.startsWith('foreground:')){
       const front=depth-16;
-      rails.add(sprite,front,{left:x+16,right:x+art.w*PIXEL_WORLD-16,top:y+14,bottom:depth},.31);
+      rails.add(sprite,front,{left:x+16,right:x+art.w*PIXEL_WORLD-16,top:y+14,bottom:depth},.36,(px,py)=>{
+        // Test actual roof pixels, not the transparent corners of the sprite.
+        for(const h of [38,18,5]){
+          const u=Math.floor((px-x)/PIXEL_WORLD),v=Math.floor((py-h-y)/PIXEL_WORLD);
+          if(v>=0&&v<art.h&&scene.textures.getPixelAlpha(u,v,k)>95)return true;
+        }
+        return false;
+      });
     }
     if(art.id==='port_03')harborSteps={sprite,depth:sprite.depth};
     if(art.id==='foreground:square_02'||art.id==='catalog-centralBush')teaDoorFront.push({sprite,depth:sprite.depth});
@@ -96,7 +102,7 @@ export function mountNativeTown(scene:Phaser.Scene) {
       if(harborSteps) {
         // We step in front of the wall on the actual carved threshold, not behind the opaque house.
         // This changes only z-order while the same verified alpha and foot slices block the posts.
-        const walksOntoPorch=polygonContains(x,y,woodenTreads.logical);
+        const walksOntoPorch=treads.some(p=>p.contains(x,y));
         const depth=walksOntoPorch?Math.min(harborSteps.depth,player.feetY-1):harborSteps.depth;
         if(harborSteps.sprite.depth!==depth)harborSteps.sprite.setDepth(depth);
       }

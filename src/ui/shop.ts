@@ -163,7 +163,7 @@ export function openShop(parent: HTMLElement, shopId: string, onDone?: () => voi
     }
     if (complete) fill.remove();
     emit('hud', { reason: 'shop' });
-    emit('toast', { text: `食材已放入材料袋，花费 ${total} 金币`, tone: 'good' });
+    emit('toast', { text: `食材已放入背包，花费 ${total} 金币`, tone: 'good' });
     reset();
   };
 

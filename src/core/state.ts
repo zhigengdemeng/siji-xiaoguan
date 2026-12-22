@@ -52,7 +52,9 @@ export interface GameState {
   gold: number;
   inventory: InventoryItem[];
   shoppingRecipe?: string;
+  shortcuts?: string[];
   angling?: import('./fishing').Angling;
+  farm?: import('./farm').Farm;
   fishSales?: {day:number; season:Season; sold:string[]};
   interactions: number;
   flags: Record<string, boolean>;

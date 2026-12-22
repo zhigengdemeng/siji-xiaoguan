@@ -1,9 +1,10 @@
+import {prefab} from '../town/tiledWorld';
 import {anchors,footAt} from '../town/fenceLines';
 import type Phaser from "phaser";
 type WestFence = {id: string; x: number; y: number; w: number; h: number; kind: string};
 /** 西坡两道折线栏的脚线不是单个深度。只拆 Phaser 子帧，不改底图和 M 画面。 */
 export function addWestSlopeFence(scene:Phaser.Scene,art:WestFence,key:string,scale:number):boolean {
-  const foot=anchors[art.id];
+  const foot=anchors[prefab(art.id)];
   if(!foot || art.w!==foot[foot.length-1][0]+1)return false;
   const texture=scene.textures.get(key);
   let a=0;

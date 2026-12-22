@@ -1,17 +1,21 @@
 import data from './catalogGeometry.json' with {type:'json'};
+import district from './catalogDistrict.json' with {type:'json'};
+import { restaurantReach, townPlace } from './tiledPlaces';
 
 type Point=readonly number[];
 type Shape=readonly Point[];
 export const SCALE=4;
 export const W=data.width*SCALE, H=data.height*SCALE;
 export const FOOT={width:16,height:10,offset:5};
-export const DOOR={x:data.entrance.door[0]*SCALE,y:data.entrance.door[1]*SCALE};
-export const SPAWN={x:data.entrance.spawn[0]*SCALE,y:data.entrance.spawn[1]*SCALE};
+const ox=district.origin[0]*SCALE,oy=district.origin[1]*SCALE;
+function localPosition({x,y}:{x:number,y:number}){return {x:x-ox,y:y-oy};}
+export const DOOR=localPosition(townPlace('entrance','restaurant').position);
+export const SPAWN=localPosition(townPlace('spawn','player').position);
 export const P4=data.page4;
 export const SOURCE=data.source;
 const allows=data.walk as Point[][];
 const solids=data.solids as {id:string;outline:Point[]}[];
-const reach=data.entrance.reach;
+const reach=restaurantReach();
 
 /** 面积在地面投影坐标中计算，画里房檐和泉水顶不是脚碰撞。 */
 export function polygonContains(x:number,y:number,poly:Shape):boolean {
@@ -40,7 +44,7 @@ export function canStand(x:number,y:number):boolean {
 }
 
 export function inEntryReach(x:number,y:number):boolean {
-  return x>=reach[0]*SCALE&&x<=reach[2]*SCALE&&y>=reach[1]*SCALE&&y<=reach[3]*SCALE;
+  return x>=reach.left-ox&&x<=reach.right-ox&&y>=reach.top-oy&&y<=reach.bottom-oy;
 }
 
 export function canEnter(x:number,y:number):boolean {

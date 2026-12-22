@@ -1,9 +1,10 @@
+import {well} from '../town/farmLayout';
 import type Phaser from 'phaser';
 
 // 田边盛水的木桶，桶箍、木板和倒影对齐两倍像素网格。
 export function addFarmWater(scene:Phaser.Scene){
-  scene.add.ellipse(1502,3185,62,14,0x413316,.35).setDepth(-1);
-  const g=scene.add.graphics().setDepth(3188).setName('farm-water-butt');
+  scene.add.ellipse(well.x+4,well.y-3,62,14,0x413316,.35).setDepth(-1);
+  const g=scene.add.graphics().setPosition(well.x-1498,well.y-3188).setDepth(well.y).setName('farm-water-butt');
   function rect(x:number,y:number,w:number,h:number,color:number){
     g.fillStyle(color).fillRect(1474+x*2,3136+y*2,w*2,h*2);
   }

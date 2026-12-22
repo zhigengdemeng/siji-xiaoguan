@@ -1,4 +1,6 @@
-import { yardProps, lines } from '../town/yardProps';
+import {craftGoods} from './craftGoods';
+import {shoreGoods} from './shoreGoods';
+import { yardProps, lines, porchItems } from '../town/yardProps';
 import type Phaser from 'phaser';
 
 export function addStreetGardens(scene:Phaser.Scene){
@@ -85,7 +87,10 @@ export function addStreetGardens(scene:Phaser.Scene){
   const boots=[
     '.xxxxx..xxxxx..','.xcbtx..xcbtx..','.xtttx..xtttx..','.xtttx..xtttx..',
     '.xtttxx.xtttxx.','.xttcctxxttcctx','.xxxxxx.xxxxxx.'];
-  const designs={postbox,planter,boots,loaves};
+  const grain=[
+    '....lll...ll.....','..lmhhmlllhmlml..','.llmhllmlmhhlmlm.','xwwllllllllllwwx.',
+    'xmlwwwwwwwwwwmwx.','.xbmmmmmmmmmmwx..','..xxxxxxxxxxxx...'];
+  const designs={postbox,planter,boots,loaves,grain};
   for(const [id,x,y] of yardProps)prop(x,y,designs[id]);
   // 晾衣绳留在院内，避开门前的石板路。
   function laundry(x:number,y:number){
@@ -104,4 +109,77 @@ export function addStreetGardens(scene:Phaser.Scene){
     }
   }
   for(const [x,y] of lines)laundry(x,y);
+
+  const goods:Record<string,string[]>={
+    ...designs,...craftGoods,...shoreGoods,
+    logs:['.......xxxxx.......','......xmmmlwx......','.....xwhmalmwx.....','...xxxbmllmwbbxx...','..xhlmxxxxxxxllmx..','.xlaalwxxxxmlalwwx.','.xmlamwxxxxwlammwx.','..xxxxxxxwxxxxxxx..','xllllwwwxwxmlmmwwxx','xwhaamlwxwxmlahmwbx','xmmllwwwxwxwmllwwbx','.xxxxxxxxxxxxxxxxx.'],
+    herbs:['..gyg....gyg....','..gvy...gvy..gy.','...gvg..gv..gvg.','.gy.gvg.vg.gvg..','..gvgvgvvggvg...','...ggggggggg....','..xxxxxxxxxxx...','.xphhhppppprrx..','.xrrrrrrrrrrbx..','..xmmwwwwwwbx...','..xppppppprbx...','...xprrrrrbx....','...xwwwwwwbx....','....xxxxxxx.....'],
+    sack:['....xlllx......','....xwwwx......','...xhlllmx.....','..xhlllllmx....','.xhllllllmmx...','xhhllllllmwwx..','xhhlwlwlllmwx..','xhlllwllmlmwx..','xllmlwmmmmmwx..','xwmmmmmmmmwwx..','.xxxxxxxxxxx...'],
+    fish:['......x...x.....','..xttx..xcctx...','.xchhctxtchhtxx.','.xtcctxhtcttctx.','xxxxxxxxxxxxxxxx','xhlmlwmmlwmlmwwx','xwwwwwwwwwwwwwbx','xlwmmlmllmlmwmwx','xwwwwwwwwwwwwwbx','.xxxxxxxxxxxxxx.'],
+  };
+  const trails:Record<string,[number,number]>={east_01:[-271,61],east_02:[-79,39],fishery:[-24,43],east_03:[-206,102]};
+  for(const {x,y,door,kind,ground:surface,length,id} of porchItems){
+    const rows=goods[kind];
+    prop(x,y,rows);
+    if(surface==='paving')continue;
+    if(length)path(door.x,door.y-7,4,length);
+    // 石阶以外只留下断续脚印，通到附近的土路。
+    const worn=trails[id];
+    if(worn&&length){
+      const [dx,dy]=worn;
+      const steps=Math.ceil(Math.hypot(dx,dy)/4);
+      for(let i=0;i<steps;i++){
+        const t=i/steps;
+        const u=door.x+4+dx*(1-Math.cos(t*1.57));
+        const v=door.y+length-10+dy*Math.sin(t*1.57)+Math.sin(t*7)*5;
+        const fade=Math.min(1,(1-t)*7);
+        const w=rand(6)+8;
+        tile(u-w,v-5+rand(5),w*2,12+rand(6),0x86662b,.29*fade);
+        tile(u-w+2,v-3+rand(4),w*2-3,9+rand(4),0xf1c274,.34*fade);
+        tile(u+rand(22)-11,v+rand(5),6,2,0xffde98,.78*fade);
+        tile(u+(i%2?-w:w),v+rand(5),4,2,0x916533,.5*fade);
+      }
+    }
+    const side=Math.sign(x-door.x);
+    if(surface==='garden'){
+      patch(x+side*23,y-3,28,kind==='herbs'?rose:cream);
+      if(length)patch(door.x-side*45,y+1,36,rose);
+    }else if(surface==='shore'){
+      // 潮湿砂砾和木板边的盐白碎石，给吊脚楼留出崖边。
+      for(let j=0;j<17;j++){
+        const u=x+rand(52)-26,v=y+rand(10);
+        tile(u,v,6,3,0x55452e,.5);
+        tile(u,v-2,4,2,j%3?0xb79c70:0xffebbe);
+      }
+    }else if(surface==='field'||kind==='flour'){
+      for(let j=0;j<21;j++){
+        const u=x+rand(46)-23,v=y+rand(13);
+        tile(u,v,4,2,0x744220,.55);
+        tile(u,v-1,2,2,kind==='seedlings'?0xafdb41:0xffda80);
+      }
+    }
+    for(let i=0;i<12;i++){
+      const u=door.x+rand(39)-19,v=door.y+rand(13)-5;
+      tile(u,v,rand(5)+2,2,0x865331,.26);
+    }
+    if(id==='workshop'||id==='east_04'){
+      // 东岸的台阶离主路较远，石板后续上车辙和磨损的草地。
+      const run=id==='workshop'?91:66;
+      const sign=id==='workshop'?-1:1;
+      for(let j=22;j<run;j+=2){
+        const u=door.x+3+sign*Math.round(Math.sin(j/run*Math.PI)*7);
+        const w=9+rand(5)+(j>run-14?6:0);
+        tile(u-w,door.y+j,2*w,2,0x92712f,.46);
+        tile(u-w+rand(5),door.y+j,2*w-4,2,0xe8ae56,.56);
+        tile(u-w-rand(7),door.y+j,4,2,0xe5b568,.69);
+        tile(u+w+rand(4),door.y+j,4,2,0x80612a,.48);
+        if(rand(3)===0)tile(u+rand(18)-9,door.y+j,6,2,0xfbd687);
+      }
+      if(id==='workshop')for(let j=0;j<20;j++){
+        const a=x+rand(54)-19,b=y+rand(17)+5;
+        tile(a,b,5,3,0x865228);
+        tile(a,b-1,4,2,0xfacf89);
+      }
+    }
+  }
 }

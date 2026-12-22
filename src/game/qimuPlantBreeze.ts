@@ -1,3 +1,4 @@
+import {displacement} from '../town/tiledWorld';
 import Phaser from 'phaser';
 import data from '../town/qimuPlantBreezeData.json';
 import plantsUrl from '../../assets/native-breeze/plants.png';
@@ -24,7 +25,10 @@ export interface PlantBreezeHandle {
 }
 const groups=data.clips as unknown as Record<string,WindClip>;
 const blocks=data.atlas.blockFormat as unknown as Record<string,FrameGeometry>;
-const actors=data.actors as WindActor[];
+const actors=(data.actors as WindActor[]).map(a=>{
+  const d=displacement(a.artId);
+  return d?{...a,x:a.x+d.dx/2,y:a.y+d.dy/2,depth:a.depth+(a.depth>=0?d.dy/2:0)}:a;
+});
 const worldPerPixel=data.unitNative;
 
 export function preloadQimuPlantBreeze(scene:Phaser.Scene):void {

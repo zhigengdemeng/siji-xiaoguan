@@ -1,10 +1,14 @@
-// 横坐标与桥面中心线均用世界像素。两端延伸到岸上的土路，保证衔接。
-const decks=[
-  [[3700,2006],[3788,2006],[3830,1996],[3890,1964],[3940,1934],[3990,1928],[4040,1936],[4100,1964],[4178,2000],[4232,2000]],
-  [[3690,2800],[3760,2800],[3810,2788],[3860,2766],[3920,2758],[3980,2766],[4040,2786],[4100,2798],[4160,2798]]
-];
+import {objects} from './tiledWorld';
+const lines=objects('桥面通行线');
+const decks=['north','south'].map(name=>{
+  const matches=lines.filter(l=>l.name===name);
+  const [line]=matches;
+  if(matches.length!==1||line.rotation||!line.polyline||line.polyline.length<2)throw Error('需要一条未旋转的桥面折线 '+name);
+  const points=line.polyline.map(p=>[(line.x+p.x)*2,(line.y+p.y)*2]);
+  if(points.some(([x],i)=>i>0&&x<=points[i-1][0]))throw Error('桥面控制点须从左到右排列 '+name);
+  return points;
+});
 export function deckY(x:number,y:number){
-  if(x<3690||x>4232||y<1870||y>2850)return;
   const points=y<2200?decks[0]:decks[1];
   if(x<points[0][0])return;
   for(let i=1;i<points.length;i++){

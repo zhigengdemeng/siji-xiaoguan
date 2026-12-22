@@ -1,5 +1,6 @@
 import gameConfig from '../config/game.json';
 import type { GameState } from './state';
+import { growFarm } from './farm';
 
 export function clockText(minutes: number): string {
   const clamped = Math.max(0, Math.min(24 * 60, Math.round(minutes)));
@@ -25,6 +26,7 @@ export function advance(state: GameState, realDeltaMs: number): boolean {
 
 /** 睡觉进入第二天，回到早上 8 点 */
 export function nextDay(state: GameState): void {
+  if (state.farm) growFarm(state.farm);
   state.day += 1;
   state.minutes = gameConfig.dayStartMinute;
 }

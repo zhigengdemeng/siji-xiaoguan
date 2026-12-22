@@ -1,0 +1,142 @@
+{
+  "type": "map",
+  "version": "1.10",
+  "orientation": "orthogonal",
+  "width": 177,
+  "height": 111,
+  "tilewidth": 18,
+  "tileheight": 18,
+  "infinite": false,
+  "renderorder": "right-down",
+  "nextlayerid": 4,
+  "nextobjectid": 9,
+  "tilesets": [],
+  "layers": [
+    {
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "id": 1,
+      "type": "imagelayer",
+      "name": "西南底图",
+      "locked": true,
+      "image": "../../assets/native-town/terrain/sw.png",
+      "offsety": 992
+    },
+    {
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "id": 2,
+      "name": "农田",
+      "type": "objectgroup",
+      "objects": [
+        {
+          "id": 1,
+          "name": "田1",
+          "type": "plot",
+          "x": 728,
+          "y": 1459,
+          "width": 72,
+          "height": 36,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 2,
+          "name": "田2",
+          "type": "plot",
+          "x": 818,
+          "y": 1459,
+          "width": 54,
+          "height": 36,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 3,
+          "name": "田3",
+          "type": "plot",
+          "x": 728,
+          "y": 1513,
+          "width": 72,
+          "height": 36,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 4,
+          "name": "田4",
+          "type": "plot",
+          "x": 818,
+          "y": 1513,
+          "width": 54,
+          "height": 36,
+          "rotation": 0,
+          "visible": true
+        }
+      ]
+    },
+    {
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "id": 3,
+      "type": "objectgroup",
+      "name": "资源",
+      "objects": [
+        {
+          "id": 5,
+          "type": "tree",
+          "name": "tree",
+          "point": true,
+          "x": 930,
+          "y": 1485,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 6,
+          "type": "gather",
+          "name": "gather",
+          "point": true,
+          "x": 911,
+          "y": 1552,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 7,
+          "type": "well",
+          "name": "well",
+          "point": true,
+          "x": 749,
+          "y": 1594,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 8,
+          "type": "bench",
+          "name": "bench",
+          "point": true,
+          "x": 722,
+          "y": 1575,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true
+        }
+      ]
+    }
+  ]
+}

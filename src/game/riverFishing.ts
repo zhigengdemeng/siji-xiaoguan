@@ -5,10 +5,7 @@ import { isLocked } from '../core/runtime';
 import { BANKS, RODS, BAITS, FLOATS, zoneWidth, chooseFish, landFish, newFight, reel, totalCaught, type Fish, type Angling } from '../core/fishing';
 import type { PlayerMotion } from './playerMotion';
 
-const spots = [
-  { x:3990, y:2260, water:4136, bank:0 },
-  { x:4180, y:1500, water:4038, bank:1 },
-];
+import { FISHING_SPOTS as spots } from '../town/tiledPlaces';
 
 export function mountRiverFishing(scene:Phaser.Scene, player:PlayerMotion) {
   const gear=scene.add.graphics().setDepth(9000).setName('fishing-gear');

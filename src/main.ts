@@ -118,6 +118,10 @@ function showSettings(): void {
 
 window.addEventListener('keydown', (event) => {
   if (!phaserGame || event.repeat || isLocked()) return;
+  if (/^Digit[0-9]$/.test(event.code) && !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey && !screenRoot.querySelector('.modal-mask')) {
+    openInventory(uiRoot,(Number(event.code.slice(-1))+9)%10);
+    return;
+  }
   switch (event.code) {
     case 'KeyI': showInventory(); break;
     case 'KeyM':

@@ -1,0 +1,77 @@
+{
+  "catalog-basket": {
+    "map": true,
+    "y": 1183,
+    "h": 22,
+    "w": 23,
+    "x": 1599,
+    "image": "street/market/basket.png"
+  },
+  "catalog-southCrates": {
+    "map": true,
+    "y": 1198,
+    "h": 33,
+    "w": 40,
+    "x": 1610,
+    "image": "street/market/southCrates.png"
+  },
+  "catalog-flowerPot": {
+    "map": true,
+    "y": 1195,
+    "h": 29,
+    "w": 40,
+    "x": 1795,
+    "image": "street/market/flowerPot.png"
+  },
+  "catalog-westLamps": {
+    "map": true,
+    "y": 1091,
+    "h": 61,
+    "w": 24,
+    "x": 1401,
+    "image": "street/market/westLamps.png"
+  },
+  "district": {
+    "image": "street/market/district.png"
+  },
+  "catalog-bench": {
+    "map": true,
+    "y": 1158,
+    "h": 55,
+    "w": 63,
+    "x": 1379,
+    "image": "street/market/bench.png"
+  },
+  "catalog-sign": {
+    "map": true,
+    "y": 1164,
+    "h": 52,
+    "w": 38,
+    "x": 1839,
+    "image": "street/market/sign.png"
+  },
+  "catalog-parasol": {
+    "map": true,
+    "y": 1130,
+    "h": 71,
+    "w": 67,
+    "x": 1733,
+    "image": "street/market/parasol.png"
+  },
+  "catalog-northCart": {
+    "map": true,
+    "y": 1139,
+    "h": 40,
+    "w": 56,
+    "x": 1597,
+    "image": "street/market/northCart.png"
+  },
+  "catalog-eastLamps": {
+    "map": true,
+    "y": 1090,
+    "h": 64,
+    "w": 24,
+    "x": 1862,
+    "image": "street/market/eastLamps.png"
+  }
+}

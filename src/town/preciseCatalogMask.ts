@@ -92,6 +92,7 @@ export function createPreciseCollision(manifest:CollisionManifest, options:Colli
   const foot=options.playerFoot??PLAYER_FOOT;
   assert(anyOfEvery([foot.width,foot.height],Number.isFinite)&&foot.width>0&&foot.height>0,'无效的角色脚框');
   const half=foot.width/2,height=foot.height;
+  const moving=new Map<string,CollisionEntry>();
   const entries:CollisionEntry[]=[];
   const byId=new Map<string,CollisionEntry>();
   const chunks=new Map<number,CollisionEntry[]>();
@@ -122,6 +123,11 @@ export function createPreciseCollision(manifest:CollisionManifest, options:Colli
     }
     const entry:CollisionEntry=Object.freeze({entity:row,bounds:bounds(parts),rects:Object.freeze(parts)});
     byId.set(row.id,entry);entries.push(entry);
+    // 流动居民不能写入固定空间桶，否则出发后原地仍会挡路。
+    if(row.id.startsWith('feet-')){
+      moving.set(row.id,entry);
+      continue;
+    }
     const br=entry.bounds;
     const x0=Math.floor(br.x/BUCKET),y0=Math.floor(br.y/BUCKET);
     const x1=Math.floor((br.x+br.w)/BUCKET),y1=Math.floor((br.y+br.h)/BUCKET);
@@ -131,8 +137,19 @@ export function createPreciseCollision(manifest:CollisionManifest, options:Colli
       if(list)list.push(entry);else chunks.set(key,[entry]);
     }
   }
+  function moveFeet(id:string,x:number,y:number){
+    const entry=moving.get('feet-'+id);
+    if(!entry||!Number.isFinite(x)||!Number.isFinite(y))throw Error('无效居民脚点 '+id);
+    const pos={x:x-entry.bounds.w/2,y:y-entry.bounds.h};
+    Object.assign(entry.bounds,pos);
+    Object.assign(entry.rects[0],pos);
+    Object.assign(entry.entity,pos,{depth:y});
+  }
   function hit(x:number,y:number,u:number=x,v:number=y,ignoreId?:string):CollisionEntry | undefined {
     if(!anyOfEvery([x,y,u,v],Number.isFinite))return undefined;
+    for(const entry of moving.values()){
+      if(entry.entity.id!==ignoreId&&sweep(entry.bounds,x,y,u,v,half,height))return entry;
+    }
     const x0=Math.max(0,Math.floor((Math.min(x,u)-half)/BUCKET));
     const y0=Math.max(0,Math.floor((Math.min(y,v)-height)/BUCKET));
     const x1=Math.min(chunkMaxX,Math.floor((Math.max(x,u)+half)/BUCKET));
@@ -159,6 +176,7 @@ export function createPreciseCollision(manifest:CollisionManifest, options:Colli
   /** 实体逐像素命中，不计算角色脚框膨胀；用于对照遮罩和实际纹理。 */
   function entityAtWorld(x:number,y:number):CollisionEntity|undefined {
     if(!anyOfEvery([x,y],Number.isFinite)||x<0||y<0||x>=manifest.worldWidth||y>=manifest.worldHeight)return undefined;
+    for(const entry of moving.values())if(inRect(x,y,entry.bounds))return entry.entity;
     return chunks.get(bucket(Math.floor(x/BUCKET),Math.floor(y/BUCKET)))?.find(
       p=>inRect(x,y,p.bounds)&&p.rects.some(r=>inRect(x,y,r))
     )?.entity;
@@ -181,7 +199,7 @@ export function createPreciseCollision(manifest:CollisionManifest, options:Colli
     if(row.entry)assert(canStandWorld(row.entry.x,row.entry.y),'入场点埋入实体：'+row.id);
   }
   return Object.freeze({
-    treeMode, entries:Object.freeze(entries), get:(id:string)=>byId.get(id),
+    moveFeet,treeMode, entries:Object.freeze(entries), get:(id:string)=>byId.get(id),
     canStandWorld,canMoveWorld,hit,entityAtWorld,doorAt,
   });
 }

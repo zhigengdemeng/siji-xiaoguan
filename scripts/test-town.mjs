@@ -2,15 +2,24 @@ import assert from 'node:assert/strict';
 import { build } from 'esbuild';
 
 const result = await build({
-  stdin: {contents: `export {makeNativeTownCollision} from './src/town/nativeTownCollision';
+  stdin: {contents: `export {porchItems,yardProps} from './src/town/yardProps'; export {plots,nearby,farmBases} from './src/town/farmLayout'; export {makeNativeTownCollision} from './src/town/nativeTownCollision';
     export {outdoorAmbientFlags} from './src/game/qimuAmbientPolicy';
     export {resolve,canStand} from './src/town/catalogTownRoutes';`, resolveDir:process.cwd()},
   bundle:true,write:false,format:'esm',platform:'node'
 });
-const {makeNativeTownCollision,resolve,canStand,outdoorAmbientFlags} = await import('data:text/javascript;base64,'+Buffer.from(result.outputFiles[0].contents).toString('base64'));
+const {porchItems,yardProps,plots,nearby,farmBases,makeNativeTownCollision,resolve,canStand,outdoorAmbientFlags} = await import('data:text/javascript;base64,'+Buffer.from(result.outputFiles[0].contents).toString('base64'));
 const map=makeNativeTownCollision();
 const houses=map.entries.filter(r=>r.entity.kind==='house');
 assert.equal(houses.length,35);
+assert.deepEqual(porchItems.map(p=>p.id).sort(),houses.map(h=>h.entity.id).sort());
+for(const p of porchItems){
+  assert.ok(Math.abs(p.x-p.door.x)>=p.door.width/2+22,p.id+' doorway');
+  for(const [,x,y] of yardProps){
+    assert.ok(Math.abs(x-p.x)>=36||Math.abs(y-p.y)>=24,p.id+' yard overlap');
+  }
+  assert.ok(map.entries.some(r=>r.entity.id==='porch-'+p.id),p.id+' footprint');
+}
+console.log('PASS 35 distinct house placements, clear thresholds and matching footprints');
 for(const {entity,bounds} of houses){
   assert.ok(bounds.y>entity.y, entity.id);
   assert.ok(bounds.h>0 && bounds.y+bounds.h>entity.depth-20,entity.id);
@@ -104,3 +113,23 @@ assert.ok(sand.y>=3787,JSON.stringify(sand));
 assert.ok(resolve(sand.x,sand.y,0,60,map).y<3796);
 assert.ok(resolve(sand.x,sand.y,22,-68,map).y<3722);
 console.log('PASS yard posts, mailbox, planter and beach roundtrip to dry sand');
+
+assert.equal(plots.length,72);
+assert.equal(new Set(plots.map(p=>p.id)).size,72);
+for(const p of plots){
+  assert.equal(nearby(p.x,p.y)?.id,p.id);
+  for(let dx=-18;dx<18;dx+=2)for(let dy=-18;dy<18;dy+=2){
+    assert.ok(map.canStandWorld(p.x+dx,p.y+dy),`blocked plot ${p.id} at ${dx},${dy}`);
+  }
+  const end=resolve(1618,p.y,p.x-1618,0,map);
+  assert.ok(Math.hypot(end.x-p.x,end.y-p.y)<1,p.id);
+}
+for(const b of farmBases){
+  assert.equal(map.canStandWorld(b.x,b.y-4),false);
+  assert.ok(map.canStandWorld(b.x,b.y+18));
+  assert.equal(nearby(b.x,b.y+18)?.id,b.id);
+}
+console.log('PASS 72 reachable plots, tree, forage and refill footprints');
+
+assert.ok(Math.abs(resolve(1320,3186,142,0,map).x-1462)<0.001);
+console.log('PASS clear road south of workshop');

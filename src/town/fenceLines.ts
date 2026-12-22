@@ -1,4 +1,5 @@
-import layout from './nativeTownArtData.json' with {type:'json'};
+import {prefab} from './tiledWorld';
+import {layers} from './tiledWorld';
 type Point = readonly [x: number,y: number];
 export const anchors:Record<string, readonly Point[]>={
   "catalog-west-street-fence":[[0,111],[15,111],[16,75],[38,63],[63,54],[83,36],[111,26],[153,29],[193,29],[230,29]],
@@ -13,8 +14,8 @@ export function footAt(point:readonly Point[],x:number):number{
 }
 
 // 与渲染使用同一条落地线，按柱脚间的线段检测，折角处不留空隙。
-const runs=layout.layers.flatMap(part=>{
-  const line=anchors[part.id];
+const runs=layers.flatMap(part=>{
+  const line=anchors[prefab(part.id)];
   if(!line)return [];
   return line.slice(1).map(([u,v],i)=>{
     const x=(part.x+line[i][0])*2,y=(part.y+line[i][1])*2;
@@ -23,7 +24,7 @@ const runs=layout.layers.flatMap(part=>{
   });
 });
 export function fenceBlocked(x:number,y:number){
-  if(x>2070||x<870||y<1750||y>1980)return false;
+
   for(const r of runs){
     const u=x-r.x,v=y-4-r.y;
     const t=Math.min(1,Math.max(0,(u*r.dx+v*r.dy)/r.length2));

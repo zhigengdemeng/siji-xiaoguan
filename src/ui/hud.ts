@@ -47,7 +47,7 @@ export function mountHud(root: HTMLElement, actions: { residents: () => void; in
     <div class="hud-prompt" id="hud-target" hidden></div>
     <div class="game-shortcuts">
       <button type="button" class="game-button" data-act="business"><span class="shortcut-key">B</span> 营业手册</button>
-      <button type="button" class="game-button" data-act="inventory"><span class="shortcut-key">I</span> 材料袋</button>
+      <button type="button" class="game-button" data-act="inventory"><span class="shortcut-key">I</span> 背包</button>
       <button type="button" class="game-button" data-act="residents">图鉴手册</button>
       <button type="button" class="game-button" data-act="settings">设置</button>
     </div>

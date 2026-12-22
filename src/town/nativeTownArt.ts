@@ -1,6 +1,7 @@
+import {prefab} from './tiledWorld';
 import {hiddenForestTree} from './forestEdge';
 import layout from './nativeTownArtData.json';
-import extras from './qimuV51SupplementalArt.json';
+import {layers,surfaces,toolScale} from './tiledWorld';
 import { DOOR } from './catalogGeometry';
 import { ORIGIN, CATALOG_DISTRICT, MAP_SCALE } from './catalogTownRoutes';
 import { BEACON_VIEW } from './qimuBeacon';
@@ -15,7 +16,7 @@ export interface NativeTownImage {
   map?:boolean;
 }
 type NativeArtLayout={width:number;height:number;pixelWorld:number;tiles:NativeTownImage[];layers:NativeTownImage[]};
-export const NATIVE_ART={...layout,layers:[...layout.layers,...extras.layers]} as unknown as NativeArtLayout;
+export const NATIVE_ART={...layout,layers} as unknown as NativeArtLayout;
 export const PIXEL_WORLD=2;
 export const WORLD_W=6340;
 export const WORLD_H=3968;
@@ -48,11 +49,11 @@ function verifyTiles() {
   }
 }
 verifyTiles();
-export const NATIVE_TILES=NATIVE_ART.tiles.map(attach);
-export const NATIVE_LAYERS=NATIVE_ART.layers.filter(a=>a.id!==hiddenForestTree&&a.id!==hiddenForestTree+'-shadow').map(attach).sort((a,b)=>a.depth-b.depth);
+export const NATIVE_TILES=surfaces.map(attach);
+export const NATIVE_LAYERS=NATIVE_ART.layers.filter(a=>!/^catalog-west-field-[1-4]$/.test(a.id)&&a.id!==hiddenForestTree&&a.id!==hiddenForestTree+'-shadow').map(attach).sort((a,b)=>a.depth-b.depth);
 // 壶和篮子的原图已按道具尺寸绘制。以脚底为锚点同步场景和地图。
 export function displayBox(a:NativeTownImage){
-  const scale=a.id==='catalog-farm-watering-can'?.375:a.id==='catalog-farm-harvest-basket'?.5:1;
+  const scale=toolScale(prefab(a.id));
   return {x:Math.round(a.x+a.w*(1-scale)/2),y:Math.round(a.depth-(a.depth-a.y)*scale),
     w:a.w*scale,h:a.h*scale,scale};
 }

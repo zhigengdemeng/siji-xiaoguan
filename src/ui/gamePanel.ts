@@ -22,6 +22,7 @@ export function openGamePanel(parent: HTMLElement, title: string, shortcut?: str
   }
 
   function handleKey(event: KeyboardEvent): void {
+    if (mask.querySelector('dialog[open]')) return;
     if (event.code === 'Tab') {
       const buttons = Array.from(mask.querySelectorAll<HTMLButtonElement>('button:not(:disabled)'));
       const end = event.shiftKey ? buttons[0] : buttons.at(-1);
