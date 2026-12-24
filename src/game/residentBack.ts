@@ -8,9 +8,6 @@ const looks={
   mayor:  [23,2,0,'836354','c5a98a','f4dfbc','81412a','4c2821','574335'],
   ed:     [29,4,2,'45231b','743923','ad6135','914e27','552d20','533428'],
   miya:   [27,5,2,'7a341d','c15827','f69743','efa428','ad591f','89442b'],
-  sasuke: [38,4,1,'191526','30263f','594366','a28296','53384e','34253c'],
-  naruto: [36,6,2,'ae4d15','f79418','ffdc52','362b39','211827','e3761c'],
-  pain:   [31,3,1,'9b3014','de5110','ff9221','352638','1b1626','d3a890'],
 } as const;
 type Resident=keyof typeof looks;
 export function cycleLength(id:string){return looks[id as Resident]?.[0]??32;}
@@ -41,7 +38,7 @@ export function drawBack(ctx:CanvasRenderingContext2D,id:string,phase:number){
   const step=[0,1,2,1,0,-1,-2,-1][phase];
   const beat=[2,1,0,-1,-2,-1,0,1][phase];
   const bounce=Number(Math.abs(step)===2);
-  const heavy=id==='ed'||id==='mayor',narrow=id==='erin'||id==='sasuke';
+  const heavy=id==='ed'||id==='mayor',narrow=id==='erin';
   for(const side of [-1,1]){
     const t=(phase+(side>0?4:0))%8;
     const rise=Math.round(lift*[0,.54,1,.72,.18,0,0,0][t]);
@@ -53,12 +50,10 @@ export function drawBack(ctx:CanvasRenderingContext2D,id:string,phase:number){
     box(ankle-w/2+1,52,w-3,1,seam);
     box(ankle-w/2+1,54,1,2,shade);
     box(x-w/2+1,46,1,6,seam);
-    const shoe=id==='sasuke'||id==='naruto'||id==='pain'?'302036':boot;
-    box(ankle-w/2,bottom-6,w,5,ink);box(ankle-w/2+1,bottom-1,w-2,1,ink);box(ankle-w/2+1,bottom-5,w-2,4,shoe);
-    box(ankle-w/2+1,bottom-5,w-3,1,shoe===boot?'bc7541':'706078');
+    box(ankle-w/2,bottom-6,w,5,ink);box(ankle-w/2+1,bottom-1,w-2,1,ink);box(ankle-w/2+1,bottom-5,w-2,4,boot);
+    box(ankle-w/2+1,bottom-5,w-3,1,'bc7541');
     if(rise>=2)box(ankle-w/2+1,bottom-3,w-2,2,'b87b50');
     if(id==='leah'||id==='noah')box(ankle-4,bottom-9,8,3,'593020');
-    if(id==='naruto'&&side===1)box(x-4,48,8,3,'ece1ca');
   }
   ctx.save();
   ctx.translate(Math.round(sway*step/2),heavy?0:-bounce);
@@ -71,13 +66,13 @@ export function drawBack(ctx:CanvasRenderingContext2D,id:string,phase:number){
     const x=side<0?left-4:left+width-3;
     const wrist=raised?34:id==='ed'?36:40+swing;
     const elbow=x+side*(raised?2:Math.max(0,swing));
-    const w=id==='pain'?9:7;
+    const w=7;
     oval(x,shoulder+1,w,7,ink);
     line(x,shoulder+3,elbow,wrist-5,w,ink);
     line(x+1,shoulder+3,elbow+1,wrist-5,w-2,seam);
     line(x+1,shoulder+3,elbow+1,Math.max(shoulder+3,wrist-8),w-3,coat);
     box(elbow+1,wrist-5,3,1,seam);
-    if(!raised&&id!=='pain'){
+    if(!raised){
       box(elbow+1,wrist,w-2,5,ink);box(elbow+2,wrist+1,w-4,3,skin);
       box(elbow,wrist-2,w,2,id==='miya'?gold:seam);
     }
@@ -129,27 +124,11 @@ export function drawBack(ctx:CanvasRenderingContext2D,id:string,phase:number){
       box(14,41,20,4,ink);box(16,42,15,1,'a7682f');
       line(14,28,29,43,4,ink);line(15,28,30,43,2,'b16538');
       pouch(27,42+drift,12,10,'85442a','bf7135');box(37,48+drift,2,6,gold);break;
-    case 'sasuke':
-      box(14,22,20,8,ink);box(15,23,18,6,seam);
-      oval(21,29,7,7,'b52638');box(21,33,7,2,cream);box(24,34,1,3,cream);
-      box(13,39,22,5,ink);box(14,40,20,3,'945493');line(22,42,20+drift,50,3,'653677');break;
-    case 'naruto':
-      box(14,24,20,5,ink);box(15,25,18,3,'ef7918');oval(20,30,9,9,'b72b23');
-      oval(22,32,5,5,'44212b');box(24,32,2,3,'d74827');pouch(15,39,10,7,'715448','ab8868');break;
-    case 'pain':
-      for(let i=0;i<22;i++){
-        const a=Math.floor(i/4),d=i>13?drift:0;
-        box(15-a+d,32+i,18+a*2,1,ink);box(16-a+d,32+i,16+a*2,1,coat);
-      }
-      line(23,35,23+drift,52,1,seam);
-      for(const [x,y] of [[16,30],[26,44]]){
-        oval(x,y,9,6,cream);oval(x+1,y+1,7,4,'b82a34');box(x+3,y,3,3,'b82a34');
-      }break;
   }
 
   // Neckline and hair break the shoulder silhouette differently on each resident.
-  const top=id==='miya'?1:id==='thomas'?2:id==='naruto'?11:id==='sasuke'?10:
-    id==='mayor'||id==='erin'?7:id==='leah'||id==='pain'?6:5;
+  const top=id==='miya'?1:id==='thomas'?2:
+    id==='mayor'||id==='erin'?7:id==='leah'?6:5;
   const radius=id==='miya'?15:id==='erin'||id==='leah'?12:11;
   const h=shoulder-top+2;
   oval(24-radius,top,radius*2,h,ink);
@@ -203,17 +182,6 @@ export function drawBack(ctx:CanvasRenderingContext2D,id:string,phase:number){
         box(x,y+2,2,1,light);
       }
       box(17,20,13,3,shade);break;
-    default:
-      for(const [x,y] of [[14,9],[17,6],[22,4],[28,5],[32,8],[34,12]]){
-        const tilt=x<22?-3:2;
-        const tip=top-2+Math.floor((y-4)/3);
-        line(x,Math.max(y,top+4),x+tilt,tip,3,ink);
-        line(x,Math.max(y,top+4),x+tilt+1,tip+1,2,hair);
-      }
-      if(id==='naruto'){
-        box(13,17,22,4,'251f32');
-        line(19,19,9+step,24,2,'251f32');line(18,20,12+step,29,2,'251f32');
-      }
   }
   ctx.restore();
 }

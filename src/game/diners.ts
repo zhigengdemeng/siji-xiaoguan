@@ -1,3 +1,4 @@
+import residents from '../data/residents.json';
 import {direction,verticalStride} from './residentStride';
 import {drawMealGuest} from './townLook';
 import { guest as dinerProfile } from '../core/guestTaste';
@@ -245,27 +246,36 @@ export function createDiners(scene: Phaser.Scene, sx: (v: number) => number, sy:
   return () => {
     const {day,business,dinerSeed} = getState();
     const tickets = business.phase === 'open' ? orders() : [];
+    const leads = new Set<string>(tickets.map(t=>dinerProfile(t).id));
+    const companions = residents.filter(p=>!leads.has(p.id));
+    let pair=0;
     let stagger=1;
     for (const s of seats) {
       const ticket=tickets.find(t=>t.table===s.table.id);
-      if (ticket === s.ticket) continue;
+      const person=ticket && dinerProfile(ticket);
+      const id=person && (s.right
+        ? pair<companions.length ? companions[(day+pair++)%companions.length].id : undefined
+        : person.id);
+      if (ticket === s.ticket && (!ticket || id===s.guest.getData('resident'))) continue;
       s.ticket=ticket;
       s.label?.setVisible(false);
       s.delay=0;
       s.travel=undefined;
       s.leaving=false;
-      if (!ticket) {
+      if (!ticket || !person) {
         if (s.guest.visible && business.phase==='open') {
           s.leaving=true;
           s.delay=s.right ? 480 : 1;
         } else s.guest.setVisible(false);
         continue;
       }
-      const person=dinerProfile(ticket);
+      s.guest.setData('resident',id);
+      if (!id) {
+        s.ticket=undefined;
+        s.guest.setVisible(false);
+        continue;
+      }
       s.name=person.name;
-      const companions=['ed','sasuke','naruto','pain'];
-      const pair=seats.filter(a=>a.right).indexOf(s);
-      s.guest.setData('resident',s.right?companions[(pair+day)%companions.length]:person.id);
       s.seed=s.right ? dinerSeed+day*10007+s.index*103+person.identity*31 : 101+person.identity*307;
       if (initialized && ticket.step==='ordered') {
         s.guest.setVisible(false);

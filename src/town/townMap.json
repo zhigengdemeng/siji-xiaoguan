@@ -11867,63 +11867,6 @@
           "id": 357
         },
         {
-          "name": "sasuke",
-          "type": "resident",
-          "x": 880,
-          "y": 1568,
-          "point": true,
-          "width": 0,
-          "height": 0,
-          "rotation": 0,
-          "visible": true,
-          "properties": [
-            {
-              "name": "label",
-              "value": "佐助",
-              "type": "string"
-            }
-          ],
-          "id": 358
-        },
-        {
-          "name": "naruto",
-          "type": "resident",
-          "x": 1722,
-          "y": 1222,
-          "point": true,
-          "width": 0,
-          "height": 0,
-          "rotation": 0,
-          "visible": true,
-          "properties": [
-            {
-              "name": "label",
-              "value": "鸣人",
-              "type": "string"
-            }
-          ],
-          "id": 359
-        },
-        {
-          "name": "pain",
-          "type": "resident",
-          "x": 1820,
-          "y": 1570,
-          "point": true,
-          "width": 0,
-          "height": 0,
-          "rotation": 0,
-          "visible": true,
-          "properties": [
-            {
-              "name": "label",
-              "value": "佩恩",
-              "type": "string"
-            }
-          ],
-          "id": 360
-        },
-        {
           "name": "miya",
           "type": "merchant",
           "x": 1742,

@@ -1,11 +1,11 @@
 import {cycleLength} from './residentBack';
-import {direction,stature,facesLeft,verticalStride} from './residentStride';
+import {direction,stature,verticalStride} from './residentStride';
 import Phaser from 'phaser';
 import roster from '../town/qimuResidentRoster.json';
 import miya from '../data/characters/miya.json';
 import {preloadCharacterArt} from './characterSprite';
 
-const files=import.meta.glob<string>('../../assets/town-roster/*.png',{eager:true,import:'default',query:'?url'});
+const files=import.meta.glob<string>(['../../assets/town-roster/*.png','!../../assets/town-roster/{a54dd225aa108c6a,fd6674dbfc38b55a,4f3f7fb676f7d1a5}.png'],{eager:true,import:'default',query:'?url'});
 const key=(file:string)=>'resident-art:'+file;
 export function preloadLook(scene:Phaser.Scene){
   preloadCharacterArt(scene,miya);
@@ -32,16 +32,13 @@ export function drawResident(scene:Phaser.Scene,ctx:CanvasRenderingContext2D,id:
   const src=scene.textures.get(key(clip.file)).getSourceImage() as HTMLImageElement;
   const [left,top,right,bottom]=clip.standingBox;
   const scale=(stature[id]??60)/(bottom-top),width=scale*(person.frameWidth<80?1.24:1);
-  ctx.save();
-  if(facesLeft.has(id)){ctx.translate(48,0);ctx.scale(-1,1)}
   const cx=person.frameWidth===88?44:(left+right)/2;
   const h=seated?bottom-Math.round(22/scale):bottom;
   ctx.drawImage(src,(frame%clip.frames)*person.frameWidth,0,person.frameWidth,h,
     24-Math.round(cx*width),64-Math.round(bottom*scale),Math.round(person.frameWidth*width),Math.round(h*scale));
-  ctx.restore();
 }
 
-const coats:Record<string,string>={leah:'#628039',thomas:'#896040',erin:'#df8767',miya:'#ca793c',mayor:'#6c4431',noah:'#38445e',sasuke:'#5a496b',naruto:'#cd6524',pain:'#40374a',ed:'#725333'};
+const coats:Record<string,string>={leah:'#628039',thomas:'#896040',erin:'#df8767',miya:'#ca793c',mayor:'#6c4431',noah:'#38445e',ed:'#725333'};
 export function drawMealGuest(scene:Phaser.Scene,texture:Phaser.Textures.CanvasTexture,id:string,bite:number,stride:number){
   const ctx=texture.getContext();
   ctx.clearRect(0,0,48,64);
