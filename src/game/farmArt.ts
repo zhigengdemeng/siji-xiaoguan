@@ -19,27 +19,64 @@ function stamp(g:Graphics,x:number,y:number,rows:string[],size=2){
   });
 }
 
+// 整畦绘制，像素泥边越过地块边界，作物和浇水仍按格单独刷新。
+export function drawBed(g:Graphics,w:number,h:number,seed:number){
+  const random=(n:number)=>{
+    seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+    return Math.floor(seed/4294967296*n);
+  };
+  const patch=(x:number,y:number,width:number,height:number,c:number)=>{
+    g.fillStyle(c,1).fillRect(x+12,y+12,width,height);
+  };
+  const grass=(x:number,y:number)=>{
+    stamp(g,x+12,y+12,['..a...','y.y..a','v.y.y.','.vvyv.','..dd..']);
+  };
+  for(let x=0;x<w;x+=4){
+    const inset=Math.max(0,8-Math.min(x,w-4-x));
+    const top=inset+random(4)*2-4,bottom=h-inset-random(4)*2+4;
+    patch(x,top-2,4,bottom-top+6,0x69772c);
+    patch(x,top,4,bottom-top+2,0x714126);
+    patch(x,top+2,4,bottom-top-4,0x98502c);
+    if(!random(4))patch(x,bottom+4,4,2,0x92572b);
+    if(!random(6))grass(x,top+2);
+  }
+  for(let y=6;y<h;y+=12){
+    const left=random(4)*2-4,right=w+random(4)*2-2;
+    for(let x=left;x<right;x+=6){
+      const t=y+random(3)*2-2;
+      patch(x,t-4,6,10,0xae5e32);
+      patch(x,t-4,6,6,0xc77a3f);
+      if(random(3))patch(x,t-4,6,2,0xe69d56);
+      if(random(2))patch(x+random(3)*2,t+4,2,2,0x753b26);
+      if(!random(4))patch(x,t,4,2,0xd68a46);
+    }
+    for(const x of [left-2,right+2]){
+      patch(x,y+random(6),4,4,0x8c502b);
+      if(!random(3))grass(x,y+8);
+    }
+  }
+  for(let i=0;i<w*h/180;i++){
+    const x=random(w/2)*2,y=random(h/2)*2;
+    patch(x,y,6,4,0x884325);
+    patch(x,y,4,2,random(4)?0xb56537:0xe6ae76);
+  }
+  for(let x=4;x<w;x+=10+random(16))grass(x,h+4+random(6));
+}
+
 export function drawPlot(g:Graphics,x:number,y:number,plot:Plot|undefined,ripe:boolean,flip=1){
   const rect=(u:number,v:number,w:number,h:number,c:number)=>g.fillStyle(c,1).fillRect(x+u,y+v,w,h);
-  const [dark,mid,sun]=plot?.wet?[0x61382f,0x875038,0xae7146]:[0x864729,0xb46a37,0xd8914b];
-  rect(-18,-18,36,36,dark);
-  for(const v of [-16,-4,8]){
-    rect(-18,v,36,8,mid);
-    rect(-16,v-2,32,2,mid);
-    rect(-14,v+8,28,2,mid);
-    rect(-10+flip*4,v,14,2,sun);
-    rect(8*flip,v+4,4,2,dark);
-    rect(-12*flip,v+6,2,2,sun);
-  }
+  const dark=plot?.wet?0x482932:0x733c24;
   if(plot?.wet){
-    rect(-16,10,6,2,0x9ac6be);
-    rect(10,-10,4,2,0xc0d9cb);
+    for(let i=-7;i<=7;i++){
+      const span=16-2*Math.floor(i*i/12);
+      rect(-span,i*2,span*2,2,i%5===0?0x613734:0x804735);
+      if(i%3===0)rect(flip*4-6,i*2,10,2,0xa16447);
+      rect(flip*(span-4),i*2,2,2,dark);
+    }
+    rect(-12,10,6,2,0x9ac6be);
+    rect(8,-10,4,2,0xc0d9cb);
   }
-  if(!plot?.crop){
-    rect(-11*flip,-9,6,2,0x9a532e);
-    rect(3*flip,7,4,2,0xdba36a);
-    return;
-  }
+  if(!plot?.crop)return;
   if(plot.tended||plot.giant){
     stamp(g,x+11,y-8,['..h..','.hlh.','hlllh','.hlh.','..h..']);
   }

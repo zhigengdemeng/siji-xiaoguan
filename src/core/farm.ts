@@ -1,3 +1,4 @@
+import { experience, gain, rank } from '../core/mastery';
 import { plots } from '../town/farmLayout';
 import { addItem, ingredientName } from './inventory';
 import { getState, persist } from './state';
@@ -107,15 +108,21 @@ function interact(f: Farm, id: string): string {
     case 'tree':
       if (f.hits >= 3) return '只剩树桩了，明天再来吧';
       if (++f.hits < 3) return `砍树 · ${f.hits}/3`;
-      f.wood += 3;
-      return '木材 +3，明天会长出新树';
+      const wood=3+rank(getState(),'gathering')+(getState().profile?.skillId==='woodcraft'?2:0);
+      f.wood += wood;
+      gain(getState(),'gathering');
+      return '木材 +'+wood+'，明天会长出新树';
     case 'gather': {
       if (f.picked) return '今天采过了，明天再来吧';
       const { season } = getState();
       const item = season === 'spring' || season === 'summer' ? 'berry' : 'mushroom';
       f.picked = true;
-      addItem(item);
-      return `${ingredientName(item)} +1，已放入背包`;
+      const skill=getState().profile?.skillId, qty=skill==='hands'?2:1;
+      const extra=item==='berry'?'mushroom':'berry';
+      addItem(item,qty);
+      if(skill==='eye')addItem(extra);
+      gain(getState(),'gathering');
+      return ingredientName(item)+' +'+qty+(skill==='eye'?' · '+ingredientName(extra)+' +1':'')+'，已放入背包';
     }
   }
   return tend(f,id);
@@ -245,6 +252,10 @@ function tend(f:Farm,id:string){
       bonus+=Number(!!plot.bonus);
       if(plot.giant)giants++;
       harvest[crop]+=(plot.giant?5:0)+(crop==='carrot'?1:2)+Number(!!plot.bonus);
+      const state=getState(), n=experience(state,'growing')+1;
+      if(n%10===0)harvest[crop]+=rank(state,'growing');
+      if(n%4===0&&state.profile?.skillId==='green')harvest[crop]++;
+      gain(state,'growing');
       if(crop==='berry'&&!plot.regrowing){
         regrowing++;
         f.plots[p.id]={crop,age:GROW_DAYS.berry-1,wet:false,regrowing:true};

@@ -1,3 +1,4 @@
+import { discount, purchase } from '../core/mastery';
 import { supplies } from './pantry';
 import { MENU } from '../core/business';
 import { dismissPanel } from './gamePanel';
@@ -97,20 +98,21 @@ export function openShop(parent: HTMLElement, shopId: string, onDone?: () => voi
   function refresh() {
     const gold = getState().gold;
     goldEl.textContent = String(gold);
-    const total = rows.reduce((sum,r) => sum + r.qty * r.item.price, 0);
+    const subtotal = rows.reduce((sum,r) => sum + r.qty * r.item.price, 0);
     const count = rows.reduce((sum,r) => sum + r.qty, 0);
+    const total=purchase(getState(),subtotal), savings=discount(getState());
     const left = gold - total;
     for (const {row,item,qty,minus,plus,five} of rows) {
       row.classList.toggle('picked', qty > 0);
       row.querySelector('.stock')!.textContent = '库存 ' + countOf(item.id);
       minus.disabled = !qty;
-      plus.disabled = left < item.price || qty >= 9999;
-      five.disabled = left < item.price * 5 || qty > 9994;
+      plus.disabled = purchase(getState(),subtotal+item.price)>gold || qty >= 9999;
+      five.disabled = purchase(getState(),subtotal+item.price*5)>gold || qty > 9994;
     }
     clear.disabled = !count;
     pay.disabled = !count || left < 0;
     summary.classList.toggle('short',left < 0);
-    summary.innerHTML = `<span>已选 <b>${count}</b> 份</span><strong>合计 ${total} 金币</strong>
+    summary.innerHTML = `<span>已选 <b>${count}</b> 份</span><strong>${savings?'优惠 '+savings+'% · ':''}合计 ${total} 金币</strong>
       <span>${left < 0 ? '还差' : '剩余'} ${Math.abs(left)} 金币</span>`;
     return total;
   }

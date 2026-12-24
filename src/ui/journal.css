@@ -48,3 +48,15 @@
 .journal .gear{grid-template-columns:repeat(2,1fr)}
 .journal .quick{grid-template-columns:repeat(5,1fr)}
 }
+.journal .tabs{flex-wrap:wrap}
+.journal .sq.held:after{content:"";position:absolute;right:3px;top:3px;width:7px;height:7px;border:1px solid #ffe696;background:#53743c;transform:rotate(45deg)}
+.journal .rod-case{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr));gap:7px}
+.journal .rod-case button{height:62px;gap:12px;justify-content:flex-start;padding:8px 12px;text-align:left;color:#563113;background:#fff1ce}
+.journal .rod-case button[aria-pressed=true]{background:#e5ebb9;border:2px solid #72813d}
+.journal .rod-case button:disabled{background:#ebcea2;color:#79583a}
+.journal .rod-case em{margin-left:auto;font-size:13px;font-style:normal}
+.journal .training{display:grid;grid-template-columns:46px 72px 1fr 1.4fr;gap:12px;align-items:center;margin:6px 0;font-size:14px}
+.journal .training progress{accent-color:#647832;width:100%}
+.journal .training small,.journal .rod-case small{position:static;display:block;font-weight:400;font-size:12px}
+.journal .pack .detail{min-height:39px;height:auto;flex-wrap:wrap}
+@media(max-width:550px){.journal .training{grid-template-columns:40px 60px 1fr}.journal .training>span:last-child{grid-column:2/4}}

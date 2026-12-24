@@ -18,6 +18,22 @@ function knee(hip:number,x:number,ankle:number) {
   return [Math.round(x/2+dy*bend),Math.round(hip+dy/2-x*bend)];
 }
 
+function armPose(row:number,n:number){
+  return (row?[
+    [-7,36,-5,42],[-6,38,-2,43],[-3,39,3,41],[1,39,6,37],
+    [4,38,8,34],[3,39,7,36],[0,39,5,39],[-4,38,0,42],
+  ]:[
+    [-4,38,-6,43],[-3,39,-5,44],[-1,39,-1,45],[1,39,3,44],
+    [3,38,6,42],[2,39,5,43],[0,39,2,45],[-2,39,-2,45],
+  ])[n];
+}
+const shoulderBob=(row:number,i:number)=>(row?[0,2,0,-2]:[0,1,-1,0])[i%4];
+export function sideWrist(frame:number){
+  const row=frame>=8?1:0;
+  const [,,x,y]=armPose(row,frame%8);
+  return [x+(row?3:0),y+shoulderBob(row,frame)];
+}
+
 export function sideStride(scene:Phaser.Scene, sourceKey:string, female:boolean) {
   const key=sourceKey+':side';
   if(scene.textures.exists(key))return key;
@@ -42,7 +58,7 @@ export function sideStride(scene:Phaser.Scene, sourceKey:string, female:boolean)
   }
   for(let row=0;row<2;row++)for(let i=0;i<8;i++){
     ctx.save();ctx.translate(i*64+32,row*64);
-    const bob=(row?[0,2,0,-2]:[0,1,-1,0])[i%4], hip=44+bob;
+    const bob=shoulderBob(row,i), hip=44+bob;
     const lean=row?4:1;
     function leg(near:boolean){
       const [x,a,tx,ty]=(row?run:walk)[(i+(near?0:4))%8];
@@ -63,13 +79,7 @@ export function sideStride(scene:Phaser.Scene, sourceKey:string, female:boolean)
     function arm(near:boolean){
       // 肘部先后摆，手腕稍晚回收。远侧手臂与近侧腿同步向前。
       const n=(i+(near?0:4))%8;
-      const [elbowX,elbowY,wristX,wristY]=(row?[
-        [-7,36,-5,42],[-6,38,-2,43],[-3,39,3,41],[1,39,6,37],
-        [4,38,8,34],[3,39,7,36],[0,39,5,39],[-4,38,0,42],
-      ]:[
-        [-4,38,-6,43],[-3,39,-5,44],[-1,39,-1,45],[1,39,3,44],
-        [3,38,6,42],[2,39,5,43],[0,39,2,45],[-2,39,-2,45],
-      ])[n];
+      const [elbowX,elbowY,wristX,wristY]=armPose(row,n);
       const sx=lean-1,sy=32+bob,ex=elbowX+lean-1,ey=elbowY+bob;
       const hx=wristX+lean-1,hy=wristY+bob;
       const shade=near?cloth:'#4c3844';

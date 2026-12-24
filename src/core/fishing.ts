@@ -1,9 +1,10 @@
+import { rank } from '../core/mastery';
 import type { GameState } from './state';
 import type { Season } from './seasons';
 
-export const BANKS=['集市河湾','瀑下浅滩'];
+export const BANKS=['集市河湾','瀑下浅滩','潮汐海岸'];
 export interface Fish {
-  id:string; name:string; bank:0|1; rarity:0|1|2; season?:Season;
+  id:string; name:string; bank:0|1|2; rarity:0|1|2; season?:Season;
   min:number; max:number; color:string; accent:string;
 }
 export const FISH:Fish[]=[
@@ -37,6 +38,21 @@ export const FISH:Fish[]=[
   {id:'rainbow',name:'虹鳟',bank:1,rarity:1,season:'autumn',min:22,max:65,color:'#638e92',accent:'#ff9fa7'},
   {id:'ice',name:'霜角鲟',bank:1,rarity:2,season:'winter',min:82,max:161,color:'#6873ba',accent:'#d8fffe'},
   {id:'thunder',name:'雷纹鳗',bank:1,rarity:2,season:'spring',min:66,max:145,color:'#544179',accent:'#ffee6b'},
+  {id:'sardine',name:'沙丁鱼',bank:2,rarity:0,season:'spring',min:9,max:25,color:'#6494b1',accent:'#d1faff'},
+  {id:'flounder',name:'比目鱼',bank:2,rarity:0,season:'summer',min:22,max:55,color:'#af835e',accent:'#fce6aa'},
+  {id:'seabass',name:'海鲈',bank:2,rarity:0,season:'autumn',min:30,max:90,color:'#558a91',accent:'#ddf0ce'},
+  {id:'butterfly',name:'蝶鱼',bank:2,rarity:1,season:'winter',min:8,max:20,color:'#e9b44b',accent:'#42314c'},
+  {id:'bonito',name:'鲣鱼',bank:2,rarity:1,season:'spring',min:35,max:78,color:'#496c99',accent:'#9ee6ff'},
+  {id:'mullet',name:'鲻鱼',bank:2,rarity:0,season:'summer',min:18,max:62,color:'#78948a',accent:'#dbf6bc'},
+  {id:'rockfish',name:'黑鲪',bank:2,rarity:0,season:'autumn',min:12,max:35,color:'#664955',accent:'#f9b05a'},
+  {id:'breamRed',name:'真鲷',bank:2,rarity:1,season:'winter',min:20,max:84,color:'#e57565',accent:'#ffd784'},
+  {id:'coral',name:'珊瑚鱼',bank:2,rarity:1,season:'spring',min:9,max:25,color:'#f48537',accent:'#fff9e1'},
+  {id:'ray',name:'蓝斑鳐',bank:2,rarity:2,season:'summer',min:45,max:140,color:'#5267ba',accent:'#7affeb'},
+  {id:'anchovy',name:'凤尾鱼',bank:2,rarity:0,season:'autumn',min:6,max:15,color:'#79bbc9',accent:'#f1fbc8'},
+  {id:'cod',name:'鳕鱼',bank:2,rarity:1,season:'winter',min:35,max:112,color:'#a5b697',accent:'#fdf7c3'},
+  {id:'grouper',name:'石斑鱼',bank:2,rarity:1,season:'spring',min:28,max:98,color:'#898748',accent:'#553242'},
+  {id:'crown',name:'潮冠鲷',bank:2,rarity:2,season:'summer',min:42,max:81,color:'#d66096',accent:'#ffd949'},
+  {id:'sail',name:'暮帆旗鱼',bank:2,rarity:2,season:'autumn',min:120,max:280,color:'#354c97',accent:'#75fcea'},
 ];
 export const RODS=[
   {name:'青竹竿',need:0,description:'宽绿区，收放平稳',width:.35,speed:.58,luck:1,length:45,tint:0x99bd63},
@@ -45,6 +61,8 @@ export const RODS=[
   {name:'岩松竿',need:9,description:'宽绿区，稳守慢游鱼',width:.4,speed:.57,luck:1.1,length:49,tint:0xe4b572},
   {name:'银梢竿',need:14,description:'回弹快，适合追逐急流鱼',width:.32,speed:.88,luck:2,length:56,tint:0xcdeafe},
   {name:'星河竿',need:22,description:'珍鱼更常上钩，绿区窄',width:.28,speed:.78,luck:3.7,length:63,tint:0xc4a0fb},
+  {name:'潮声竿',need:30,description:'宽绿区，适合长时间遛鱼',width:.39,speed:.72,luck:2.3,length:68,tint:0x42bbde},
+  {name:'赤金竿',need:45,description:'追珍鱼，回弹迅速',width:.30,speed:.86,luck:4.2,length:72,tint:0xffbd39},
 ];
 export const BAITS=[
   {name:'米团',need:0,description:'草食鱼、银鲫偏爱'},
@@ -62,14 +80,14 @@ export const FLOATS=[
 export const GEAR={rod:RODS,bait:BAITS,float:FLOATS};
 export type GearKey=keyof typeof GEAR;
 const preferences=[
-  ['silver','carp','bream','dace','ayu','ice'],
-  ['stone','catfish','goby','loach','eel','thunder'],
-  ['trout','perch','puffer','salmon','snow','lotusKing'],
-  ['peach','lotus','lantern','koi','maple','rainbow'],
-  ['gold','moon','jade','smelt','char','sun'],
+  ['silver','carp','bream','dace','ayu','ice','sardine','mullet','anchovy'],
+  ['stone','catfish','goby','loach','eel','thunder','flounder','rockfish','cod'],
+  ['trout','perch','puffer','salmon','snow','lotusKing','seabass','breamRed','grouper'],
+  ['peach','lotus','lantern','koi','maple','rainbow','butterfly','coral','crown'],
+  ['gold','moon','jade','smelt','char','sun','bonito','ray','sail'],
 ];
 export function favorite(fish:Fish){return preferences.findIndex(ids=>ids.includes(fish.id));}
-export function zoneWidth(rod:number,float=0){return RODS[rod].width+(float===2?.045:0);}
+export function zoneWidth(rod:number,float=0,steady=false){return RODS[rod].width+(steady ? .04 : 0)+(float===2?.045:0);}
 export interface Angling {
   rod:number;
   bait?:number;
@@ -94,8 +112,8 @@ export function landFish(state:GameState,fish:Fish,roll=Math.random()){
   if(state.fishSales?.day!==state.day||state.fishSales.season!==state.season)
     state.fishSales={day:state.day,season:state.season,sold:[]};
   // 兼容旧档，旧版按每个钓点的第一种鱼名记录收购。
-  const key=fish.bank===0?'银鲫':'溪鳟';
-  const price=state.fishSales.sold.includes(key)?0:[6,12,25][fish.rarity];
+  const key=['银鲫','溪鳟','海鲈'][fish.bank];
+  const price=state.fishSales.sold.includes(key)?0:[6,12,25][fish.rarity]+rank(state,'fishing')+(state.profile?.skillId==='hands'?2:0);
   if(price){state.fishSales.sold.push(key);state.gold+=price;}
   const unlocked=[...RODS,...BAITS,...FLOATS].find(r=>r.need===totalCaught(log));
   return {size,price,unlocked,record:!prev?'新收录':size>prev.best?'新纪录':''};
@@ -104,8 +122,8 @@ export function landFish(state:GameState,fish:Fish,roll=Math.random()){
 export function newFight(){
   return {time:0,zone:.5,speed:0,fish:.5,progress:.3,edgeTime:0};
 }
-export function reel(run:ReturnType<typeof newFight>,fish:Fish,rod:number,held:boolean,dt:number,float=0){
-  const pole=RODS[rod],rank=fish.rarity,half=zoneWidth(rod,float)/2;
+export function reel(run:ReturnType<typeof newFight>,fish:Fish,rod:number,held:boolean,dt:number,float=0,steady=false){
+  const pole=RODS[rod],rank=fish.rarity,half=zoneWidth(rod,float,steady)/2;
   run.time+=dt;
   const t=run.time*(1.12+rank*.35+(fish.min%5)*.038);
   // 溪鱼先逆流，鳅贴底缓游，龙鲤和鲟鱼间歇冲刺。

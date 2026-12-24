@@ -26,7 +26,7 @@ export function mountFishGuide(sheet: HTMLElement) {
       <span>累计 ${count} 条</span>
     </div>
     <div class="fish-nav">${groups.map((group,i)=>`<button data-bank="${i}">${BANKS[i]} · ${group.filter(f=>log.records[f.id]).length}/${group.length}</button>`).join('')}
-      <button data-bank="2">钓具箱</button>
+      <button data-bank="${groups.length}">钓具箱</button>
     </div>
     <div class="fish-panels">
       <div class="fish-pages">
@@ -63,10 +63,10 @@ export function mountFishGuide(sheet: HTMLElement) {
   function show(index:number){
     view=index;
     nav.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
-    pages.hidden=index===2;
-    tackle.hidden=index!==2;
-    status.textContent=index===2?(playing?'点击装备 · 鱼饵可重复用':'进入游戏后可更换钓具'):'在钓具箱更换装备';
-    if(index===2)return;
+    pages.hidden=index===groups.length;
+    tackle.hidden=index!==groups.length;
+    status.textContent=index===groups.length?(playing?'点击装备 · 鱼饵可重复用':'进入游戏后可更换钓具'):'在钓具箱更换装备';
+    if(index===groups.length)return;
     if(selected.bank!==index)selected=groups[index][0];
     const f=selected,record=log.records[f.id];
     slots.forEach((slot,i)=>{
@@ -84,7 +84,7 @@ export function mountFishGuide(sheet: HTMLElement) {
   showKit();
   show(view);
   return (step:number)=>{
-    if(view===2){show(step<0?1:0);nav[view].focus();return;}
+    if(view===groups.length){show(step<0?groups.length-1:0);nav[view].focus();return;}
     const i=(order.indexOf(selected)+step+order.length)%order.length;
     selected=order[i];show(selected.bank);slots[i].focus();
   };

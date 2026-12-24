@@ -22,7 +22,8 @@ function shapes(name:string, local=false, allowBoxes=false) {
     if(o.polygon?o.polygon.length<3:!allowBoxes)throw Error(name+' 需要多边形 '+o.name);
     const a=(o.rotation??0)*Math.PI/180,c=Math.cos(a),d=Math.sin(a);
     const x=o.x+(layer.offsetx??0),y=o.y+(layer.offsety??0);
-    const points=(o.polygon??[]).map((p):Point=>[(x+c*p.x-d*p.y)/s-u,(y+d*p.x+c*p.y)/s-v]);
+    const corners=[{x:0,y:0},{x:o.width,y:0},{x:o.width,y:o.height},{x:0,y:o.height}];
+    const points=(o.polygon??corners).map((p):Point=>[(x+c*p.x-d*p.y)/s-u,(y+d*p.x+c*p.y)/s-v]);
     const property=(key:string)=>o.properties?.find(p=>p.name===key)?.value;
     const openRight=property('openRight')===true;
     // 矩形沿用闭区间，西端木板的右边界归相邻可走区域。
@@ -53,9 +54,23 @@ export const forests=shapes('东部林缘');
 
 function overrides(name:string) {
   const regions=shapes(name,false,true).map(r=>({
-    contains:r.contains,priority:Number(r.property('priority')??0),surface:String(r.property('surface')??'')||null,
+    points:r.points,contains:r.contains,priority:Number(r.property('priority')??0),surface:String(r.property('surface')??'')||null,
   })).sort((a,b)=>b.priority-a.priority);
-  return (x:number,y:number)=>regions.find(r=>r.contains(x,y))?.surface;
+  // 每次试步要采样九个脚底点，只检测当前区块内的岸线与码头。
+  const bins=new Map<number,typeof regions>();
+  const cell=(n:number)=>Math.floor(n/64);
+  for(const r of regions){
+    const xs=r.points.map(p=>cell(p[0])),ys=r.points.map(p=>cell(p[1]));
+    for(let y=Math.min(...ys);y<=Math.max(...ys);y++)for(let x=Math.min(...xs);x<=Math.max(...xs);x++){
+      const key=y*1024+x;
+      const bin=bins.get(key)??[];
+      bin.push(r);bins.set(key,bin);
+    }
+  }
+  return (x:number,y:number)=>{
+    const bin=bins.get(cell(y)*1024+cell(x));
+    if(bin)for(const r of bin)if(r.contains(x,y))return r.surface;
+  };
 }
 export const shoreSurface=overrides('岸边与码头');
 export const gardenSurface=overrides('南岸花坛与草地');

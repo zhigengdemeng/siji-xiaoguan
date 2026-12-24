@@ -4,7 +4,7 @@ import {writeFileSync} from 'node:fs';
 import art from '../src/town/nativeTownArtData.json' with {type:'json'};
 import more from '../src/town/qimuV51SupplementalArt.json' with {type:'json'};
 import farm from '../src/town/westFarm.json' with {type:'json'};
-import {groundLayers} from './tiled-ground.mjs';
+import {groundLayers,extraCoast} from './tiled-ground.mjs';
 import {placeLayers} from './tiled-places.mjs';
 const path='../../assets/native-town/';
 const tiles=[],layers=[];
@@ -91,6 +91,9 @@ const beds=layers.find(l=>l.name==='西坡农田').objects;
 for(const [index,[name,x,y,height]] of [['坡顶西田',830,1362,72],['坡顶东田',920,1362,72],['苹果树旁',952,1466,54]].entries()){
   beds.push({id:next++,name,type:'plot',x,y,width:72,height,rotation:0,visible:true,properties:[prop('sourceId',9+index)]});
 }
+// 新海岸使用追加编号，保持旧田块、居民和交互点 ID 稳定。
+const shore=layers.find(l=>l.name==='岸边与码头');
+for(const o of extraCoast())shore.objects.push({...o,id:next++});
 const map={type:'map',version:'1.10',orientation:'orthogonal',renderorder:'right-down',infinite:false,
  width:art.width/2,height:art.height/2,tilewidth:2,tileheight:2,layers,nextlayerid:layers.length+1,nextobjectid:next,
  tilesets:[{firstgid:1,name:'栖木镇原画',objectalignment:'topleft',columns:0,margin:0,spacing:0,

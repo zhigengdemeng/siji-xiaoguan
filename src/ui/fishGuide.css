@@ -86,7 +86,7 @@
 .kit-bar {margin-top:1cqw;padding-top:.75cqw;border-top:.16cqw dashed #b88655;justify-content:space-between;color:#664324}
 .kit-bar small {font-size:1.45cqw}
 .tackle {display:grid;grid-template-columns:repeat(3,1fr);gap:1.3cqw}
-.tackle > div {display:flex;flex-direction:column;gap:.48cqw}
+.tackle > div {max-height:36cqw;overflow-y:auto;display:flex;flex-direction:column;gap:.48cqw}
 .tackle strong {padding-left:.6cqw;border-left:.45cqw solid #9c542d}
 .tackle button {display:flex;align-items:center;text-align:left;gap:.8cqw;padding:.22cqw .6cqw;min-height:5.35cqw;line-height:1.15}
 .tackle svg {width:4.3cqw;height:4.3cqw;flex-shrink:0}

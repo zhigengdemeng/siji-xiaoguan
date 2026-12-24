@@ -1,3 +1,4 @@
+import {cycleLength} from './residentBack';
 import {direction,stature,facesLeft,verticalStride} from './residentStride';
 import Phaser from 'phaser';
 import roster from '../town/qimuResidentRoster.json';
@@ -103,13 +104,15 @@ export function createLook(scene:Phaser.Scene,id:string,index:number,x:number,y:
     const heading=moving?direction(u-lastX,v-lastY):'idle';
     if(moving)actor.setFlipX(heading==='left');
     actor.setData('heading',heading);
-    dist+=Math.hypot(u-lastX,v-lastY);lastX=u;lastY=v;
+    const stride=heading==='up'?cycleLength(id):32;
+    dist=(dist+Math.hypot(u-lastX,v-lastY)/stride)%1;
+    lastX=u;lastY=v;
     elapsed+=dt;
     const ci=clips&&!moving&&dt>0?Math.floor(elapsed/5100)%clips.length:0;
     const clip=clips?.[ci];
     const frame=moving||!clip||dt===0?0:Math.max(0,Math.floor((elapsed%5100-1800)*clip.fps/1000));
-    const step=moving?Math.floor(dist/4)%8:-1;
-    const bob=moving?(step%4===2?1:0):id==='miya'?Math.round(Math.sin(elapsed/500)):0;
+    const step=moving?Math.floor(dist*8):-1;
+    const bob=moving?((heading==='left'||heading==='right')&&step%4===2?1:0):id==='miya'?Math.round(Math.sin(elapsed/500)):0;
     actor.setPosition(Math.round(u),Math.round(v)-bob).setDepth(v).setData('action',action);
     shadow.setPosition(Math.round(u),Math.round(v)-1).setDepth(v-.5);
     const view=scene.cameras.main.worldView;

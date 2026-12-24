@@ -91,56 +91,68 @@
   content: '';
 }
 
-.create-paper { width: min(100%, 610px); max-height: 100%; }
-.create-body {
-  display: grid;
-  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-  gap: 17px;
-  min-height: 0;
-  padding-block: 11px;
-  overflow: auto;
-}
 
-.create-keeper { display: grid; align-content: start; gap: 6px; }
-.create-keeper .character-preview {
-  width: 88px;
-  height: 88px;
-  justify-self: center;
-  background: #eaddaf;
-  box-shadow: inset 0 0 0 1px #b8a778;
+.stage:has(.create-screen){min-height:min(490px,94dvh);max-height:96dvh}
+.create-screen { justify-items:center; padding:12px;grid-template-rows:minmax(0,1fr) }
+.create-screen::before {background:#21140785;backdrop-filter:blur(3px)}
+.create-paper {display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);width:min(100%,720px);max-height:100%;padding:0;border-width:7px;background:linear-gradient(115deg,#fff1ce,#f6dba9)}
+.create-paper .title-paper-head {background:#633821;color:#ffe4ac;padding:10px 18px;border-bottom:3px solid #be8047;box-shadow:inset 0 2px #925833}
+.create-paper h2 {color:#ffedc4;font-size:22px;letter-spacing:.14em;text-shadow:0 2px #351f11}
+.create-progress {font-size:13px;letter-spacing:1px}
+.create-body {display:grid;grid-template-columns:34% minmax(0,1fr);gap:18px;min-height:0;padding:14px 18px;overflow:auto}
+.create-keeper {display:grid;grid-template-columns:minmax(0,1fr);align-content:center;gap:8px;border-right:1px solid #cfa46b;padding-right:18px;box-shadow:1px 0 #fff6d6}
+.create-skills{align-self:center;min-width:0}
+.create-skills h3{display:flex;align-items:center;gap:8px}
+.create-skills h3::after{content:"";height:1px;background:#cb9a61;flex:1;box-shadow:0 1px #fff4d3}
+.keeper-scene {position:relative;display:grid;place-items:end center;height:196px;border:3px solid #86532f;border-radius:7px;box-shadow:0 2px #fff7d8,inset 0 0 0 2px #ffe3a0;background:radial-gradient(ellipse,#ffedbea6,#ffedbe2b),url('../../assets/season-scenes.png') left top / 220% 204%}
+.keeper-scene[data-season=summer]{background-position:right top}
+.keeper-scene[data-season=autumn]{background-position:left bottom}
+.keeper-scene[data-season=winter]{background-position:right bottom}
+.keeper-scene::before {content:'';position:absolute;width:80px;height:13px;background:#5a311f66;bottom:13px;border-radius:100%}
+.keeper-scene .character-preview {position:relative;width:136px;height:136px;margin-bottom:14px;filter:drop-shadow(1px 0 #fff3ce) drop-shadow(-1px 0 #fff3ce) drop-shadow(0 2px 1px #61381980);background:none;box-shadow:none}
+.create-keeper .pills {display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:5px}
+.create-keeper .pill,.starter-tackle label {color:#573322;background:#fff0ce;border:1px solid #bc8051;border-radius:5px;box-shadow:inset 0 2px #fff9df,0 2px #bc8051;cursor:pointer}
+.create-keeper .pill {padding:6px 3px;font-size:13px}
+.create-keeper label,.create-skills h3,.starter-tackle legend {font-size:15px;font-weight:bold;margin:0;letter-spacing:1px}
+.create-keeper label{margin-top:4px}
+.create-keeper .text-input {width:100%;padding:7px 9px;border:1px solid #b88651;border-radius:4px;background:#fff7de;box-shadow:inset 0 2px #ebcd9f}
+.create-skills h3 small {font-weight:400;font-size:12px;color:#825739}
+.create-skills .skill-grid {margin:7px 0 0;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px;padding:5px;border:1px solid #c39056;border-radius:5px 5px 0 0;background:#fff1d1;box-shadow:inset 0 2px #f5d7a5}
+.create-skills .skill {position:relative;display:flex;align-items:center;gap:10px;padding:3px 9px;height:38px;min-width:0;background:none;color:#573322;border:none;border-bottom:1px dashed #d9b47c;border-radius:0;transform:none}
+.create-skills .skill:nth-last-child(-n+2){border-bottom:0}
+.create-skills .skill b{font-size:14px;letter-spacing:1px;color:inherit}
+.create-skills .skill :is(svg,.food-art){width:29px;height:29px;flex:none}
+.create-skills .skill svg{padding:2px}
+.create-skills .skill:hover {background:#f8e0a6}
+.create-paper :is(.pill,.starter-tackle label):hover {filter:brightness(1.05)}
+.create-paper .pill[aria-pressed=true],.starter-tackle label:has(:checked) {color:#35451f;background:#e2e9b6;border-color:#65753b;box-shadow:inset 0 0 0 1px #869452,0 2px #53613a}
+.create-paper .skill[aria-pressed=true] {background:#586b36;color:#fff5d5;border-radius:4px;border-color:transparent;box-shadow:inset 0 2px #899952,inset 0 -2px #364721}
+.create-paper .skill[aria-pressed=true]::after {content:'✓';margin-left:auto;color:#fff0a3;font-weight:bold}
+.skill-description {margin:0 0 10px;padding:7px 9px;font-size:13px;line-height:1.4;color:#60331c;border:1px solid #c39056;border-top:none;border-radius:0 0 5px 5px;background:#f3d29b}
+.create-paper .starter-tackle {display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0;border:0;margin:0;min-width:0}
+.starter-tackle legend {margin-bottom:6px;padding:0}
+.starter-tackle label {display:flex;align-items:center;gap:7px;padding:6px 8px;font-size:14px}
+.starter-tackle input {margin:0;accent-color:#546631}
+.starter-tackle label:has(:focus-visible){outline:2px solid #804623;outline-offset:2px}
+.create-paper .skill:focus-visible{outline-offset:2px}
+.starter-tackle svg {width:34px}
+.starter-tackle small{display:block;font-size:12px;font-weight:400}
+.create-paper .title-paper-actions {padding:10px 20px 12px;background:#edc991;justify-content:space-between}
+.create-paper .title-paper-button {font-family:inherit;min-width:82px;box-shadow:0 2px #904e25}
+.create-paper .primary{min-width:130px;box-shadow:0 2px #344223,inset 0 2px #819151}
+.create-paper .season-picker{padding:16px}
+/* 两页共享同一行。切换可见性时保留两页布局，避免外框跳动或淡入时出现空白帧。 */
+.create-paper > :is(.create-body,.season-picker) {
+  grid-area:2/1;
+  align-content:center;
+  align-content:safe center;
 }
-.create-keeper .pills { justify-content: center; gap: 4px; }
-.create-keeper .pill { padding: 4px 9px; border-width: 1px; border-radius: 4px; }
-.create-keeper label { font-size: 13px; font-weight: 700; }
-.create-keeper .text-input { padding: 5px 7px; border-width: 1px; border-radius: 4px; }
-.create-skills h3 { margin: 0 0 7px; font-size: 15px; }
-.create-skills h3 small, .skill-pending { color: #72553a; font-size: 11px; font-weight: 400; }
-.create-skills .skill-grid { gap: 4px; }
-.create-skills .skill {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 3px;
-  min-width: 0;
-  padding: 5px 7px;
-  border: 1px solid #c7a47a;
-  border-radius: 4px;
-  background: #fff1d2;
-  color: var(--brown);
-  transform: none;
+.create-paper > [hidden] {
+  display:grid;
+  pointer-events:none;
+  visibility:hidden;
 }
-.create-skills .skill:hover, .create-keeper .pill:hover { background: #f0e6b8; }
-.create-skills .skill b { color: inherit; }
-.create-skills .skill[aria-pressed="true"], .create-keeper .pill[aria-pressed="true"] {
-  border-color: #56633b;
-  background: #e5e8c0;
-  color: #344023;
-  box-shadow: inset 0 0 0 1px #9caa79;
-}
-.skill-description { margin: 7px 0 1px; min-height: 2.6em; font-size: 12px; line-height: 1.3; }
-.skill-pending { display: block; }
-
-.create-paper [hidden] { display: none; }
+.character-preview img[hidden] {display:none}
 .season-picker {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -150,36 +162,46 @@
   overflow: auto;
 }
 .season-option {
-  display: grid;
-  grid-template-rows: auto auto 1fr;
-  gap: 4px;
-  min-width: 0;
-  padding: 6px;
-  text-align: left;
-  font: inherit;
-  font-size: 11px;
-  color: #503628;
-  background: #fff0cf;
-  border: 1px solid #b69265;
-  border-radius: 4px;
-  cursor: pointer;
+  display:grid;
+  gap:8px;
+  min-width:0;
+  padding:6px 6px 9px;
+  font:inherit;
+  color:#573322;
+  background:#fff0ce;
+  border:1px solid #bc8051;
+  box-shadow:0 2px #bc8051;
+  border-radius:5px;
+  cursor:pointer;
 }
-.season-option[aria-pressed="true"] { outline: 2px solid #53613a; outline-offset: -2px; background: #e5e8c0; }
-.season-option strong { font-size: 15px; }
+.season-option[aria-pressed=true] {background:#546537;color:#fff6d6;border-color:#3d4a26;box-shadow:0 2px #39441f}
+.season-option strong {font-size:16px;letter-spacing:2px}
+.season-option[aria-pressed=true] strong::before {content:'✓';margin-right:4px}
 .season-picture {
-  display: block;
-  aspect-ratio: 3 / 2;
-  width: 100%;
-  border: 1px solid #92714d;
-  background: left top / 201% 201% no-repeat url('../../assets/season-scenes.png');
+  display:block;
+  position:relative;
+  overflow:hidden;
+  aspect-ratio:1;
+  width:100%;
+  border:1px solid #92714d;
 }
-.season-option[data-season="summer"] .season-picture { background-position: right top; }
-.season-option[data-season="autumn"] .season-picture { background-position: left bottom; }
-.season-option[data-season="winter"] .season-picture { background-position: right bottom; }
-
-@media (max-width: 600px) {
-  .season-picker { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .season-picture { width: min(100%, 104px); justify-self: center; }
+.season-picture::before {
+  content:'';
+  position:absolute;
+  inset:0 -25%;
+  background:left top / 201% 201% no-repeat url('../../assets/season-scenes.png');
+}
+.season-option[data-season=summer] .season-picture::before {background-position:right top}
+.season-option[data-season=autumn] .season-picture::before {background-position:left bottom}
+.season-option[data-season=winter] .season-picture::before {background-position:right bottom}
+.season-caption {grid-column:1/-1;text-align:center;margin:12px 0 0;padding:10px 3px;font-size:15px;border-block:1px solid #cc965c;background:#fff2cf}
+@media(max-width:600px){
+  .create-paper .season-picker {padding-inline:8px;gap:5px}
+  .season-option {padding:3px 3px 6px;gap:5px}
+  .season-option strong {font-size:13px;letter-spacing:0}
+  .season-caption {font-size:13px}
+  .season-picture {aspect-ratio:2/3}
+  .season-picture::before {inset:0 -62.5%}
 }
 
 .title-popup { grid-template-columns: minmax(0, 1fr); justify-items: end; padding-right: 5%; background: #171b2670; }
@@ -203,19 +225,78 @@
 .title-popup .credits-note { margin: 6px 0; font-size: 12px; line-height: 1.35; }
 .credits-details { color: #6b503e; font-size: 12px; line-height: 1.45; }
 
-@media (max-width: 600px) {
-  .stage:has(.create-screen) { min-height: min(340px, 92dvh); }
-  .stage:has(.season-picker:not([hidden])) { min-height: min(450px, 92dvh); }
-  .create-screen, .title-popup { justify-items: center; padding-inline: 8px; }
-  .title-paper { padding: 6px 8px; border-width: 5px; }
-  .title-paper-head :is(h2, h3) { font-size: 18px; }
-  .create-body { gap: 7px; padding-block: 6px; }
-  .create-keeper .character-preview { width: 64px; height: 64px; }
-  .create-keeper .pill { padding-inline: 4px; font-size: 11px; }
-  .create-skills .skill { padding-inline: 3px; }
-  .create-skills .skill small { font-size: 10px; }
-  .create-skills .skill b { font-size: 12px; }
-  .credits-team > div { padding-block: 3px; font-size: 13px; }
-  .credits-team img { width: 28px; height: 28px; }
-  .title-popup .modal-body { padding-block: 5px; }
+
+@media (max-width:600px) {
+  .title-popup {justify-items:center;padding-inline:8px}
+  .title-paper {padding:6px 8px;border-width:5px}
+  .title-paper-head :is(h2,h3){font-size:18px}
+  .credits-team > div {padding-block:3px;font-size:13px}
+  .credits-team img {width:28px;height:28px}
+  .title-popup .modal-body {padding-block:5px}
+}
+@media(max-width:745px),(max-height:510px){
+  .create-screen {padding:9px}
+  .create-screen .create-paper {padding:0;border-width:5px}
+  .create-paper .title-paper-head {padding:6px 12px}
+  .create-paper h2 {font-size:18px}
+  .create-paper .title-paper-actions {padding:5px 10px 7px}
+  .create-body {padding:10px;gap:10px}
+  .create-keeper {gap:5px;padding-right:10px}
+  .keeper-scene {height:154px}
+  .keeper-scene .character-preview {width:108px;height:108px}
+  .create-keeper .pill {padding:5px 1px;font-size:12px}
+  .create-skills .skill-grid {margin-top:4px;gap:0 4px;padding:3px}
+  .create-skills .skill {padding:2px 5px;height:32px;gap:5px}
+  .create-skills .skill b{font-size:13px;letter-spacing:0}
+  .create-skills .skill :is(svg,.food-art){width:25px;height:25px}
+  .skill-description {padding:5px;margin-bottom:7px;font-size:12px}
+  .starter-tackle label {padding:4px;gap:4px;font-size:13px}
+  .starter-tackle small {font-size:10px}
+  .starter-tackle svg {width:22px}
+  .starter-tackle legend {margin-bottom:3px}
+  .create-paper .season-picker {padding:9px}
+}
+@media(max-width:465px){
+  .stage:has(.create-screen){min-height:min(595px,94dvh)}
+  .create-body {grid-template-columns:minmax(0,1fr);gap:8px}
+  .create-keeper {grid-template-columns:32% minmax(0,1fr);border:0;box-shadow:none;padding:0}
+  .keeper-scene {height:106px;grid-row:span 3}
+  .keeper-scene .character-preview {width:80px;height:80px;margin-bottom:10px}
+  .create-keeper label{margin:0}
+  .create-keeper .text-input{padding:4px}
+}
+@media(max-height:425px){
+  .create-paper .title-paper-head {padding-block:4px}
+  .create-paper .title-paper-button {min-height:26px}
+  .create-body {padding:5px 7px}
+  .create-skills h3,.starter-tackle legend,.create-keeper label {font-size:12px}
+  .create-skills .skill :is(svg,.food-art){width:21px;height:21px}
+  .create-skills .skill {height:27px}
+  .create-keeper .text-input,.create-keeper .pill {padding:3px 2px;font-size:12px}
+  .create-keeper label {margin:0}
+  .keeper-scene{height:118px}
+  .keeper-scene .character-preview{width:86px;height:86px}
+  .starter-tackle label {padding:3px 4px;font-size:12px}
+  .season-picture {aspect-ratio:1}
+  .season-picture::before {inset:0 -25%}
+  .season-caption {font-size:12px;margin-top:5px;padding:5px 0}
+  .season-option {gap:2px;padding:4px}
+  .season-option strong {font-size:13px}
+}
+@media(max-height:425px) and (max-width:465px){
+  .keeper-scene {height:70px}
+  .keeper-scene .character-preview{width:56px;height:56px;margin-bottom:6px}
+  .create-keeper {gap:2px 5px}
+  .create-body {gap:4px}
+  .create-skills .skill-grid {grid-template-columns:repeat(4,1fr);padding:2px}
+  .create-skills .skill {gap:2px;padding:0;justify-content:center}
+  .create-skills .skill b{font-size:11px}
+  .create-skills .skill :is(svg,.food-art){width:17px;height:17px;padding:0}
+  .create-paper .skill[aria-pressed=true]::after{display:none}
+  .starter-tackle legend{position:absolute;clip-path:inset(50%)}
+  .starter-tackle label{line-height:1.1}
+}
+@media(max-width:370px){
+  .skill-description {min-height:3.6em}
+  .starter-tackle svg{display:none}
 }

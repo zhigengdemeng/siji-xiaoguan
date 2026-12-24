@@ -1,6 +1,8 @@
+import {addSandBay} from './sandBay';
 import type Phaser from 'phaser';
 
 export function addBeachVerge(scene:Phaser.Scene){
+  addSandBay(scene);
   const g=scene.add.graphics().setDepth(-1).setName('south-sand-trail');
   let seed=42;
   const pick=(max:number)=>(seed=seed*16807%2147483647)%max;

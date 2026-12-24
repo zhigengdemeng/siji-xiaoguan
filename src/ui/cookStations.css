@@ -16,7 +16,7 @@
 .browning button[data-ready=gold]{outline:3px solid #ffdc75;background:#506931}
 .browning button:disabled{background:#453329;outline:none}
 .browning .food-art{width:min(68px,100%);display:block;margin:auto}
-.bake-meter{display:block;position:relative;background:linear-gradient(to right,#dda768 40%,#a5d961 40% 60%,#da7546 60%);height:9px;border:1px solid #301910;margin:7px 4px}
+.bake-meter{display:block;position:relative;background:linear-gradient(to right,#dda768 var(--low),#a5d961 var(--low) var(--high),#da7546 var(--high));height:9px;border:1px solid #301910;margin:7px 4px}
 .bake-meter i{position:absolute;width:4px;background:white;top:-4px;bottom:-4px;box-shadow:0 0 0 1px #492316}
 .skillet{grid-template-columns:minmax(0,235px);justify-content:center;background:radial-gradient(#ffc262,#99421d)}
 .skillet button{background:#423735;border:4px solid #261b17;border-radius:45%;padding:2px 20px}

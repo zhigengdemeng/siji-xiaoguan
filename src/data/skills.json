@@ -2,43 +2,57 @@
   {
     "id": "knife",
     "line": "烹饪",
-    "name": "刀工",
-    "desc": "切菜更快，成品评分 +5",
-    "effect": "cooking.quality+5"
+    "name": "刀下生花",
+    "desc": "切配命中区从 17% 扩至 23%",
+    "effect": "cut.width+6"
   },
   {
     "id": "fire",
     "line": "烹饪",
-    "name": "火候",
-    "desc": "掌握火候的容错时间更长",
-    "effect": "cooking.tolerance+0.2"
+    "name": "炉火纯青",
+    "desc": "控火和煎烤的最佳区间更宽",
+    "effect": "heat.tolerance+"
   },
   {
     "id": "eye",
     "line": "采集",
-    "name": "眼力",
-    "desc": "采集时更容易发现稀有食材",
-    "effect": "forage.rareChance+0.1"
+    "name": "山野寻鲜",
+    "desc": "采集时额外发现另一种山货",
+    "effect": "forage.variety+1"
   },
   {
     "id": "hands",
     "line": "采集",
-    "name": "手快",
-    "desc": "采集与钓鱼的单次产出 +1",
-    "effect": "forage.yield+1"
+    "name": "满载而归",
+    "desc": "采集多得 1 份，卖鱼多得 2 金币",
+    "effect": "forage.yield+1,fish.price+2"
   },
   {
     "id": "green",
     "line": "种植",
-    "name": "园艺",
-    "desc": "菜园作物生长速度 +15%",
-    "effect": "farm.growth+0.15"
+    "name": "瓜果满园",
+    "desc": "每收获 4 株作物，额外获得 1 份",
+    "effect": "farm.bonusEvery4"
   },
   {
     "id": "ledger",
     "line": "经营",
-    "name": "算盘",
-    "desc": "采购时能看到真实成本，砍价更狠",
+    "name": "精打细算",
+    "desc": "杂货铺采购总价打九折",
     "effect": "trade.discount+0.1"
+  },
+  {
+    "id": "angler",
+    "line": "垂钓",
+    "name": "稳坐钓台",
+    "desc": "遛鱼绿区加宽 4 个百分点，可与浮漂叠加",
+    "effect": "fish.zone+0.04"
+  },
+  {
+    "id": "woodcraft",
+    "line": "山野",
+    "name": "顺纹劈柴",
+    "desc": "每砍倒一棵树多得 2 份木材",
+    "effect": "wood.yield+2"
   }
 ]

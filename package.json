@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "lint": "node scripts/lint-town.mjs && tsc --noEmit",
-    "test": "node scripts/test-tiled.mjs && node scripts/test-town.mjs && node scripts/test-street-collision.mjs && node scripts/test-life.mjs && node scripts/test-farm.mjs && node scripts/test-fishing.mjs",
+    "test": "node scripts/test-tiled.mjs && node scripts/test-town.mjs && node scripts/test-street-collision.mjs && node scripts/test-life.mjs && node scripts/test-farm.mjs && node scripts/test-fishing.mjs && node scripts/test-coast-fishing.mjs && node scripts/test-mastery.mjs",
     "dev": "vite --host 127.0.0.1 --port 5180",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host 127.0.0.1 --port 5181"

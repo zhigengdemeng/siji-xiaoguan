@@ -22,7 +22,7 @@ export function startKitchen(sheet: HTMLElement, order: ServiceOrder, close: () 
   const main = (name: string) => `<button class="game-button chef-act">${name}</button>`;
   function station() {
     page(1,'<div class="station-game"></div>');
-    brown(get('.station-game'),recipe.id,points=>{heat=points;season();});
+    brown(get('.station-game'),recipe.id,points=>{heat=points;season();},state.profile.skillId==='fire');
   }
   if(steps[0]==='铺馅') {
     page(0,'<div class="station-game"></div>');
@@ -34,6 +34,7 @@ export function startKitchen(sheet: HTMLElement, order: ServiceOrder, close: () 
     <div class="chef-row"><span role="status">刀锋经过绿区时落刀 · 共三刀</span>${main('落刀')}</div>`);
   const board = get('.chop-board'), zone = get('.cut-zone'), blade = get('.blade');
   const zones = [23,50,77];
+  const tolerance = state.profile.skillId==='fire'?22:17;
   const width = state.profile.skillId === 'knife' ? 23 : 17;
   zone.style.width = width + '%';
   zone.style.left = zones[0] + '%';
@@ -78,10 +79,10 @@ export function startKitchen(sheet: HTMLElement, order: ServiceOrder, close: () 
       elapsed += dt;
       temp = Math.max(0,Math.min(100,temp + dt*(held ? 44 : -26)));
       const center = 47 + 13*Math.sin(elapsed*1.6);
-      target.style.left = center-17+'%';
-      target.style.right = 100-center-17+'%';
+      target.style.left = center-tolerance+'%';
+      target.style.right = 100-center-tolerance+'%';
       marker.style.left = temp+'%';
-      const ok = Math.abs(temp-center)<=17;
+      const ok = Math.abs(temp-center)<=tolerance;
       if (ok) steady += dt;
       progress.value = elapsed;
       get('[role=status]').textContent = (ok?'稳住！':temp<center?'添把火':'松手降温') + '　合适火候 ' + steady.toFixed(1) + ' 秒';

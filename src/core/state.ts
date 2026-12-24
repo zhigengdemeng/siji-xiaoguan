@@ -9,6 +9,7 @@ export interface Profile {
   name: string;
   gender: Gender;
   skillId: string;
+  starterRod?: number;
 }
 
 export interface InventoryItem {
@@ -53,6 +54,8 @@ export interface GameState {
   inventory: InventoryItem[];
   shoppingRecipe?: string;
   shortcuts?: string[];
+  heldTool?:string;
+  mastery?:Partial<Record<import("./mastery").Track,number>>;
   angling?: import('./fishing').Angling;
   farm?: import('./farm').Farm;
   fishSales?: {day:number; season:Season; sold:string[]};
@@ -70,6 +73,7 @@ export function createState(profile: Profile, season: Season = 'spring'): GameSt
   return {
     version: 1,
     profile,
+    ...(profile.starterRod===1?{angling:{rod:1,records:{}}}:{}),
     season,
     dinerSeed: Math.floor(Math.random() * 1_000_000),
     day: gameConfig.startDay,

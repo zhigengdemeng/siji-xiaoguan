@@ -1,3 +1,6 @@
+import {eastDeck} from './eastDeck.mjs';
+import {southDeck} from './southDeck.mjs';
+import bay from '../src/town/sandBay.json' with {type:'json'};
 import layout from '../src/town/townLayout.json' with {type:'json'};
 import district from '../src/town/catalogDistrict.json' with {type:'json'};
 import catalog from '../src/town/catalogGeometry.json' with {type:'json'};
@@ -117,4 +120,9 @@ export function groundLayers() {
         [1039,855.5],[1017,855.5],[1017,849]],false,{priority:10,surface:'port-03-existing-dry-grass-landing'}),
     ]),
   ];
+}
+
+export function extraCoast(){
+  const sand=[...bay.back,...bay.tide.slice().reverse()].map(([x,y])=>[x/4,y/4]);
+  return [polygon('west-sand-bay',sand,false,{priority:61,surface:'west-sand-bay'}),...eastDeck(box),...southDeck(box)];
 }

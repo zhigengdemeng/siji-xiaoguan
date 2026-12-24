@@ -1,3 +1,5 @@
+import {eastCheck} from './eastCheck.mjs';
+import {southCheck} from './southCheck.mjs';
 import assert from 'node:assert/strict';
 import { build } from 'esbuild';
 
@@ -110,7 +112,15 @@ for(const [x,y] of [[2422,1672],[2510,1672],[1518,2080],[1606,2080],[1468,2096],
 }
 const sand=resolve(1182,3720,-22,68,map);
 assert.ok(sand.y>=3787,JSON.stringify(sand));
-assert.ok(resolve(sand.x,sand.y,0,60,map).y<3796);
+assert.ok(resolve(sand.x,sand.y,0,150,map).y<3905);
+let beach=sand;
+const route=[[1150,3824],[1010,3840],[862,3820],[748,3784],[650,3720],[502,3670],[350,3620],[192,3590]];
+for(const [x,y] of [...route,...route.slice().reverse(),[1160,3788],[1182,3720]]){
+  beach=resolve(beach.x,beach.y,x-beach.x,y-beach.y,map);
+  assert.ok(Math.hypot(beach.x-x,beach.y-y)<1,JSON.stringify({x,y,beach}));
+}
+for(const [x,y] of [[350,3740],[720,3850],[928,3920],[1140,3910]])assert.ok(!canStand(x,y));
+console.log('PASS west sand bay roundtrip and surf bounds');
 assert.ok(resolve(sand.x,sand.y,22,-68,map).y<3722);
 console.log('PASS yard posts, mailbox, planter and beach roundtrip to dry sand');
 
@@ -133,3 +143,7 @@ console.log('PASS 72 reachable plots, tree, forage and refill footprints');
 
 assert.ok(Math.abs(resolve(1320,3186,142,0,map).x-1462)<0.001);
 console.log('PASS clear road south of workshop');
+
+
+eastCheck(resolve,map,canStand);
+southCheck(resolve,map,canStand);

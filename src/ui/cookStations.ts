@@ -50,12 +50,13 @@ export function fillPastry(root:HTMLElement, fruit:string, done:Finish) {
 }
 
 // Each pastry has its own baking time. The pan uses the same browning scale twice.
-export function brown(root:HTMLElement,id:string,done:Finish) {
+export function brown(root:HTMLElement,id:string,done:Finish,fire=false) {
+  const low=fire ? .74 : .8, high=fire ? 1.26 : 1.2;
   const pan=id==='mushroom_egg';
   const times=pan?[2.7,2.1]:[2.4,3.65,4.9];
   root.innerHTML=`<div class="browning ${pan?'skillet':'oven'}">${times.map((_,i)=>
     `<button data-batch="${i}" ${pan && i?'hidden':''}>${foodIcon(id)}
-      <span class="bake-meter"><i></i></span><b>加热中</b></button>`).join('')}</div>
+      <span class="bake-meter" style="--low:${low*50}%;--high:${high*50}%"><i></i></span><b>加热中</b></button>`).join('')}</div>
     <div class="chef-row"><span role="status">${pan?'指针进绿区时翻面，再煎另一面。':'三份小点心火候不同，进绿区时逐个点出炉。'}</span>
     <button class="game-button chef-act">${pan?'翻面':'取出第一份'}</button></div>`;
   const action=root.querySelector<HTMLButtonElement>('.chef-act')!;
@@ -67,9 +68,9 @@ export function brown(root:HTMLElement,id:string,done:Finish) {
     const cell=cells[i];
     if(cell.disabled || cell.hidden) return;
     const p=progress(i);
-    const good=p>=.8 && p<=1.2;
+    const good=p>=low && p<=high;
     cell.disabled=true;
-    cell.querySelector('b')!.textContent=good?'金黄酥香':p<.8?'偏生':'偏焦';
+    cell.querySelector('b')!.textContent=good?'金黄酥香':p<low?'偏生':'偏焦';
     points+=Number(good);
     count++;
     note.textContent=cell.querySelector('b')!.textContent+' · '+count+'/'+times.length;
@@ -94,10 +95,10 @@ export function brown(root:HTMLElement,id:string,done:Finish) {
     cells.forEach((cell,i)=>{
       if(cell.hidden || cell.disabled) return;
       const p=progress(i);
-      cell.dataset.ready=p<.8?'early':p<=1.2?'gold':'late';
+      cell.dataset.ready=p<low?'early':p<=high?'gold':'late';
       cell.querySelector<HTMLElement>('.bake-meter i')!.style.left=Math.min(100,p*50)+'%';
       cell.querySelector<HTMLElement>('.food-art')!.style.filter='brightness('+Math.max(.48,1.45-p*.45)+')';
-      cell.querySelector('b')!.textContent=p<.8?'加热中':p<=1.2?(pan?(i?'起锅！':'翻面！'):'出炉！'):'火大了';
+      cell.querySelector('b')!.textContent=p<low?'加热中':p<=high?(pan?(i?'起锅！':'翻面！'):'出炉！'):'火大了';
     });
     requestAnimationFrame(tick);
   }

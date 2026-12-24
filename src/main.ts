@@ -19,7 +19,7 @@ import { mountToast, type ToastApi } from './ui/toast';
 import { openModal } from './ui/modal';
 import { openDialogue } from './ui/dialogue';
 import { openShop } from './ui/shop';
-import { openInventory } from './ui/inventory';
+import { openInventory, toggleTool } from './ui/inventory';
 import { openResidentGuide } from './ui/residentGuide';
 import { openBusiness } from './ui/business';
 import { openSettings, playReminderSound } from './ui/settings';
@@ -67,6 +67,7 @@ on('hud',()=>{
 });
 
 const toast: ToastApi = mountToast(toastRoot);
+on('casting',({active})=>toastRoot.classList.toggle('casting',active));
 on('toast', ({ text, tone }) => toast.show(text, tone));
 on('business-reminder', ({ kind, text, tone }) => {
   const preferences = getPreferences();
@@ -119,7 +120,8 @@ function showSettings(): void {
 window.addEventListener('keydown', (event) => {
   if (!phaserGame || event.repeat || isLocked()) return;
   if (/^Digit[0-9]$/.test(event.code) && !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey && !screenRoot.querySelector('.modal-mask')) {
-    openInventory(uiRoot,(Number(event.code.slice(-1))+9)%10);
+    const slot=(Number(event.code.slice(-1))+9)%10;
+    if(musicArea!=='plaza'||!toggleTool(slot))openInventory(uiRoot,slot);
     return;
   }
   switch (event.code) {

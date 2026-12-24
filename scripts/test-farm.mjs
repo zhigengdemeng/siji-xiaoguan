@@ -96,6 +96,8 @@ act('100,0');
 assert.equal(farm().plots['103,1'].age,1);
 assert.equal(farm().plots['103,0'].crop,null);
 for(const id of ['200,0','200,1'])for(let i=0;i<3;i++)farm().plots[(200+i)+id.slice(3)]={crop:'carrot',age:1,wet:false};
+// Isolate the six-plant sickle yield from accumulated mastery.
+getState().mastery={...getState().mastery,growing:0};
 const before=countOf('carrot');
 act('200,0');
 assert.equal(countOf('carrot'),before+6);

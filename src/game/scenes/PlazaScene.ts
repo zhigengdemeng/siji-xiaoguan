@@ -1,3 +1,4 @@
+import {mountHandTools} from '../handTools';
 import {greeting} from '../../town/townLife';
 import {mountFarm} from '../westFarm';
 import {deckLift} from '../../town/bridgeDeck';
@@ -89,8 +90,9 @@ export class PlazaScene extends Phaser.Scene {
     this.motion.groundLift=deckLift;
     this.player=this.motion.target;
     this.fishing=mountRiverFishing(this,this.motion);
-    this.field=mountFarm(this,()=>({x:this.player.x,y:this.motion.feetY}),()=>!isLocked()&&!this.leaving&&!this.fishing.active,this.worldObstacles.entries);
-    this.playerIdleMotion=bindQimuHeroIdle(this,()=>isLocked()||this.leaving||this.lookoutActive||this.fishing.active||this.motion.hasMoveIntent);
+    const work=mountHandTools(this,this.motion,()=>this.fishing.active);
+    this.field=mountFarm(this,()=>({x:this.player.x,y:this.motion.feetY}),()=>!isLocked()&&!this.leaving&&!this.fishing.active,this.worldObstacles.entries,work);
+    this.playerIdleMotion=bindQimuHeroIdle(this,()=>isLocked()||this.leaving||this.lookoutActive||this.fishing.active||!!getState().heldTool||this.motion.hasMoveIntent);
     this.bridgeRails.bindTreeCover(this.playerIdleMotion?.image);
     configureOutdoorAmbient(this,{water:this.waterMotion,plants:this.plantBreeze,idle:{setEnabled:on=>{
       this.playerIdleMotion?.setEnabled(on);this.residents.setEnabled(on);
@@ -141,8 +143,10 @@ export class PlazaScene extends Phaser.Scene {
     const near=enabled&&inEntryReach(x-ox,y-oy), lookout=enabled&&atBeaconView(x,y);
     const nearShop=enabled&&Math.abs(x-TOWN_SUPPLIES.x)<23&&y>=TOWN_SUPPLIES.y-3&&y<=TOWN_SUPPLIES.y+26;
     const neighbor=enabled?this.residents.nearby(x,y):undefined;
-    const task=this.field.prompt()??this.fishing.prompt();
-    this.service=near||task?null:nearShop?'shop':neighbor?'resident':null;
+    const field=this.field.prompt(),cast=this.fishing.prompt();
+    const task=field??cast;
+    const fishing=this.fishing.active||!!cast&&getState().heldTool==='rod';
+    this.service=near||field||fishing?null:nearShop?'shop':neighbor?'resident':null;
     const caption=near?'按 E 回四季小馆':this.lookoutActive?'按 E 结束眺望':lookout?'按 E 眺望灯塔':
       this.service==='shop'?'按 E 打开货架':this.service==='resident'&&neighbor?'按 E 和'+neighbor.name+'说话':task;
     this.atDoor=near;
@@ -153,7 +157,7 @@ export class PlazaScene extends Phaser.Scene {
       emit('prompt',{text:near?door.name:lookout||this.lookoutActive?BEACON_VIEW.name:
         this.service==='shop'?TOWN_SUPPLIES.name:this.service==='resident'&&neighbor?neighbor.name:null});
     }
-    this.prompt.setVisible(caption!==null&&!isLocked()).setPosition(Math.round(x),Math.round(y+9));
+    this.prompt.setVisible(caption!==null&&!isLocked()).setPosition(Math.round(x),Math.round(y+(cast&&caption===cast?-98:9)));
   }
 
   private setLookout(active:boolean):void {
@@ -172,6 +176,7 @@ export class PlazaScene extends Phaser.Scene {
   private interact(event: KeyboardEvent): void {
     if(event.repeat||event.ctrlKey||event.altKey||event.metaKey||event.isComposing
       ||isLocked()||this.leaving)return;
+    if(this.fishing.active){this.fishing.interact();return;}
     if(this.lookoutActive||this.atLookout){
       this.setLookout(!this.lookoutActive);
       this.syncPosition();

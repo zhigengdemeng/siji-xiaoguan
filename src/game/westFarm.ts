@@ -1,3 +1,4 @@
+import type {HandTool} from './handTools';
 import type {CollisionEntry} from '../town/preciseCatalogMask';
 import Phaser from 'phaser';
 import {emit} from '../bridge';
@@ -5,26 +6,25 @@ import {act,farm,ready,fieldPlan,care,careHint} from '../core/farm';
 import {openFarmBench} from '../ui/farmBench';
 import {getState} from '../core/state';
 import {plots,tree,bush,bench,nearby,farmBases,STEP} from '../town/farmLayout';
-import {drawPlot,drawTree,drawBush,drawBench} from './farmArt';
+import {drawBed,drawPlot,drawTree,drawBush,drawBench} from './farmArt';
 
-export function mountFarm(scene:Phaser.Scene,feet:()=>{x:number,y:number},enabled:()=>boolean,obstacles:readonly CollisionEntry[]){
+export function mountFarm(scene:Phaser.Scene,feet:()=>{x:number,y:number},enabled:()=>boolean,obstacles:readonly CollisionEntry[],work:(tool:HandTool,x:number,y:number)=>void){
   drawBench(scene.add.graphics().setDepth(bench.y),bench.x,bench.y);
   scene.add.text(bench.x,bench.y-60,'农具台',{fontFamily:'Microsoft YaHei, sans-serif',fontSize:'12px',backgroundColor:'#58331ddd',color:'#ffedbb',padding:{x:5,y:2}}).setOrigin(.5,1).setDepth(bench.y+1);
   // Reuse a small texture for each growth stage instead of drawing every furrow every frame.
   const brush=scene.make.graphics({x:0,y:0},false);
   const soil=plots.map(p=>scene.add.image(p.x,p.y+18,'__WHITE').setOrigin(.5,1).setDepth(-6+p.y/10000));
-  const edges=scene.add.graphics().setDepth(-7);
   for(const bed of new Set(plots.map(p=>p.bed))){
     const group=plots.filter(p=>p.bed===bed),first=group[0],last=group[group.length-1];
     const w=last.x-first.x+STEP,h=last.y-first.y+STEP;
     const x=first.x-18,y=first.y-18;
-    edges.fillStyle(0x543524,.4).fillRoundedRect(x-5,y-4,w+12,h+13,8);
-    edges.fillStyle(0x684022).fillRoundedRect(x-3,y-3,w+6,h+7,5);
-    edges.fillStyle(0xe6a750).fillRect(x,y-3,w,2);
-    for(const u of [x-4,x+w-4])for(const v of [y-4,y+h-4]){
-      edges.fillStyle(0x58341e).fillRect(u,v,8,9).fillStyle(0xd79952).fillRect(u+1,v,6,5);
-      edges.fillStyle(0xffdc8a).fillRect(u+2,v,4,2);
+    const key=['earth',bed,w,h].join('/');
+    if(!scene.textures.exists(key)){
+      drawBed(brush.clear(),w,h,bed);
+      brush.generateTexture(key,w+24,h+24);
+      scene.textures.get(key).setFilter(Phaser.Textures.FilterMode.NEAREST);
     }
+    scene.add.image(x-12,y-12,key).setOrigin(0).setDepth(-7);
   }
   scene.events.once(Phaser.Scenes.Events.SHUTDOWN,()=>brush.destroy());
   const canopy=scene.add.graphics().setDepth(tree.y);
@@ -38,6 +38,8 @@ export function mountFarm(scene:Phaser.Scene,feet:()=>{x:number,y:number},enable
     selected='refresh';
     plots.forEach((p,i)=>{
       const plant=f.plots[p.id],flip=(p.row+p.col)%2?1:-1;
+      soil[i].setVisible(!!plant?.crop);
+      if(!plant?.crop)return;
       const key=['plot',flip,plant?.crop,plant?.age,plant?.wet,plant?.tended,plant?.giant].join('/');
       if(soil[i].texture.key===key)return;
       if(!scene.textures.exists(key)){
@@ -62,7 +64,10 @@ export function mountFarm(scene:Phaser.Scene,feet:()=>{x:number,y:number},enable
       selected=p?.id??'';
       mark.clear();
       if(p)for(const cell of fieldPlan(p.id)?.cells??[])
-        mark.lineStyle(2,0xffef89).strokeRect(cell.x-17,cell.y-17,34,34);
+        for(const dx of [-1,1])for(const dy of [-1,1]){
+          const x=cell.x+dx*15,y=cell.y+dy*15;
+          mark.fillStyle(0xffef89).fillRect(x-(dx>0?6:0),y,8,2).fillRect(x,y-(dy>0?6:0),2,8);
+        }
     }
     if(!p)return null;
     const f=farm();
@@ -75,10 +80,20 @@ export function mountFarm(scene:Phaser.Scene,feet:()=>{x:number,y:number},enable
   }
   function perform(id:string){
     if(id==='bench'){openFarmBench();return;}
+    const p=target(),f=farm();
+    const plan=fieldPlan(id);
+    const chop=id==='tree'&&f.hits<3;
+    if(chop)work('axe',tree.x,tree.y-4);
+    else if(id==='well'&&p)work('upgraded',p.x,p.y);
+    else if(plan&&p){
+      const tool=plan.kind==='sow'?(f.planter?'planter':'hoe'):
+        plan.kind==='water'&&f.water?'upgraded':plan.kind==='harvest'&&f.sickle?'sickle':null;
+      if(tool)work(tool,p.x,p.y);
+    }
     selected='refresh';
     emit('toast',{text:act(id),tone:'info'});
     paint();
-    if(id==='tree')scene.tweens.add({targets:canopy,x:3,yoyo:true,duration:60});
+    if(chop)scene.tweens.add({targets:canopy,x:3,yoyo:true,delay:110,duration:60});
   }
   function key(e:KeyboardEvent){
     if(e.repeat||e.ctrlKey||e.altKey||e.metaKey||e.isComposing)return;
@@ -86,6 +101,7 @@ export function mountFarm(scene:Phaser.Scene,feet:()=>{x:number,y:number},enable
     if(p?.id.includes(',')){
       if(e.code==='KeyQ')perform('seed');
       if(e.code==='KeyF'){
+        if(!farm().plots[p.id]?.crop)work('hoe',p.x,p.y);
         emit('toast',{text:care(p.id),tone:'info'});
         paint();
       }

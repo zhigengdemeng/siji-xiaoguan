@@ -1,3 +1,4 @@
+import { gain, rank } from '../core/mastery';
 import { guest, guestCount } from './guestTaste';
 import { emit } from '../bridge';
 import { TABLES, tableName, type PassId } from '../config/restaurantLayout';
@@ -151,6 +152,10 @@ export function cook(result?: ServiceOrder['result'], pass?: PassId): boolean {
   const inputs = requirements(recipe);
   if (inputs.some(({ id, qty }) => countOf(id) < qty)) return false;
   inputs.forEach(({ id, qty }) => removeItem(id, qty));
+  if(result){
+    result={...result,tip:result.tip+rank(getState(),'cooking')};
+    gain(getState(),'cooking');
+  }
   business.order.result = result;
   business.order.step = 'cooked';
   if (pass) business.order.pass = pass;
@@ -203,6 +208,7 @@ function settle(order: ServiceOrder) {
   state.business.sales += payment;
   if (order.result?.matched) state.flags['favorite_' + guest(order).id] = true;
   state.business.served += 1;
+  gain(state,'trade');
   state.flags.first_service_paid = true;
   return true;
 }

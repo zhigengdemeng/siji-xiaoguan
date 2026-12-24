@@ -147,7 +147,8 @@ export function walk(scene: Phaser.Scene, image: Phaser.GameObjects.Image, seed:
     }
     const distance = Math.hypot(dx, dy);
     const ratio = distance ? Math.min(1, delta * .115 / distance) : 1;
-    if (dx) image.setFlipX(dx < 0);
+    if(resident)image.setFlipX(heading==='left');
+    else if(dx)image.setFlipX(dx<0);
     image.setPosition(image.x + dx * ratio, image.y + dy * ratio).setDepth(image.y);
     if (ratio === 1) index++;
     return index === route.length;

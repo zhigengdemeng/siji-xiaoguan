@@ -79,7 +79,7 @@ export function mountHud(root: HTMLElement, actions: { residents: () => void; in
     headline.append(player, ` · ${seasonInfo(state.season).name} · ${dayLabel(state.day)}`);
     panel.body.append(headline);
     const info = [
-      ['初始技能', `${skillLine(findSkill(state.profile.skillId))}（效果待接入）`],
+      ['初始技能', `${skillLine(findSkill(state.profile.skillId))}`],
       ['手头金币', `${state.gold} 枚`],
       ['材料种类', `${kindsOf()} 种`],
       ['今日营业', `已招待 ${state.business.served} 桌 · 收入 ${state.business.sales} 金币`],

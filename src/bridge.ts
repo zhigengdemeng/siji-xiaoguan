@@ -15,6 +15,7 @@ export interface MapLandmark {
 }
 
 type Events = {
+  casting: { active:boolean };
   toast: { text: string; tone?: 'info' | 'good' | 'warn' };
   'business-reminder': { kind: BusinessReminder; text: string; tone?: 'info' | 'good' | 'warn' };
   prompt: { text: string | null };

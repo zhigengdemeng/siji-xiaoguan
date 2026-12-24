@@ -1,7 +1,12 @@
 import type { Fish } from '../core/fishing';
 
-const species = 'silver peach lotus lantern moon trout stone snow maple jade carp bream catfish perch eel koi puffer gold lotusKing sun dace goby smelt ayu salmon char loach rainbow ice thunder'.split(' ');
+const species = 'silver peach lotus lantern moon trout stone snow maple jade carp bream catfish perch eel koi puffer gold lotusKing sun dace goby smelt ayu salmon char loach rainbow ice thunder sardine flounder seabass butterfly bonito mullet rockfish breamRed coral ray anchovy cod grouper crown sail'.split(' ');
 const marks:Record<string,string>={
+  sail:'M0 8h9v1H0ZM7 6V3h3V1h7v2h3v3Z',
+  ray:'M5 9L13 1l7 7-7 9Z',
+  butterfly:'M7 4h2v9H7Zm6 0h3v10h-3Z',
+  coral:'M8 4h2v10H8Zm6 0h2v10h-2Z',
+  crown:'M7 5V1l3 2 3-3 3 3 3-2v4Z',
   perch:'M10 5h2v3h-2Zm3 1h1v2h-1Zm3 1h1v3h-1Z',
   koi:'M8 6h4v2H8Zm5 2h4v3h-4Z',
   lotusKing:'M10 5h2v1h2v2h-2v1h-2ZM16 8h2v2h-2Z',
@@ -20,7 +25,7 @@ export function fishIcon(fish: Fish, hidden = false): string {
   const fin = hidden ? ink : fish.accent;
   const index = species.indexOf(fish.id)+1 || 1;
   const profile = (index-1) % 3;
-  const height = [1,1.12,.78,1,.92,.8,.52,.74,.96,.64,.82,1.14,.73,.96,1,1,1,.84,.94,.95,.64,.72,.46,.76,.89,.82,.52,.75,.68,1][index-1];
+  const height = [1,1.12,.78,1,.92,.8,.52,.74,.96,.64,.82,1.14,.73,.96,1,1,1,.84,.94,.95,.64,.72,.46,.76,.89,.82,.52,.75,.68,1,.62,.52,.9,1.15,.78,.7,.92,1.08,1.04,.6,.5,.76,.98,1.15,.72][index-1];
   const detail:Record<string,string>={
     carp:'M7 6V3h8v1h3v3ZM4 11H1v2h3Z',
     bream:'M8 5V2h6v3ZM9 12v3h7v-3Z',
@@ -81,7 +86,7 @@ function specialFish(id:string,ink:string,body:string,fin:string,hidden:boolean)
 export function gearIcon(type:'rod'|'bait'|'float',index:number):string {
   const path=(d:string,c:string,edge=true)=>`<path fill="${c}" stroke="${edge?'#4f3224':'none'}" d="${d}"/>`;
   if(type==='rod') {
-    const tint=['#97bd55','#eb7041','#57c8b0','#607854','#b4d3de','#9582df'][index];
+    const tint=['#97bd55','#eb7041','#57c8b0','#607854','#b4d3de','#9582df','#42bbde','#ffbd39'][index];
     return svg(path('M2 15h3v-2h3v-2h3V9h3V7h3V5h4V3h5v2h-4v2h-4v2h-3v2h-3v2H9v2H6v2H2Z',tint)+
       path('M2 15h3v-2h3v2H6v2H2Z','#be8145')+path('M10 12h4v4h-4Z','#f6cc64')+
       path('M25 5h1v7h-1Z','#68472a',false)+path('M24 12h3v3h-3Z',tint));

@@ -1,3 +1,5 @@
+import {addEastHarbor} from './eastHarbor';
+import {addSouthHarbor} from './southHarbor';
 import { addStreetGardens } from './streetGardens';
 import { addBeachVerge } from './beachVerge';
 import { addFarmWater } from './farmWater';
@@ -22,6 +24,8 @@ export function preloadNativeTown(scene:Phaser.Scene) {
 export function mountNativeTown(scene:Phaser.Scene) {
   addMarketVerge(scene);
   addBeachVerge(scene);
+  addEastHarbor(scene);
+  addSouthHarbor(scene);
   addFarmWater(scene);
   addWestCourtyards(scene);
   addStreetGardens(scene);
